@@ -1,0 +1,21 @@
+# showcase.aidodo.kr — SHOWCASE · AIDODO
+User-agent: *
+Allow: /
+
+# AI assistants / answer engines are welcome to read the public pages.
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-Web
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://showcase.aidodo.kr/sitemap.xml

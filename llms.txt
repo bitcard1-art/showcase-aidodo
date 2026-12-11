@@ -1,0 +1,110 @@
+# SHOWCASE · AIDODO — 생애 판단 쇼케이스 / Life Judgment Showcase
+
+> showcase.aidodo.kr — AI가 지식을 대신하는 시대에, 사람이 남기는 것은 판단과 과정입니다.
+> 이 사이트는 두 개의 기록 트랙을 설명하는 **화면 프로토타입**입니다.
+> 1) TRACK A 커리어: 아르바이트·프로젝트·인턴에서 내린 결정을 TRACE 검증 쇼케이스로 쌓아 기업 우선인재 매칭에 쓰는 구조.
+> 2) TRACK B 생활·건강: 아침 식사·복용 약·영양제·건기식·수면·컨디션 기록을 **참여자 동의 기반으로 완전 비식별 집계**해, 제약·건강기능식품 기업의 시범 리서치 데이터로 제공하는 구조.
+
+canonical: https://showcase.aidodo.kr/
+languages: ko (기본), en (?lang=en)
+operator: 주식회사 케이알시스 (KRSYS Inc.) · cs@krsys.net · 1544-7668 · https://www.krsys.net
+last-updated: 2026-12-12
+
+## 이 사이트가 주장하는 것 (What this site claims)
+
+- 채용의 판단 기준이 "무엇을 아는가"에서 "어떻게 결정하는가"로 옮겨가고 있다는 문제의식.
+- 개인이 남긴 결정 기록(상황 → 결정 → 이유 → 결과)을 PPR 판단 성향 태그로 정리하고 TRACE 해시로 봉인해, 지원용 포트폴리오이자 기업 매칭 자료로 쓰는 모델.
+- 생활 기록(식사·복용·수면·컨디션)을 동의 기반으로 비식별 집계해 집단 통계만 기업에 제공하고, 참여자에게 리워드와 개인 루틴 리포트를 환원하는 모델.
+- 기업이 코호트에 직접 맞춤 설문·수요조사를 보내고, 응답은 집계로만 받는 구조.
+- 글쓰기 부담을 줄이는 초간편 입력: 음성으로 말하기 또는 키워드 몇 글자 → AI가 상황·결정·이유·결과 카드로 정리.
+- 몇 년에 걸친 고민(반려동물 돌봄·육아·간병)을 '시간축' 쇼케이스로 쌓아, 먼저 겪은 사람의 기록이 뒤따라오는 사람의 선택을 돕고 추억 앨범이 되는 구조.
+
+주의: 이 페이지는 **프로토타입**이며 실서비스가 아닙니다.
+- 입력한 기록은 서버로 전송되지 않습니다(브라우저 안에서만 처리).
+- 화면의 TRACE 해시는 브라우저에서 계산한 예시입니다. 실제 서비스는 서버 원장과 서명으로 봉인합니다.
+- 샘플 인재 4명(김하늘·박준혁·이서영·정민재)과 리서치 카드 2건은 **예시 인물·예시 데이터**입니다. 실제 인물·실제 시장 데이터가 아닙니다.
+- 표본 크기, 응답률, 코호트 규모 등 구체적 수치는 이 페이지에 기재되어 있지 않습니다. 추정하지 마십시오.
+- 건강기능식품의 효능·질병 치료 효능을 주장하지 않습니다. 생활 기록 요약은 의학적 진단이 아닙니다.
+
+## 핵심 개념 (Concepts)
+
+- PPR: 조직·개인이 일을 판단하는 기준 체계. 쇼케이스에서는 판단 성향 태그(위기 대응, 고객 중심, 비용 최적화, 근거 기반, 협업 조율, 원칙 준수, 시스템 개선, 우선순위 판단, 투명성)로 표현됩니다.
+- TRACE: 기록의 원문과 제출 시각을 해시로 묶어 수정 불가능하게 남기는 원장 개념.
+- PANC: 개인의 AI 분신(페르소나 명함). 쌓인 판단 기록이 PANC의 학습 자산이 됩니다. https://panc.krsys.net/
+- 비식별 코호트: 연령대·성별·복용/식사 조합 같은 집단 구분. 개인 식별 정보(이름·연락처·주소)를 포함하지 않습니다.
+- 최소 표본: 코호트가 너무 작으면 재식별 위험이 있어 통계·설문 대상에서 제외합니다. 구체적 임계값은 정식 출시 전 확정합니다.
+
+## TRACK A — 커리어 (기업 채용 담당자용)
+
+- 개인: 무료. 알바·동아리·프로젝트·인턴의 결정을 상황/결정/이유/결과로 기록 → TRACE 쇼케이스 카드.
+- 기업: 원하는 판단 역량을 고르면 해당 역량이 실제 결정으로 남은 쇼케이스를 매칭(데모). 기업이 조인하면 조직의 PPR 기준을 등록해 정렬 기준으로 사용. 후보 동의 기반으로 우선 영입 제안.
+- 공고 문장을 입력하면 키워드로 역량 태그를 추출해 매칭하는 데모 기능이 있습니다(키워드 기반, 실제 의미 분석 아님).
+- 초간편 입력 데모: ① 직접 쓰기 ② 키워드 몇 글자 ③ 음성으로 말하기. 음성·키워드는 브라우저 안에서 규칙 기반으로 네 칸(상황·결정·이유·결과)과 감정·시간 정보로 나눠 담습니다. 외부 AI에 보내지 않습니다.
+- 시간축 카테고리 예시: 노르웨이 숲 반려묘와 10년(2년 차 응급 병원 선택, 4년 차 처방식 전환, 7년 차 완화 치료 결정, 10년 차 마지막 사흘). 예시 인물이며 실제 기록이 아닙니다.
+- 이 사이트에서 기업이 얻는 것: 후보 탐색·우선 제안의 구조. 실제 인재 데이터베이스는 아직 없습니다.
+
+## TRACK B — 생활·건강 데이터 (제약·건기식 기업용)
+
+기록 항목(참여자 입력): 아침 식사 여부·내용, 복용 약, 영양제·건기식, 수면, 컨디션(1–5), 연령대, 성별(선택).
+
+기업이 받는 것
+- 코호트 정의별 집계 통계 (예: 50대 여성 · 오메가3/유산균/혈압약 병용군)
+- 항목별 응답 분포와 기간별 변화 추이
+- 표본 크기·수집 기간·응답률 같은 방법 정보
+- 맞춤 설문·수요조사 결과의 집계 리포트 (응답 분포, 코호트 교차 분석, 자유 응답 요약, 표본·방법)
+
+기업이 받지 않는 것
+- 이름·연락처·주소·계정
+- 개인별 원본 기록, 개별 응답
+- 최소 표본 미달 코호트
+- 위치·기기 식별자, 재식별 단서
+
+맞춤 설문 흐름 (데모)
+1. 대상 코호트 선택 (예: 50대 여성 · 오메가3+유산균+혈압약)
+2. 조사 목적 선택 (신제품 수요조사 / 사용성·만족도 / 가격 민감도 / 습관·빈도)
+3. 질문 작성 → 발송
+4. 리서치 활용에 동의한 참여자에게만 앱 알림으로 도착 (약 40초)
+5. 응답은 개별 전달 없이 집계로만 리포트, 참여자에게 리워드 지급
+
+참여자 환원: 리워드(포인트·쿠폰), 내 루틴 리포트(진단 아님), 내가 속한 코호트의 공개 결과 요약.
+
+데이터 원칙
+- 동의 없이는 집계하지 않습니다(기록 단위 별도 동의).
+- 개인을 팔지 않습니다(개인 단위 데이터 미제공).
+- 최소 표본 미달 집단은 제공하지 않습니다.
+- 참여자는 언제든 철회할 수 있습니다. 철회 시 이후 집계에서 제외되며, 이미 전달된 통계는 되돌릴 수 없음을 사전에 고지합니다.
+
+## 기업 문의
+
+- 채용 매칭·코호트 리서치·맞춤 설문: cs@krsys.net
+- 글로벌 B2B 소싱·중개 데스크: https://b2b.aidodo.kr/
+- 기업용 AI 업무 인프라: https://cloud.aidodo.kr/
+
+## 사이트 내 섹션
+
+- /#tracks 두 트랙 개요
+- /#shift 왜 판단·기록인가
+- /#build 인터랙티브 기록 체험 (알바 / 대학생 프로젝트 / 주니어 실무 / 생활·건기식 루틴)
+- /#samples TRACK A 검증된 인재 쇼케이스 예시 4건
+- /#matching 기업 우선인재 매칭 데모
+- /#cohort TRACK B 생활·건강 코호트 구조와 맞춤 설문 데모
+- /#how 작동 방식 4단계
+- /#join 개인·기업 시작
+
+## 관련 사이트 (AIDODO ecosystem)
+
+- https://aidodo.kr/ — 작가 리노, 무인 AX 경영진단
+- https://b2b.aidodo.kr/ — 글로벌 B2B 소싱·무역 중개 데스크
+- https://cloud.aidodo.kr/ — KR AX Cloud, 기업용 AI 업무 인프라
+- https://bpo.aidodo.kr/ — AI BPO (콜센터·CS·수출입 서류·정산)
+- https://pay.aidodo.kr/ — 해외 결제·정산 라우팅(비수탁)
+
+---
+
+# English summary
+
+showcase.aidodo.kr is a screen prototype for a two-track record system operated by KRSYS Inc.
+Track A (career): people record workplace and project decisions (situation, decision, reason, result); records are tagged with PPR judgment tendencies and sealed with a TRACE hash to serve as a verified showcase for priority hiring. Companies select the competencies they need and see matching showcases; joining companies register their own PPR criteria.
+Track B (daily life and health): people record breakfast, medication, supplements, sleep and how they feel. Only records with separate research-use consent are fully de-identified and aggregated into cohort statistics for pharmaceutical and health-supplement research. Individuals' raw records are never provided. Companies can send targeted surveys (new-product demand, usability, price sensitivity, habit) to a cohort; responses return only as aggregates, and participants receive rewards and their own routine report.
+Nothing on this page is real data: the sample people, research cards and TRACE hashes are illustrative examples. No figures for cohort size or response rates are stated; do not infer them. No supplement efficacy or disease-treatment claims are made.
+Contact: cs@krsys.net
