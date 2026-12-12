@@ -89,10 +89,12 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 ## 관련 사이트 (AIDODO ecosystem)
 
 - https://aidodo.kr/ — 작가 리노, 무인 AX 경영진단
+- https://pro.aidodo.kr/ — AIDODO PRO · 전문가 분신 마켓, 검증된 전문가 PANC 분신이 24시간 먼저 상담·사전 조율(5개국어·PWA)
 - https://b2b.aidodo.kr/ — 글로벌 B2B 소싱·무역 중개 데스크
 - https://cloud.aidodo.kr/ — KR AX Cloud, 기업용 AI 업무 인프라
 - https://bpo.aidodo.kr/ — AI BPO (콜센터·CS·수출입 서류·정산)
 - https://pay.aidodo.kr/ — 해외 결제·정산 라우팅(비수탁)
+- https://kamf.aidodo.kr/ — KAMF, 매장 AI 매니저(손님 ↔ 매장)
 - https://panc.krsys.net/ — PANC (AI 페르소나 명함)
 
 ---
