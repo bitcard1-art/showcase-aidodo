@@ -147,7 +147,7 @@ def run(browser, base, out):
         st = close_state(page)
         check(st["hidden"], f"[{tag}] 닫기 버튼으로 닫힘 {st}")
 
-        # ── 5. 기록 없는 날 → 안내 + 입력 화면으로
+        # ── 6. 기록 없는 날 → 안내 + 입력 화면으로
         empty = page.locator("#calGrid .cal-day:not(.is-has)").first
         empty.click()
         page.wait_for_timeout(320)
@@ -167,7 +167,34 @@ def run(browser, base, out):
         check(focused == "memoText", f"[{tag}] 입력 버튼 → 메모 입력에 포커스 ({focused})")
         page.screenshot(path=os.path.join(out, f"modal-{tag}-ko-empty-cta.png"))
 
-        # ── 6. 다섯 언어: 문구가 바뀌고 넘침이 없다
+        # ── 7. 내 기록 + 반영한 기초정보 태그까지 모달에 나온다
+        ctx2, page2, errs2 = new_page(browser, w, h)
+        page2.goto(base + "?lang=ko#memo", wait_until="load")
+        page2.evaluate(
+            """() => {
+              localStorage.setItem('showcase.profile.v1', JSON.stringify([
+                {id: 'p1', kind: 'med', title: '혈압약', detail: '아침저녁', ts: Date.now()}
+              ]));
+              localStorage.setItem('showcase.memos.v1', JSON.stringify([
+                {id: 't1', ts: Date.now(), text: '아침에 혈압약 먹고 천천히 산책했다. 왼쪽 엉덩이가 조금 덜 아팠다.', photo: null}
+              ]));
+            }"""
+        )
+        page2.reload(wait_until="load")
+        page2.goto(base + "?lang=ko#calendar", wait_until="load")
+        page2.wait_for_selector("#calGrid .cal-day.is-today", timeout=15000)
+        page2.locator("#calGrid .cal-day.is-today").click()
+        page2.wait_for_timeout(320)
+        mm = modal_visible(page2)
+        refs = page2.evaluate("() => (document.querySelector('#dmSheet .rref') || {}).innerText || ''")
+        check(mm is not None and "혈압약" in mm["text"], f"[{tag}] 내 기록 날짜 탭 → 내 메모 본문이 모달에")
+        check("반영" in refs and "혈압약" in refs, f"[{tag}] 모달에 반영한 기초정보 태그: {refs!r}")
+        page2.screenshot(path=os.path.join(out, f"modal-{tag}-ko-myrecord.png"))
+        real_errs2 = [e for e in errs2 if "favicon" not in e]
+        check(not real_errs2, f"[{tag}] 내 기록 화면 콘솔 오류 0건 {real_errs2[:3]}")
+        ctx2.close()
+
+        # ── 8. 다섯 언어: 문구가 바뀌고 넘침이 없다
         for lang in LANGS:
             open_calendar(page, base, lang)
             click_record_day(page)

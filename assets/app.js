@@ -1014,6 +1014,7 @@
       }
     }
     renderDayPanel(calState.sel ? map[calState.sel] : null);
+    refreshDayModal();
   }
 
   /* one card, two homes: under the calendar (#dayPanel) and in the tap popup (#dayModal) */
@@ -1109,6 +1110,14 @@
     }
     var x = $('[data-dm-x]', dmSheet);
     if (x) { try { x.focus({ preventScroll: true }); } catch (e) { try { x.focus(); } catch (e2) {} } }
+  }
+
+  function refreshDayModal() {
+    if (!dmEl || dmEl.hidden || !calState.sel) return;
+    var L = lang();
+    dmSheet.setAttribute('aria-label', fullDateLabel(L, new Date(calState.sel + 'T12:00:00')));
+    dmSheet.innerHTML = dayCardHtml(calMap()[calState.sel] || null, 'modal');
+    bindDayActions(dmSheet, 'modal');
   }
 
   function closeDayModal() {
@@ -1709,7 +1718,6 @@
       renderWallet();
       if (lastRecord) renderResult(lastRecord);
       if (calState.sel || $('#view-calendar').classList.contains('is-on')) renderCal();
-      if (dmEl && !dmEl.hidden && calState.sel) openDayModal(calMap()[calState.sel]);
       if (kamfIn && $('#kamfDone') && !$('#kamfDone').hidden) $('#kamfDoneTx').textContent = t('kamfSaved');
       if (photoData) photoName.textContent = t('photoReady');
       profileFileChip();
