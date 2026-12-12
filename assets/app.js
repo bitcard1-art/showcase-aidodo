@@ -51,7 +51,7 @@
   var GROUPS = [
     { id: 'pet', re: /고양이|강아지|반려|병원비|사료|접종|노르웨이|호두|산책|동물|cat|dog|vet|pet|kitten|puppy/i,
       strong: /고양이|강아지|반려묘|반려견|노르웨이|호두|cat|dog|kitten|puppy|vet/i },
-    { id: 'health', re: /약|복용|영양제|병원|아팠|아프|통증|수면|잠|컨디션|식사|아침|점심|저녁|밥|커피|혈압|당뇨|유산균|오메가|건강기능식|건기식|검사|처방|엉덩이|관절|몸이|신장|medic|pill|sleep|clinic|doctor|supplement|vitamin|hospital|pain/i },
+    { id: 'health', re: /복용|복약|영양제|병원|아팠|아프|통증|수면|잠|컨디션|식사|아침|점심|저녁|밥|커피|혈압|당뇨|유산균|오메가|건강기능식|건기식|검사|처방|엉덩이|관절|몸이|신장|약을|약이|약 먹|약 챙|medic|pill|sleep|clinic|doctor|supplement|vitamin|hospital|pain/i },
     { id: 'work', re: /알바|아르바이트|손님|매출|팀|프로젝트|회의|인턴|고객|클레임|상사|동료|결정|판단|면접|회사|업무|work|shift|customer|team|project|meeting|client|boss|interview|job/i },
     { id: 'family', re: /엄마|어머니|아버지|아빠|아내|남편|아이|아들|딸|가족|시골|안부|부모|family|mom|dad|mother|father|wife|husband|son|daughter|parents/i },
     { id: 'money', re: /돈|결제|카드|환불|구독|월급|비용|가격|세금|수입|지출|money|pay|refund|subscription|salary|cost|price|tax|invoice/i },
@@ -73,7 +73,7 @@
     { id: 'decision', re: /결정|판단|골랐|택했|바꾸|미뤘|decid|chose|switch|postpon/i },
     { id: 'family', re: /엄마|어머니|아버지|가족|시골|family|mother|father/i },
     { id: 'money', re: /돈|결제|환불|구독|월급|money|pay|refund|subscription/i },
-    { id: 'schedule', re: /호텔|여행|예약|비행기|일정|hotel|flight|book|trip/i },
+    { id: 'schedule', re: /호텔|여행|비행기|숙소|체크인|일정|hotel|flight|booking|trip|airport/i },
     { id: 'thought', re: /생각|고민|느꼈|후회|다짐|think|thought|feel|regret/i }
   ];
 
