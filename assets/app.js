@@ -48,6 +48,7 @@
   var photoUrl = null;
   var draftFile = null;
   var editingId = null;
+  var editingMemoId = null;
   var recorder = null;
   var toastTimer = null;
   var drawerOpen = false;
@@ -101,6 +102,497 @@
     var arr = jget(PROFILE_KEY, []);
     if (!Array.isArray(arr)) return [];
     return arr.filter(function (p) { return p && typeof p.kind === 'string'; });
+  }
+
+  /* ═══════════ 로그인 · 서버 동기화 ═══════════
+     API  https://api.aidodo.kr  (검증·로컬에서는 window.AIDODO_SHOWCASE_API 로 바꿔 끼운다)
+       GET    /v1/account/session?probe=1   로그인 확인(쿠키 aidodo_sid)
+       GET    /v1/showcase/sync?since=      서버의 일기·기초정보
+       POST   /v1/showcase/entries         기록 upsert(멱등, localId 기준)
+       PATCH  /v1/showcase/entries/:id     기록 수정
+       DELETE /v1/showcase/entries/:id     기록 삭제(soft)
+       POST   /v1/showcase/profile         기초정보 upsert
+       DELETE /v1/showcase/profile/:id     기초정보 삭제(soft)
+       POST   /v1/showcase/files           사진 업로드(base64) → {file:{id}}
+       GET    /v1/showcase/files/:id/url   사진 5분 서명 URL
+       GET    /v1/wallet                   포인트 지갑 잔액·원장
+       POST   /v1/wallet/migrate           이 기기의 포인트 1회 이관
+     원칙
+       · 로컬 캐시를 먼저 쓰고(오프라인 포함), 로그인 상태면 서버 반영을 이어서 시도한다.
+       · 실패한 쓰기는 큐에 쌓아 다음 로그인·동기화 때 다시 보낸다(localId 멱등). */
+  var API = String(window.AIDODO_SHOWCASE_API || window.AIDODO_API_BASE || 'https://api.aidodo.kr').replace(/\/+$/, '');
+  var SYNC_KEY = 'showcase.sync.v1';
+  var TOMB_KEY = 'showcase.tomb.v1';
+
+  var syncState = { memberId: null, status: 'guest', busy: false, lastAt: 0, error: '', serverWallet: null };
+  var syncStore = { cursor: {}, migrated: {}, queue: [], company: '' };
+  var fileUrls = {};
+  var syncing = false;
+
+  function loadSyncStore() {
+    var st = jget(SYNC_KEY, null);
+    if (!st || typeof st !== 'object') st = {};
+    syncStore = {
+      cursor: st.cursor && typeof st.cursor === 'object' ? st.cursor : {},
+      migrated: st.migrated && typeof st.migrated === 'object' ? st.migrated : {},
+      queue: Array.isArray(st.queue) ? st.queue : [],
+      company: typeof st.company === 'string' ? st.company : ''
+    };
+  }
+  function saveSyncStore() {
+    jset(SYNC_KEY, {
+      cursor: syncStore.cursor,
+      migrated: syncStore.migrated,
+      queue: syncStore.queue.slice(-200),
+      company: syncStore.company
+    });
+  }
+  function tombs() { return jget(TOMB_KEY, {}) || {}; }
+  function tomb(id) {
+    if (!id) return;
+    var t = tombs();
+    t[String(id)] = Date.now();
+    var keys = Object.keys(t);
+    if (keys.length > 400) { keys.slice(0, keys.length - 400).forEach(function (k) { delete t[k]; }); }
+    jset(TOMB_KEY, t);
+  }
+  function isTomb(id) { return Boolean(tombs()[String(id)]); }
+
+  function apiCall(path, opts) {
+    opts = opts || {};
+    var init = {
+      method: opts.method || 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    };
+    if (opts.body !== undefined) {
+      init.headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(opts.body);
+    }
+    return fetch(API + path, init).then(function (res) {
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }, function (err) {
+      return { ok: false, status: 0, data: null, error: err };
+    });
+  }
+
+  function isMember() { return syncState.status === 'member' && Boolean(syncState.memberId); }
+  function photoOf(m) { return (m && (m.photo || (m.photoFileId && fileUrls[m.photoFileId]))) || ''; }
+  function signPhoto(fileId) {
+    if (!fileId) return Promise.resolve('');
+    if (fileUrls[fileId]) return Promise.resolve(fileUrls[fileId]);
+    return apiCall('/v1/showcase/files/' + encodeURIComponent(fileId) + '/url').then(function (r) {
+      if (r.ok && r.data && r.data.url) { fileUrls[fileId] = r.data.url; return r.data.url; }
+      return '';
+    });
+  }
+
+  function dayOfTs(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function entryPayload(m) {
+    return {
+      localId: String(m.id),
+      kind: m.kind === 'diary' ? 'diary' : 'memo',
+      day: dayOfTs(m.ts),
+      ts: new Date(m.ts).toISOString(),
+      text: String(m.text || '').trim() || t('photoOnlyShort'),
+      photoFileId: m.photoFileId || null,
+      source: 'showcase',
+      meta: m.photoDropped ? { photoDropped: 1 } : {}
+    };
+  }
+  function profilePayload(p) {
+    return {
+      localId: String(p.id),
+      kind: String(p.kind || 'other'),
+      title: String(p.title || '').slice(0, 120) || t('profOtherTitle'),
+      detail: p.detail ? String(p.detail).slice(0, 2000) : null,
+      fileId: p.fileId || null
+    };
+  }
+
+  /* 이 기기의 사진(dataURL)을 서버에 올리고 fileId 를 받는다. */
+  function uploadPhoto(dataUrl) {
+    if (!dataUrl || dataUrl.indexOf('data:') !== 0) return Promise.resolve(null);
+    return apiCall('/v1/showcase/files', { method: 'POST', body: { data: dataUrl } }).then(function (r) {
+      if (r.ok && r.data && r.data.file && r.data.file.id) return r.data.file.id;
+      return null;
+    });
+  }
+
+  /* 로그인 상태면 서버에 기록·기초정보를 upsert 한다. 실패하면 큐에 넣어 둔다. */
+  function pushMemo(m) {
+    if (!isMember()) return Promise.resolve(false);
+    var prep = (m.photo && !m.photoFileId) ? uploadPhoto(m.photo) : Promise.resolve(m.photoFileId || null);
+    return prep.then(function (fileId) {
+      if (fileId) { m.photoFileId = fileId; m.updatedAt = Date.now(); saveMemos(); }
+      return apiCall('/v1/showcase/entries', { method: 'POST', body: { entries: [entryPayload(m)] } });
+    }).then(function (r) {
+      if (r.ok) { m.updatedAt = Date.now(); saveMemos(); return true; }
+      queueOp({ op: 'memo', id: String(m.id) });
+      return false;
+    }).catch(function () { queueOp({ op: 'memo', id: String(m.id) }); return false; });
+  }
+  function patchMemo(m) {
+    if (!isMember()) return Promise.resolve(false);
+    return apiCall('/v1/showcase/entries/' + encodeURIComponent(String(m.id)), {
+      method: 'PATCH',
+      body: { text: String(m.text || '').trim() || t('photoOnlyShort'), kind: m.kind === 'diary' ? 'diary' : 'memo', ts: new Date(m.ts).toISOString(), day: dayOfTs(m.ts), photoFileId: m.photoFileId || null }
+    }).then(function (r) { if (!r.ok) queueOp({ op: 'memo', id: String(m.id) }); return r.ok; });
+  }
+  function deleteMemoServer(id) {
+    if (!isMember()) return Promise.resolve(false);
+    return apiCall('/v1/showcase/entries/' + encodeURIComponent(String(id)), { method: 'DELETE' })
+      .then(function (r) { return r.ok || r.status === 404; });
+  }
+  function pushProfileItem(p) {
+    if (!isMember()) return Promise.resolve(false);
+    var prep = (p.file && p.file.dataUrl && !p.fileId) ? uploadPhoto(p.file.dataUrl) : Promise.resolve(p.fileId || null);
+    return prep.then(function (fileId) {
+      if (fileId) { p.fileId = fileId; }
+      return apiCall('/v1/showcase/profile', { method: 'POST', body: { items: [profilePayload(p)] } });
+    }).then(function (r) {
+      if (r.ok) { p.updatedAt = Date.now(); return true; }
+      queueOp({ op: 'profile', id: String(p.id) });
+      return false;
+    }).catch(function () { queueOp({ op: 'profile', id: String(p.id) }); return false; });
+  }
+  function deleteProfileServer(id) {
+    if (!isMember()) return Promise.resolve(false);
+    return apiCall('/v1/showcase/profile/' + encodeURIComponent(String(id)), { method: 'DELETE' })
+      .then(function (r) { return r.ok || r.status === 404; });
+  }
+
+  function queueOp(op) {
+    if (!op || !op.id) return;
+    var dup = syncStore.queue.some(function (q) { return q.op === op.op && q.id === op.id; });
+    if (!dup) syncStore.queue.push({ op: op.op, id: op.id, at: Date.now() });
+    saveSyncStore();
+  }
+
+  /* 큐에 쌓인 실패 쓰기를 다시 보낸다. */
+  function flushQueue() {
+    if (!isMember() || !syncStore.queue.length) return Promise.resolve();
+    var pending = syncStore.queue.slice();
+    var chain = Promise.resolve();
+    pending.forEach(function (q) {
+      chain = chain.then(function () {
+        if (q.op === 'memo') {
+          var m = memos.filter(function (x) { return String(x.id) === String(q.id); })[0];
+          if (m) return pushMemo(m).then(function (ok) { if (ok) dropQueue(q); });
+          return deleteMemoServer(q.id).then(function () { dropQueue(q); });
+        }
+        if (q.op === 'profile') {
+          var p = profile.filter(function (x) { return String(x.id) === String(q.id); })[0];
+          if (p) return pushProfileItem(p).then(function (ok) { if (ok) dropQueue(q); });
+          return deleteProfileServer(q.id).then(function () { dropQueue(q); });
+        }
+        dropQueue(q);
+        return null;
+      });
+    });
+    return chain;
+  }
+  function dropQueue(q) {
+    syncStore.queue = syncStore.queue.filter(function (x) { return !(x.op === q.op && x.id === q.id); });
+    saveSyncStore();
+  }
+
+  /* 서버 → 로컬 합치기(서버가 더 최신인 행만 적용) */
+  function applyPull(data) {
+    var changed = false;
+    var e = (data && data.entries) || {};
+    (e.upserted || []).forEach(function (row) {
+      if (!row || !row.localId) return;
+      var ts = Date.parse(row.ts) || Date.now();
+      var serverAt = Date.parse(row.updatedAt || row.ts) || ts;
+      var cur = null;
+      for (var i = 0; i < memos.length; i++) { if (String(memos[i].id) === String(row.localId)) { cur = memos[i]; break; } }
+      if (!cur) {
+        if (isTomb(row.localId)) return;
+        memos.push({ id: row.localId, ts: ts, text: row.text || '', photo: null, photoFileId: row.photoFileId || null, kind: row.kind, updatedAt: serverAt, fromServer: 1 });
+        changed = true;
+      } else if (serverAt > (cur.updatedAt || cur.ts)) {
+        cur.text = row.text || '';
+        cur.ts = ts;
+        cur.photoFileId = row.photoFileId || null;
+        cur.kind = row.kind || 'memo';
+        cur.updatedAt = serverAt;
+        changed = true;
+      } else if (row.photoFileId && !cur.photoFileId) {
+        cur.photoFileId = row.photoFileId;
+        changed = true;
+      }
+      if (row.photoFileId) signPhoto(row.photoFileId).then(function () { if (changed) renderList(); });
+    });
+    (e.deleted || []).forEach(function (d) {
+      if (!d || !d.localId) return;
+      var before = memos.length;
+      memos = memos.filter(function (m) { return String(m.id) !== String(d.localId); });
+      if (memos.length !== before) changed = true;
+      tomb(d.localId);
+    });
+
+    var pr = (data && data.profile) || {};
+    (pr.upserted || []).forEach(function (row) {
+      if (!row || !row.localId) return;
+      var serverAt = Date.parse(row.updatedAt || row.createdAt) || Date.now();
+      var cur = null;
+      for (var i = 0; i < profile.length; i++) { if (String(profile[i].id) === String(row.localId)) { cur = profile[i]; break; } }
+      if (!cur) {
+        if (isTomb(row.localId)) return;
+        profile.push({ id: row.localId, kind: row.kind || 'other', title: row.title || '', detail: row.detail || '', file: null, fileId: row.fileId || null, ts: serverAt, updatedAt: serverAt, fromServer: 1 });
+        changed = true;
+      } else if (serverAt > (cur.updatedAt || cur.ts)) {
+        cur.kind = row.kind || cur.kind;
+        cur.title = row.title || cur.title;
+        cur.detail = row.detail || '';
+        cur.fileId = row.fileId || cur.fileId || null;
+        cur.updatedAt = serverAt;
+        changed = true;
+      }
+    });
+    (pr.deleted || []).forEach(function (d) {
+      if (!d || !d.localId) return;
+      var before = profile.length;
+      profile = profile.filter(function (p) { return String(p.id) !== String(d.localId); });
+      if (profile.length !== before) changed = true;
+      tomb(d.localId);
+    });
+
+    if (changed) {
+      memos.sort(function (a, b) { return b.ts - a.ts; });
+      saveMemos();
+      jset(PROFILE_KEY, profile);
+      renderList();
+      renderMyNote();
+      renderProfile();
+      if (lastRecord) renderResult(lastRecord);
+    }
+    return changed;
+  }
+
+  function pull(loopCount) {
+    if (!isMember()) return Promise.resolve(0);
+    var since = syncStore.cursor[syncState.memberId] || '';
+    var url = '/v1/showcase/sync' + (since ? ('?since=' + encodeURIComponent(since)) : '');
+    return apiCall(url).then(function (r) {
+      if (!r.ok || !r.data) return 0;
+      applyPull(r.data);
+      var next = r.data.nextSince || r.data.serverTime || since;
+      if (next) { syncStore.cursor[syncState.memberId] = next; saveSyncStore(); }
+      var n = ((r.data.entries && r.data.entries.upserted) || []).length + ((r.data.profile && r.data.profile.upserted) || []).length;
+      if (r.data.hasMore && (loopCount || 0) < 6) return pull((loopCount || 0) + 1).then(function (m) { return n + m; });
+      return n;
+    });
+  }
+
+  /* 최초 로그인 — 이 기기의 기록·포인트를 내 계정에 저장할지 물어본다. */
+  function migrateOnce() {
+    if (!isMember()) return Promise.resolve();
+    var mid = syncState.memberId;
+    if (syncStore.migrated[mid]) return Promise.resolve();
+    var hasData = memos.length > 0 || profile.length > 0 || (wallet.log && wallet.log.length > 0);
+    if (!hasData) { syncStore.migrated[mid] = new Date().toISOString(); saveSyncStore(); return Promise.resolve(); }
+    var pts = Math.max(0, Number(wallet.balance) || 0);
+    if (!window.confirm(t('migrateAsk', { n: memos.length + profile.length, p: fmtNum(pts) }))) {
+      syncStore.migrated[mid] = new Date().toISOString();
+      saveSyncStore();
+      toast(t('migrateLater'));
+      return Promise.resolve();
+    }
+    syncBar(t('migrateBusy'), 'sync');
+    var chain = Promise.resolve();
+    /* 1) 사진 먼저 업로드하고 fileId 를 붙인다. */
+    memos.forEach(function (m) {
+      chain = chain.then(function () {
+        if (!m.photo || m.photoFileId) return null;
+        return uploadPhoto(m.photo).then(function (id) { if (id) { m.photoFileId = id; m.updatedAt = Date.now(); } saveMemos(); });
+      });
+    });
+    profile.forEach(function (p) {
+      chain = chain.then(function () {
+        if (!p.file || !p.file.dataUrl || p.fileId) return null;
+        return uploadPhoto(p.file.dataUrl).then(function (id) { if (id) p.fileId = id; });
+      });
+    });
+    /* 2) 기록 100건씩 업로드 */
+    chain = chain.then(function () {
+      var list = memos.slice(0, MAX).map(entryPayload);
+      var batches = [];
+      for (var i = 0; i < list.length; i += 100) batches.push(list.slice(i, i + 100));
+      var c = Promise.resolve();
+      batches.forEach(function (b) { c = c.then(function () { return apiCall('/v1/showcase/entries', { method: 'POST', body: { entries: b } }); }); });
+      return c;
+    });
+    /* 3) 기초정보 */
+    chain = chain.then(function () {
+      if (!profile.length) return null;
+      return apiCall('/v1/showcase/profile', { method: 'POST', body: { items: profile.slice(0, 100).map(profilePayload) } });
+    });
+    /* 4) 포인트 지갑 1회 이관 */
+    chain = chain.then(function () {
+      if (!wallet.log || !wallet.log.length) return null;
+      var entries = wallet.log.slice(0, 200).map(function (e) {
+        return {
+          localId: String(e.id),
+          delta: Number(e.amount) || 0,
+          reason: String(e.label || '').slice(0, 200) || '쇼케이스 지갑 이관',
+          site: 'showcase',
+          createdAt: new Date(e.ts || Date.now()).toISOString()
+        };
+      }).filter(function (e) { return e.delta !== 0; });
+      if (!entries.length) return null;
+      return apiCall('/v1/wallet/migrate', { method: 'POST', body: { entries: entries } });
+    });
+    return chain.then(function () {
+      syncStore.migrated[mid] = new Date().toISOString();
+      saveSyncStore();
+      jset(PROFILE_KEY, profile);
+      return refreshWallet().then(function () { return pull(0); });
+    }).then(function () {
+      toast(t('migrateDone'));
+    }).catch(function () {
+      syncBar(t('syncErr'), 'err');
+    });
+  }
+
+  function refreshWallet() {
+    if (!isMember()) return Promise.resolve(null);
+    return apiCall('/v1/wallet').then(function (r) {
+      if (r.ok && r.data && r.data.wallet) {
+        syncState.serverWallet = r.data;
+        renderWallet();
+        return r.data;
+      }
+      return null;
+    });
+  }
+
+  function syncBar(text, kind) {
+    var line = $('#syncLine');
+    var tx = $('#syncTx');
+    var btn = $('#syncNow');
+    if (!line || !tx) return;
+    var cls = 'sync-line' + (kind === 'on' ? ' is-on' : kind === 'sync' ? ' is-on is-sync' : kind === 'err' ? ' is-err' : '');
+    if (!text) {
+      if (kind === 'on') {
+        tx.textContent = t('syncMember', { n: memos.length });
+        cls = 'sync-line is-on';
+      } else if (kind === 'err') {
+        tx.textContent = t('syncErr');
+        cls = 'sync-line is-err';
+      } else {
+        tx.textContent = t('syncGuest');
+        cls = 'sync-line';
+      }
+    } else {
+      tx.textContent = text;
+    }
+    line.className = cls;
+    if (btn) btn.hidden = !isMember();
+  }
+
+  function refreshSyncBar() {
+    var tx = $('#memoNoteTx');
+    if (tx) tx.textContent = isMember() ? t('memoNoteMember') : t('memoNote');
+    if (!isMember()) { syncBar('', 'guest'); return; }
+    if (syncState.error) { syncBar('', 'err'); return; }
+    syncBar('', 'on');
+  }
+
+  /* 로그인 확인 + 첫 동기화 */
+  function startSync(force) {
+    if (syncing) return Promise.resolve();
+    syncing = true;
+    return apiCall('/v1/account/session?probe=1').then(function (r) {
+      var s = (r.ok && r.data && r.data.authenticated) ? r.data : null;
+      if (!s) {
+        syncState.status = 'guest';
+        syncState.memberId = null;
+        syncState.serverWallet = null;
+        syncing = false;
+        refreshSyncBar();
+        renderWallet();
+        return null;
+      }
+      syncState.status = 'member';
+      syncState.memberId = s.user && s.user.id ? s.user.id : 'member';
+      syncState.error = '';
+      syncBar(t('syncing'), 'sync');
+      return flushQueue()
+        .then(function () { return pull(0); })
+        .then(function () { return migrateOnce(); })
+        .then(function () { return refreshWallet(); })
+        .then(function () {
+          syncState.lastAt = Date.now();
+          syncing = false;
+          refreshSyncBar();
+          renderMyNote();
+          renderProfile();
+          renderWallet();
+        });
+    }).catch(function () {
+      syncing = false;
+      syncState.status = 'guest';
+      refreshSyncBar();
+    });
+  }
+
+  /* 내보내기(JSON) · 전체 삭제 */
+  function exportData() {
+    var payload = {
+      exportedAt: new Date().toISOString(),
+      sync: isMember() ? 'member' : 'local',
+      memos: memos.map(function (m) {
+        return { id: m.id, ts: new Date(m.ts).toISOString(), text: m.text, photo: Boolean(m.photo || m.photoFileId), kind: m.kind || 'memo' };
+      }),
+      profile: profile.map(function (p) {
+        return { id: p.id, kind: p.kind, title: p.title, detail: p.detail, file: p.file ? p.file.name : null };
+      }),
+      wallet: { balance: wallet.balance, log: wallet.log }
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'showcase-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1200);
+    toast(t('dataExportDone'));
+  }
+
+  function deleteAllData() {
+    if (!window.confirm(t('dataDeleteAsk'))) return;
+    var ids = memos.map(function (m) { return String(m.id); });
+    var pids = profile.map(function (p) { return String(p.id); });
+    memos = [];
+    profile = [];
+    ids.forEach(tomb);
+    pids.forEach(tomb);
+    saveMemos();
+    jset(PROFILE_KEY, profile);
+    lastRecord = null;
+    renderResult(null);
+    renderList();
+    renderMyNote();
+    renderProfile();
+    renderPromo();
+    if (isMember()) {
+      var chain = Promise.resolve();
+      ids.forEach(function (id) { chain = chain.then(function () { return deleteMemoServer(id); }); });
+      pids.forEach(function (id) { chain = chain.then(function () { return deleteProfileServer(id); }); });
+      chain.then(function () { toast(t('dataDeletedServer')); return refreshWallet(); });
+    } else {
+      toast(t('dataDeletedLocal'));
+    }
   }
 
   /* ─────────── dates ─────────── */
@@ -549,7 +1041,8 @@
       var c = classify(m.text || '', m.ts, lang());
       var w = fmtWhen(m.ts, lang());
       var meta = [c.cat, c.period].concat(c.tags.slice(0, 2));
-      var thumb = m.photo ? '<span class="mthumb"><img src="' + esc(m.photo) + '" alt=""></span>' : '';
+      var src = photoOf(m);
+      var thumb = src ? '<span class="mthumb"><img src="' + esc(src) + '" alt=""></span>' : '';
       var body = m.text ? esc(m.text) : esc(t('photoOnlyShort'));
       return '' +
         '<li data-id="' + esc(m.id) + '">' +
@@ -566,7 +1059,11 @@
               return '<div class="rrow"><span class="rl">' + esc(t(f.k)) + '</span><p class="rv">' + esc(f.v) + '</p></div>';
             }).join('') +
             '<div class="rtags">' + c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
-            '<button type="button" class="mdel">' + esc(t('delMemo')) + '</button>' +
+            '<div class="mact-row">' +
+              '<button type="button" class="medit">' + esc(t('editMemo')) + '</button>' +
+              '<button type="button" class="mdel">' + esc(t('delMemo')) + '</button>' +
+              (m.fromServer || m.photoFileId ? '<span class="msync">' + esc(t('memoSynced')) + '</span>' : '') +
+            '</div>' +
           '</div>' +
         '</li>';
     }).join('');
@@ -580,14 +1077,40 @@
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     });
+    $$('.medit', listEl).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var li = btn.closest('li');
+        var m = memos.filter(function (x) { return String(x.id) === String(li.dataset.id); })[0];
+        if (!m) return;
+        editingMemoId = String(m.id);
+        memoEl.value = m.text || '';
+        photoData = m.photo || null;
+        if (!photoData && m.photoFileId) signPhoto(m.photoFileId).then(function (url) { photoData = null; });
+        if (photoData) {
+          photoThumb.src = photoData;
+          photoName.textContent = t('photoReady');
+          photoChip.hidden = false;
+        }
+        grow();
+        setView('memo');
+        memoEl.focus();
+        window.scrollTo({ top: memoEl.getBoundingClientRect().top + window.pageYOffset - 90, behavior: 'smooth' });
+        toast(t('editMemoOn'));
+      });
+    });
     $$('.mdel', listEl).forEach(function (btn) {
       btn.addEventListener('click', function () {
         var li = btn.closest('li');
-        memos = memos.filter(function (m) { return String(m.id) !== String(li.dataset.id); });
+        var id = String(li.dataset.id);
+        memos = memos.filter(function (m) { return String(m.id) !== id; });
+        tomb(id);
         saveMemos();
-        if (lastRecord && String(lastRecord.id) === String(li.dataset.id)) { lastRecord = null; renderResult(null); }
+        deleteMemoServer(id);
+        if (String(editingMemoId) === id) cancelMemoEdit();
+        if (lastRecord && String(lastRecord.id) === id) { lastRecord = null; renderResult(null); }
         renderList();
         renderMyNote();
+        refreshSyncBar();
         toast(t('deleted'));
       });
     });
@@ -784,17 +1307,53 @@
 
   /* submit */
   var busy = false;
+  function cancelMemoEdit() {
+    editingMemoId = null;
+    memoEl.value = '';
+    clearPhoto();
+    grow();
+  }
   function submitMemo() {
     var text = memoEl.value.trim();
     if (!text && !photoData) { toast(t('emptyWarn')); memoEl.focus(); return; }
     if (busy) return;
     busy = true;
 
+    /* 수정 중이면 새 기록을 만들지 않고 그 기록을 고친다. */
+    if (editingMemoId) {
+      var target = memos.filter(function (m) { return String(m.id) === String(editingMemoId); })[0];
+      var editId = editingMemoId;
+      editingMemoId = null;
+      if (target) {
+        target.text = text;
+        target.photo = photoData || null;
+        target.updatedAt = Date.now();
+        saveMemos();
+        renderList();
+        renderMyNote();
+        if (lastRecord && String(lastRecord.id) === String(target.id)) { lastRecord = target; renderResult(target); }
+        memoEl.value = '';
+        grow();
+        clearPhoto();
+        busy = false;
+        if (isMember()) {
+          (photoData && !target.photoFileId ? uploadPhoto(photoData).then(function (id) { if (id) target.photoFileId = id; }) : Promise.resolve())
+            .then(function () { return patchMemo(target); })
+            .then(function (ok) { toast(ok ? t('editedSynced') : t('edited')); });
+        } else {
+          toast(t('edited'));
+        }
+        return;
+      }
+      editingMemoId = null;
+    }
+
     var rec = {
       id: uid(),
       ts: Date.now(),
       text: text,
-      photo: photoData || null
+      photo: photoData || null,
+      updatedAt: Date.now()
     };
 
     showThinking();
@@ -816,6 +1375,9 @@
       if (kamfIn && kamfIn.active) { kamfSaved(); toast(t('kamfToast')); }
       else toast(t('saved'));
       busy = false;
+      if (isMember()) {
+        pushMemo(rec).then(function (ok) { if (ok) { renderList(); toast(t('savedSynced')); } });
+      }
     }, 640);
   }
 
@@ -1196,9 +1758,12 @@
       b.addEventListener('click', function () {
         var li = b.closest('li');
         if (!window.confirm(t('profDeleteConfirm'))) return;
-        profile = profile.filter(function (p) { return String(p.id) !== String(li.dataset.id); });
+        var rid = String(li.dataset.id);
+        profile = profile.filter(function (p) { return String(p.id) !== rid; });
         jset(PROFILE_KEY, profile);
-        if (String(editingId) === String(li.dataset.id)) resetForm();
+        tomb(rid);
+        deleteProfileServer(rid);
+        if (String(editingId) === rid) resetForm();
         renderProfile();
         if (lastRecord) renderResult(lastRecord);
         renderPromo();
@@ -1257,7 +1822,8 @@
       title: title || detail.slice(0, 40),
       detail: detail,
       file: draftFile || null,
-      ts: Date.now()
+      ts: Date.now(),
+      updatedAt: Date.now()
     };
     if (editingId) {
       profile = profile.map(function (p) { return String(p.id) === String(editingId) ? item : p; });
@@ -1270,6 +1836,7 @@
     if (lastRecord) renderResult(lastRecord);
     renderPromo();
     toast(editingId ? t('profUpdated') : t('profSaved'));
+    if (isMember()) pushProfileItem(item);
   }
 
   /* ─────────── promo carousel (missions + ecosystem) ─────────── */
@@ -1466,7 +2033,33 @@
     var logEl = $('#walletLog');
     var emptyEl2 = $('#walletEmpty');
     if (!balEl || !logEl) return;
-    balEl.textContent = t('walletPoints', { n: fmtNum(wallet.balance) });
+    var sw = syncState.serverWallet;
+    var bal = isMember() && sw && sw.wallet ? sw.wallet.balance : wallet.balance;
+    balEl.textContent = t('walletPoints', { n: fmtNum(bal) });
+    var pend = $('#walletPending');
+    if (pend) {
+      pend.textContent = isMember() && sw && sw.wallet ? t('walletPending', { n: fmtNum(sw.wallet.pendingBalance) }) : '';
+      pend.hidden = !(isMember() && sw && sw.wallet);
+    }
+    var src = $('#walletSource');
+    if (src) {
+      src.textContent = isMember() ? t('walletSourceServer') : t('walletSourceLocal');
+    }
+    /* 로그인 상태면 서버 원장을 그린다. */
+    if (isMember() && sw && Array.isArray(sw.ledger) && sw.ledger.length) {
+      emptyEl2.hidden = true;
+      logEl.innerHTML = sw.ledger.slice(0, 20).map(function (e) {
+        var d = new Date(e.createdAt || Date.now());
+        var when = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+        var amt = Number(e.delta) || 0;
+        return '<li class="wc-item' + (amt < 0 ? ' is-out' : '') + '">' +
+          '<span class="wc-t">' + esc(e.reason || '—') + '</span>' +
+          '<span class="wc-d">' + when + '</span>' +
+          '<span class="wc-a">' + (amt > 0 ? '+' : '−') + fmtNum(Math.abs(amt)) + ' P</span>' +
+        '</li>';
+      }).join('');
+      return;
+    }
     emptyEl2.hidden = wallet.log.length > 0;
     var slides = promoSlides();
     logEl.innerHTML = wallet.log.map(function (e) {
@@ -1505,12 +2098,42 @@
     wearState = jget(WEAR_KEY, {}) || {};
     joinState = jget(JOIN_KEY, {}) || {};
     wallet = loadWallet();
+    loadSyncStore();
     if (memos.length) calState.showSample = true;
     renderList();
     renderMyNote();
     renderPromo();
     renderWear();
     renderWallet();
+    refreshSyncBar();
+
+    /* 통합 로그인 상태 — 공통 위젯(aidodo:account)과 직접 확인 둘 다 받아 둔다. */
+    document.addEventListener('aidodo:account', function (ev) {
+      var d = ev && ev.detail ? ev.detail : {};
+      if (d.status === 'member' && d.session && d.session.user) {
+        if (syncState.status !== 'member' || syncState.memberId !== d.session.user.id) startSync(true);
+        else { refreshSyncBar(); }
+      } else if (d.status === 'guest' && syncState.status === 'member') {
+        syncState.status = 'guest';
+        syncState.memberId = null;
+        syncState.serverWallet = null;
+        refreshSyncBar();
+        renderWallet();
+      }
+    });
+    var syncBtn = $('#syncNow');
+    if (syncBtn) syncBtn.addEventListener('click', function () { startSync(true); });
+    var expBtn = $('#dataExport');
+    if (expBtn) expBtn.addEventListener('click', exportData);
+    var delBtn = $('#dataDeleteAll');
+    if (delBtn) delBtn.addEventListener('click', deleteAllData);
+
+    /* 위젯 스크립트가 늦게 와도 1.5초 뒤 한 번 더 확인한다(로그인 상태면 바로 동기화). */
+    setTimeout(function () { startSync(false); }, 600);
+    setTimeout(function () {
+      if (syncState.status !== 'member') startSync(false);
+    }, 2500);
+    window.addEventListener('online', function () { if (isMember()) startSync(true); });
 
     var start = (location.hash || '').replace('#', '');
     setView(VIEWS.indexOf(start) > -1 ? start : 'memo');

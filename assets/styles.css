@@ -308,6 +308,42 @@ main{display:block}
 .mexp .rrow dd{font-size:13.5px}
 .mdel{font-size:11.5px;color:#A2ABA8;text-decoration:underline;text-underline-offset:3px;margin-top:8px}
 .mdel:hover{color:#B4362A}
+.mact-row{display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.mact-row .mdel{margin-top:0}
+.medit{font-size:11.5px;color:#6F7B77;text-decoration:underline;text-underline-offset:3px}
+.medit:hover{color:var(--green-deep)}
+.msync{font-size:10.5px;color:#9AA4A0;letter-spacing:.01em}
+
+/* 로그인·동기화 상태 */
+.sync-line{
+  display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;
+  margin:10px auto 0;padding:7px 12px;max-width:560px;font-size:11.5px;color:var(--muted);
+  background:#FCFBF7;border:1px solid var(--line);border-radius:999px;line-height:1.5;
+}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#C6CCC9;flex:0 0 auto}
+.sync-line.is-on{color:var(--green-deep);background:var(--green-soft);border-color:var(--green-line)}
+.sync-line.is-on .sync-dot{background:var(--green)}
+.sync-line.is-sync .sync-dot{background:var(--green);animation:pulse 1.1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.sync-line.is-err{color:#B4362A;background:#FCF2F0;border-color:#F0D6D1}
+.sync-line.is-err .sync-dot{background:#B4362A}
+.sync-btn{font-size:11px;color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:2px}
+.sync-btn[hidden]{display:none}
+
+/* 기초정보 개인정보 안내 + 내보내기/삭제 */
+.prof-priv{
+  display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px;
+  background:#FBFCFB;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+}
+.prof-priv p{margin:0;flex:1 1 260px;font-size:11.8px;line-height:1.65;color:var(--muted)}
+.prof-priv-acts{display:flex;gap:6px;flex-wrap:wrap}
+.prof-priv-acts button{
+  font-size:11.5px;font-weight:650;padding:6px 10px;border-radius:8px;border:1px solid var(--line);
+  background:#fff;color:var(--ink-2);
+}
+.prof-priv-acts button:hover{border-color:var(--green-line);color:var(--green-deep)}
+.prof-priv-acts #dataDeleteAll:hover{border-color:#F0D6D1;color:#B4362A}
+@media (max-width:430px){.sync-line{font-size:11px;padding:6px 10px}.prof-priv{padding:10px 11px}}
 .mine-empty{font-size:13px;color:#A2ABA8;padding:16px 2px}
 
 /* ═════════ VIEW 2 · MONEY ═════════ */
