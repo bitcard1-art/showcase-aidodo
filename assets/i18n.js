@@ -260,7 +260,7 @@
     navLater: '10年後',
 
     memoKicker: 'メモが先',
-    memoH1: '私はメモをするだけ。<br>後ろで働くのは<em>ショーケース</em>。',
+    memoH1: '私はメモをするだけ。<br>後ろで働くのは<em>ショーケース</em>',
     memoLead: '見たこと、したこと、なぜそうしたか。一行で十分です。<br><b>正確に書くほど、ショーケースは多くを整理します。</b>',
     memoLabel: '今日のメモ',
     voiceAria: '音声で書く',
@@ -384,7 +384,7 @@
     navLater: '十年后',
 
     memoKicker: '先记录',
-    memoH1: '我只写备忘。<br>在后面干活的是 <em>Showcase</em>。',
+    memoH1: '我只写备忘。<br>在后面干活的是 <em>Showcase</em>',
     memoLead: '看到什么、做了什么、为什么这样做。一行就够。<br><b>写得越准确，Showcase 整理得越多。</b>',
     memoLabel: '今天的备忘',
     voiceAria: '用语音记录',
