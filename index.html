@@ -111,6 +111,7 @@
         <button type="button" class="lang-btn" data-lang="ja" lang="ja" aria-pressed="false">JA</button>
         <button type="button" class="lang-btn" data-lang="zh" lang="zh-CN" aria-pressed="false">ZH</button>
       </div>
+      <div id="aidodoAccount" data-aidodo-account data-site="showcase" data-theme="light"></div>
     </div>
   </div>
 </header>
@@ -180,7 +181,7 @@
       <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
   </nav>
-  <a class="drawer-acct" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">
+  <a class="drawer-acct" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-aidodo-drawer-link>
     <span class="da-ic" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0114.4 0"/></svg>
     </span>
@@ -435,7 +436,7 @@
         <b data-i18n="wacctT">내 계정 · AIDODO 통합 회원</b>
         <span data-i18n="wacctD">회원 정보와 본인인증, 정산 정보는 통합 회원 계정에서 관리합니다. 쇼케이스의 메모·일기·포인트는 아직 이 브라우저에만 있습니다.</span>
       </div>
-      <a class="wa-btn" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-i18n="wacctBtn">내 계정 열기</a>
+      <a class="wa-btn" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-aidodo-drawer-link data-i18n="wacctBtn">내 계정 열기</a>
     </div>
 
     <div class="wcard">
@@ -782,6 +783,7 @@
   <div class="dm-sheet" id="dmSheet" role="dialog" aria-modal="true" tabindex="-1"></div>
 </div>
 
+<script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212" defer></script>
 <script src="assets/i18n.js?v=20261212m22"></script>
 <script src="assets/app.js?v=20261212m22"></script>
 </body>
