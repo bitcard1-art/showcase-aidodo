@@ -12,7 +12,7 @@
 
     memoKicker: 'MEMO FIRST',
     memoH1: 'I only write the memo.<br>What works behind it is <em>Showcase</em>.',
-    memoLead: 'What you saw, what you did, why you did it. One line is enough. <b>The more precisely you write, the more Showcase can do.</b>',
+    memoLead: 'What you saw, what you did, why you did it. One line is enough.<br><b>The more precisely you write, the more Showcase can do.</b>',
     memoLabel: 'Today’s memo',
     memoPh: 'e.g. Took my pills this morning and my left hip hurt a little less. Check the hotel booking this afternoon.',
     photoClear: 'Remove',
