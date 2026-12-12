@@ -167,6 +167,48 @@ main{display:block}
   line-height:1.6;padding:0 8px;
 }
 .memo-note svg{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:5px}
+
+/* KAMF → 오늘 일기 (kamf.aidodo.kr에서 넘어온 방문·리뷰 기록) */
+.kamf-in{
+  position:relative;margin:0 0 16px;padding:15px 16px 14px;
+  background:var(--green-soft);border:1px solid var(--green-line);border-radius:18px;
+  box-shadow:var(--shadow-sm);
+}
+.ki-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-right:28px;min-width:0}
+.ki-badge{
+  flex:0 0 auto;font-size:10px;letter-spacing:.14em;font-weight:750;line-height:1.4;
+  color:#fff;background:var(--green);border-radius:6px;padding:2px 7px;
+}
+.ki-head{font-size:13.5px;font-weight:690;line-height:1.45;color:var(--green-deep);min-width:0}
+.ki-x{
+  position:absolute;top:9px;right:9px;width:28px;height:28px;border-radius:9px;
+  display:grid;place-items:center;color:var(--muted);
+  background:rgba(255,255,255,.72);border:1px solid var(--green-line);
+  transition:color .16s,background .16s;
+}
+.ki-x:hover{color:var(--green-deep);background:#fff}
+.ki-x svg{width:13px;height:13px}
+.ki-quote{
+  margin-top:10px;padding:10px 12px;background:#fff;border:1px solid var(--green-line);
+  border-radius:12px;font-size:14px;line-height:1.6;color:var(--ink-2);
+  max-height:150px;overflow:auto;word-break:break-word;overflow-wrap:anywhere;
+}
+.ki-quote b{font-weight:720;color:var(--green-deep)}
+.ki-note{margin-top:8px;font-size:12px;line-height:1.55;color:var(--muted)}
+.ki-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ki-go{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--green);color:#fff;border-radius:11px;padding:9px 16px;
+  font-weight:680;font-size:13.5px;box-shadow:0 8px 18px -12px rgba(14,91,82,.9);
+  transition:background .16s,transform .12s;
+}
+.ki-go:hover{background:var(--green-deep)}
+.ki-go:active{transform:scale(.985)}
+.ki-go svg{width:15px;height:15px}
+.ki-skip{font-size:12.5px;color:var(--muted);text-decoration:underline;padding:6px 4px}
+.ki-skip:hover{color:var(--ink-2)}
+.ki-done{margin-top:11px;font-size:13px;font-weight:650;color:var(--green-deep);line-height:1.5}
+.ki-done a{text-decoration:underline;white-space:nowrap}
 .photo-chip{
   display:flex;align-items:center;gap:9px;margin:0 14px 2px;
   padding:8px 10px;border-radius:12px;background:var(--green-soft);

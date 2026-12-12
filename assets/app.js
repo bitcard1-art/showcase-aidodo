@@ -810,7 +810,8 @@
       grow();
       clearPhoto();
       scrollToResult();
-      toast(t('saved'));
+      if (kamfIn && kamfIn.active) { kamfSaved(); toast(t('kamfToast')); }
+      else toast(t('saved'));
       busy = false;
     }, 640);
   }
@@ -820,6 +821,61 @@
       var top = resultEl.getBoundingClientRect().top + window.pageYOffset - 84;
       window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
     });
+  }
+
+  /* ─────────── KAMF에서 온 기록 → 오늘 일기 ─────────── */
+  /* kamf.aidodo.kr hands over only the store name and the visit summary
+     (?from=kamf&store=&summary=). Those values are data, not markup: they go in
+     as text, and the diary they become is this browser's own record. */
+  var kamfIn = null;
+  function clipped(s, max) {
+    return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+  function readKamf() {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+    if (String(q.get('from') || '').toLowerCase() !== 'kamf') return null;
+    var store = clipped(q.get('store'), 120);
+    var summary = clipped(q.get('summary'), 300);
+    if (!store && !summary) return null;
+    return { store: store, summary: summary, active: true };
+  }
+  function kamfLine(imp) {
+    if (imp.store && imp.summary) return t('kamfPrefill', { store: imp.store, summary: imp.summary });
+    return t('kamfPrefillOne', { v: imp.store || imp.summary });
+  }
+  function showKamf(imp) {
+    var box = $('#kamfIn');
+    if (!box) return;
+    kamfIn = imp;
+    $('#kamfStore').textContent = imp.store;
+    $('#kamfSummary').textContent = imp.summary ? (imp.store ? ' · ' : '') + imp.summary : '';
+    $('#kamfActs').hidden = false;
+    $('#kamfDone').hidden = true;
+    box.hidden = false;
+    /* the input is filled only while it is empty — never over a sentence already written */
+    if (!memoEl.value.trim()) {
+      memoEl.value = kamfLine(imp);
+      grow();
+    }
+  }
+  function kamfDismiss() {
+    var box = $('#kamfIn');
+    /* an untouched hand-over is taken back out — it is not my own diary line */
+    if (box && kamfIn && memoEl.value.trim() === kamfLine(kamfIn)) { memoEl.value = ''; grow(); }
+    if (kamfIn) kamfIn.active = false;
+    if (box) box.hidden = true;
+  }
+  function kamfSaved() {
+    if (kamfIn) kamfIn.active = false;
+    /* the hand-over is spent: the address bar keeps only the page (and the open view) */
+    try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) {}
+    var acts = $('#kamfActs');
+    if (acts) acts.hidden = true;
+    var done = $('#kamfDone');
+    if (!done) return;
+    $('#kamfDoneTx').textContent = t('kamfSaved');
+    done.hidden = false;
   }
 
   /* ─────────── monthly diary (calendar) ─────────── */
@@ -1433,6 +1489,22 @@
     });
     form.addEventListener('submit', function (e) { e.preventDefault(); submitMemo(); });
 
+    /* a record handed over from KAMF (kamf.aidodo.kr) */
+    var kamf = readKamf();
+    if (kamf) showKamf(kamf);
+    var kSave = $('#kamfSaveBtn');
+    if (kSave) {
+      kSave.addEventListener('click', function () {
+        if (kamfIn && !memoEl.value.trim()) { memoEl.value = kamfLine(kamfIn); grow(); }
+        memoEl.focus();
+        submitMemo();
+      });
+    }
+    var kSkip = $('#kamfSkipBtn');
+    if (kSkip) kSkip.addEventListener('click', kamfDismiss);
+    var kClose = $('#kamfClose');
+    if (kClose) kClose.addEventListener('click', kamfDismiss);
+
     $$('.ex').forEach(function (b) {
       b.addEventListener('click', function () { fillExample(Number(b.dataset.ex)); });
     });
@@ -1582,6 +1654,7 @@
       renderWallet();
       if (lastRecord) renderResult(lastRecord);
       if (calState.sel || $('#view-calendar').classList.contains('is-on')) renderCal();
+      if (kamfIn && $('#kamfDone') && !$('#kamfDone').hidden) $('#kamfDoneTx').textContent = t('kamfSaved');
       if (photoData) photoName.textContent = t('photoReady');
       profileFileChip();
       /* the save button switches label in edit mode; re-apply it after a language change */
