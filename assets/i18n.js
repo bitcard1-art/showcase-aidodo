@@ -126,7 +126,15 @@
     footProto: 'Memos are not sent to a server; they stay in this browser. What Showcase does here is a rule-based imitation; the real service has you confirm every record.',
     ecoSummary: 'Related sites · AIDODO',
     footLinksAria: 'Footer links'
-  };
+  ,
+    bizName: "KRSYS Inc. · CEO Youngdo Lee",
+    bizReg: "Business registration no. 214-87-82859 · E-commerce registration 제2014-경기광명-0064호",
+    bizAddr: "B-1008, 60 Haan-ro, Gwangmyeong-si, Gyeonggi-do, Korea (Soha-dong, Gwangmyeong Technopark)",
+    bizContact: "Tel +82-2-1544-7668 · ydlee@krsys.net",
+    bizTerms: "Terms of Service",
+    bizPrivacy: "Privacy Policy",
+    bizInfo: "Business information",
+};
 
   var VI = {
     skipMain: 'Chuyển đến nội dung',
@@ -250,7 +258,15 @@
     footProto: 'Ghi chú không được gửi lên máy chủ; chúng chỉ ở trong trình duyệt này. Việc Showcase làm ở đây là mô phỏng dựa trên quy tắc; dịch vụ thật để bạn xác nhận từng bản ghi.',
     ecoSummary: 'Các trang liên quan · AIDODO',
     footLinksAria: 'Liên kết chân trang'
-  };
+  ,
+    bizName: "KRSYS Inc. · Tổng giám đốc Youngdo Lee",
+    bizReg: "Mã số doanh nghiệp 214-87-82859 · Đăng ký bán hàng qua mạng 제2014-경기광명-0064호",
+    bizAddr: "B-1008, 60 Haan-ro, Gwangmyeong-si, Gyeonggi-do, Hàn Quốc (Soha-dong, Gwangmyeong Technopark)",
+    bizContact: "ĐT +82-2-1544-7668 · ydlee@krsys.net",
+    bizTerms: "Điều khoản sử dụng",
+    bizPrivacy: "Chính sách quyền riêng tư",
+    bizInfo: "Thông tin doanh nghiệp",
+};
 
   var JA = {
     skipMain: '本文へスキップ',
@@ -374,7 +390,15 @@
     footProto: '入力したメモはサーバーに送信されず、このブラウザにだけ保存されます。ここでのショーケースの整理はルールベースの模擬であり、実際のサービスでは記録ごとに本人が確認して確定します。',
     ecoSummary: '関連サイト · AIDODO',
     footLinksAria: 'フッターリンク'
-  };
+  ,
+    bizName: "KRSYS Inc.（韓国法人）· 代表取締役 イ・ヨンド",
+    bizReg: "事業者登録番号 214-87-82859 · 通信販売業申告 第2014-京畿光明-0064号",
+    bizAddr: "京畿道光明市ハアン路60, B棟1008号（ソハ洞, 光明テクノパーク）",
+    bizContact: "代表電話 +82-2-1544-7668 · ydlee@krsys.net",
+    bizTerms: "利用規約",
+    bizPrivacy: "プライバシーポリシー",
+    bizInfo: "事業者情報",
+};
 
   var ZH = {
     skipMain: '跳到正文',
@@ -498,7 +522,15 @@
     footProto: '输入的备忘不会发送到服务器，只保存在这个浏览器里。这里 Showcase 的整理是基于规则的模拟，真实服务会让你逐条确认。',
     ecoSummary: '相关站点 · AIDODO',
     footLinksAria: '页脚链接'
-  };
+  ,
+    bizName: "KRSYS Inc. · 代表理事 이영도(Youngdo Lee)",
+    bizReg: "营业执照号 214-87-82859 · 通信销售业申报 第2014-京畿光明-0064号",
+    bizAddr: "京畿道光明市河安路60, B栋1008号（昭下洞, 光明科技园区）",
+    bizContact: "代表电话 +82-2-1544-7668 · ydlee@krsys.net",
+    bizTerms: "使用条款",
+    bizPrivacy: "隐私政策",
+    bizInfo: "事业者信息",
+};
 
   var DICT = { en: EN, vi: VI, ja: JA, zh: ZH };
 
