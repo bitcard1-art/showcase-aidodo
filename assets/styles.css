@@ -452,7 +452,8 @@ main{display:block}
   .examples{flex:1 1 100%;gap:5px}
   .ex{font-size:12px;padding:5px 10px}
   .memo-acts{margin-left:0;width:100%}
-  .go{flex:1;justify-content:center;padding:12px 16px}
+  .go{flex:1;justify-content:center;padding:12px 12px;font-size:13.5px;gap:6px}
+  .go span{white-space:nowrap}
   .ic{width:42px;height:42px}
   .rrow{grid-template-columns:70px 1fr;gap:10px}
   .rr ow dd{font-size:14px}
