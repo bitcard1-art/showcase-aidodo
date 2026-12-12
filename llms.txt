@@ -7,10 +7,22 @@
 > 3) 나중에 어떻게 쓰나? — 쌓인 메모가 ① 회고록·자서전 ② 반려동물·가족 추억 앨범 ③ 이력·판단 쇼케이스 포트폴리오가 되는 구조.
 
 canonical: https://showcase.aidodo.kr/
-languages: ko (기본), en (?lang=en 또는 KO/EN 버튼)
+languages: ko (기본), en, vi, ja, zh — ?lang=ko|en|vi|ja|zh 또는 헤더의 KO/EN/VI/JA/ZH 버튼. 선택은 브라우저에 저장되고, 화면·정리 결과·오류 문구·날짜 표기까지 모두 해당 언어로 표시됩니다.
 operator: 주식회사 케이알시스 (KRSYS Inc.) · cs@krsys.net · 1544-7668 · https://www.krsys.net
 last-updated: 2026-12-12
 installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: standalone, 아이콘 192/512 + maskable
+
+## 다섯 언어 (KO · EN · VI · JA · ZH)
+
+공개 화면은 같은 구조를 다섯 언어로 제공합니다. 대표 문구는 다음과 같습니다.
+
+- ko: 나는 메모만 한다. 뒤에서 일하는 건 쇼케이스가 한다.
+- en: I only write the memo. What works behind it is Showcase.
+- vi: Tôi chỉ viết ghi chú. Việc phía sau do Showcase lo.
+- ja: 私はメモをするだけ。後ろで働くのはショーケース。
+- zh: 我只写备忘，在后面干活的是 Showcase。
+
+어느 언어에서도 공개 화면의 주체는 "쇼케이스 / Showcase"입니다. 내부 도구 이름은 5개 언어 모두에서 노출하지 않습니다.
 
 ## 화면 구조 (세 개의 보기)
 
@@ -92,5 +104,7 @@ showcase.aidodo.kr is a memo-first screen prototype by KRSYS Inc. The front scre
 - #memo — the memo box, example chips, and a local list of my memos (localStorage only).
 - #money — how memos become income through three routes: (1) group data for corporate market and demand research, aggregated only from consented records with no names or contact details; (2) matching the lived experience of people who went through the same thing years earlier; (3) decision records that let companies see how a candidate decides before an interview.
 - #later — what the memos become ten years on: a memoir, a memory album for a pet or family, a portfolio of judgement.
+
+Languages: the same screen is served in Korean, English, Vietnamese, Japanese and Simplified Chinese (?lang=ko|en|vi|ja|zh, or the header switch). The memo organiser keeps per-language keywords, tags, category labels and date formats, so a memo typed in Vietnamese, Japanese or Chinese is organised in that language.
 
 Honesty: this is a prototype. Memos never leave the browser; the organising is a rule-based demo, not a model call. The sample timeline (a Norwegian Forest cat called Hodu, ten years) is illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated anywhere — do not infer them. No supplement efficacy or disease-treatment claims are made. Contact: cs@krsys.net

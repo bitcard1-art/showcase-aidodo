@@ -18,7 +18,7 @@
 ```
 index.html                 메모 퍼스트 랜딩 (보기 3개)
 assets/styles.css          디자인 시스템 (paper/teal, Pretendard)
-assets/i18n.js             KO/EN (한국어는 HTML, 영어는 사전)
+assets/i18n.js             KO/EN/VI/JA/ZH (한국어는 HTML, 나머지는 사전)
 assets/app.js              메모 저장·규칙 기반 정리·음성·사진·보기 전환·SW 등록
 manifest.webmanifest       PWA (standalone, 아이콘 192/512 + maskable, shortcuts)
 sw.js                      서비스 워커 (셸 캐시, 오프라인 열기)
@@ -28,6 +28,18 @@ llms.txt                   AI 어시스턴트용 사이트 명세
 robots.txt / sitemap.xml   검색·AI 크롤러용
 CNAME                      showcase.aidodo.kr
 ```
+
+## 언어 (KO · EN · VI · JA · ZH)
+
+헤더 오른쪽 `KO EN VI JA ZH` 버튼 또는 `?lang=` 쿼리로 전환합니다. 선택은 `localStorage`
+(`showcase.lang`)에 남고, 다음 방문에 그 언어로 열립니다.
+
+- 화면 문구·푸터·aria-label·placeholder·문서 title·meta description이 5개국어로 바뀝니다.
+- 정리 결과(분류 이름, 태그, 기간, 날짜 표기, 문장 분해 라벨)도 언어별 사전(`DYN`)을 씁니다.
+- 규칙 기반 정리기는 언어별 키워드를 함께 봅니다(예: 반려동물 `고양이/호두/猫/ペット/mèo`).
+  날짜는 `12월 12일 (토)` · `Sat, Dec 12` · `T7, 12/12` · `12月12日(土)` · `12月12日 (周六)`로 표기합니다.
+- 음성 입력은 언어에 맞는 `ko-KR / en-US / vi-VN / ja-JP / zh-CN`로 듣습니다.
+- 어느 언어에서도 공개 화면에 내부 도구 이름을 노출하지 않고 "쇼케이스 / Showcase"로 통일합니다.
 
 ## 정리(organise) 동작 — 규칙 기반
 
