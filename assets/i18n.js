@@ -17,6 +17,7 @@
     voiceAria: 'Write by voice',
     photoAria: 'Attach one photo',
     examplesAria: 'Example memos',
+    flowAria: 'Flow',
     memoPh: 'e.g. Took my pills this morning and my left hip hurt a little less. Check the hotel booking this afternoon.',
     photoClear: 'Remove',
     ex1: 'This morning · pills',
