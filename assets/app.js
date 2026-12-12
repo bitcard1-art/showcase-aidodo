@@ -182,6 +182,12 @@
       .sort(function (a, b) { return a.ts - b.ts; });
   }
 
+  /* Japanese and Chinese do not put a space between sentences */
+  function sp() { var L = lang(); return (L === 'ja' || L === 'zh') ? '' : ' '; }
+
+  /* English needs a singular form; the other four use the same words for one and many */
+  function t1(key, n, vars) { return t(n === 1 ? key + '1' : key, vars); }
+
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -378,19 +384,19 @@
       if (catList.indexOf(one) < 0) catList.push(one);
       c.tags.forEach(function (g) { if (tagList.indexOf(g) < 0) tagList.push(g); });
     });
-    if (catList.length) p1 += ' ' + t('catsLine', { cats: catList.slice(0, 2).join(' · ') });
-    if (tagList.length) p1 += ' ' + t('tagsLine', { tags: tagList.slice(0, 4).join(' ') });
+    if (catList.length) p1 += sp() + t('catsLine', { cats: catList.slice(0, 2).join(' · ') });
+    if (tagList.length) p1 += sp() + t('tagsLine', { tags: tagList.slice(0, 4).join(' ') });
 
     var photos = recs.filter(function (r) { return r.photo; }).length;
-    if (photos === 1) p1 += ' ' + t('photo1');
-    else if (photos > 1) p1 += ' ' + t('photoN', { n: photos });
+    if (photos === 1) p1 += sp() + t('photo1');
+    else if (photos > 1) p1 += sp() + t('photoN', { n: photos });
 
     var matched = matchedProfileItems(recs);
     var meds = matched.filter(function (it) { return it.kind === 'med'; });
     var pets = matched.filter(function (it) { return it.kind === 'pet'; });
     var p2 = '';
     if (meds.length) p2 = t('medLine', { items: meds.slice(0, 2).map(profileLabel).join(' · ') });
-    if (pets.length) p2 += (p2 ? ' ' : '') + t('petLine', { items: pets.slice(0, 2).map(profileLabel).join(' · ') });
+    if (pets.length) p2 += (p2 ? sp() : '') + t('petLine', { items: pets.slice(0, 2).map(profileLabel).join(' · ') });
 
     var nexts = [];
     recs.forEach(function (r) {
@@ -399,9 +405,9 @@
         if (f.k === 'fieldNext' && nexts.length < 1) nexts.push(f.v);
       });
     });
-    if (nexts.length) p2 += (p2 ? ' ' : '') + t('nextLine', { v: nexts[0] });
-    else p2 += (p2 ? ' ' : '') + t('nextNone');
-    if (!profile.length && !opts.sample) p2 += ' ' + t('profNone');
+    if (nexts.length) p2 += (p2 ? sp() : '') + t('nextLine', { v: nexts[0] });
+    else p2 += (p2 ? sp() : '') + t('nextNone');
+    if (!profile.length && !opts.sample) p2 += sp() + t('profNone');
 
     return {
       paras: [p1, p2],
@@ -458,7 +464,7 @@
       : '';
     return '' +
       '<div class="rday">' +
-        '<div class="rday-h"><b>' + esc(t('dayLabel')) + '</b><span>' + esc(t('dayCount', { n: day.count })) + '</span><em>' + esc(t('dayDemo')) + '</em></div>' +
+        '<div class="rday-h"><b>' + esc(t('dayLabel')) + '</b><span>' + esc(t1('dayCount', day.count, { n: day.count })) + '</span><em>' + esc(t('dayDemo')) + '</em></div>' +
         day.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
         refs +
       '</div>' + (withPhotos || '');
@@ -494,7 +500,7 @@
             '<span>' + esc(t('timelineAxis')) + ' · ' + esc(c.ymd) + '</span>' +
           '</div>' +
           '<div class="rsit"><span class="rlabel">' + esc(t('sitLabel')) + '</span>' +
-            '<p>' + esc(sit.head) + (sit.core ? ' ' + esc(sit.core) : '') + '</p>' +
+            '<p>' + esc(sit.head) + (sit.core ? sp() + esc(sit.core) : '') + '</p>' +
             '<p>' + esc(sit.tail) + '</p>' +
           '</div>' +
           dayCardHTML(day, dayThumbs(recs)) +
@@ -531,7 +537,7 @@
     clearBtn.hidden = memos.length < 2;
     if (memos.length) {
       var oldest = memos[memos.length - 1].ts;
-      countEl.textContent = t('mineCount', { n: memos.length, date: fmtWhen(oldest).ymd });
+      countEl.textContent = t1('mineCount', memos.length, { n: memos.length, date: fmtWhen(oldest).ymd });
     } else {
       countEl.textContent = '';
     }
@@ -915,7 +921,7 @@
     $('#calGrid').innerHTML = gridHtml;
 
     $('#calCount').textContent = monthDays
-      ? t('calCountTxt', { d: monthDays, n: monthRecords })
+      ? t1('calDays', monthDays, { d: monthDays }) + ' · ' + t1('calRecords', monthRecords, { n: monthRecords })
       : t('calCountNone');
 
     $$('#calGrid .cal-day').forEach(function (btn) {
@@ -991,7 +997,7 @@
 
     panel.innerHTML = '<div class="dp-card">' +
       '<div class="dp-head"><b>' + esc(fullDateLabel(L, d)) + '</b>' +
-        '<span>' + esc(t('dayCount', { n: all.length })) + '</span>' + badge +
+        '<span>' + esc(t1('dayCount', all.length, { n: all.length })) + '</span>' + badge +
         '<button type="button" class="dp-close" data-close="1">' + esc(t('promoClose')) + '</button>' +
       '</div>' +
       '<ol class="dp-list">' + items + '</ol>' +
@@ -1043,8 +1049,9 @@
     var formCount = $('#profCount');
     if (!list) return;
     empty.hidden = profile.length > 0;
-    if (countEl2) countEl2.textContent = profile.length ? t('profCountTxt', { n: profile.length }) : '';
-    if (formCount) formCount.textContent = profile.length ? t('profCountTxt', { n: profile.length }) : '';
+    var pcount = function () { return t1('profCountTxt', profile.length, { n: profile.length }); };
+    if (countEl2) countEl2.textContent = profile.length ? pcount() : '';
+    if (formCount) formCount.textContent = profile.length ? pcount() : '';
     reflectText();
 
     list.innerHTML = profile.map(function (it) {
