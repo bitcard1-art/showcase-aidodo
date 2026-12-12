@@ -29,7 +29,8 @@
   document.getElementById('cap').textContent = cfg[0] + ' — ' + cfg[1] + 'px';
   var fr = document.getElementById('fr');
   fr.width = cfg[1]; fr.height = cfg[2];
-  fr.src = '/' + (v.indexOf('en') === 0 ? '?lang=en' : '') + cfg[3];
+  var cb = new URLSearchParams(location.search).get('r') || '1';
+  fr.src = '/?cb=' + cb + (v.indexOf('en') === 0 ? '&lang=en' : '') + cfg[3];
 </script>
 </body>
 </html>
