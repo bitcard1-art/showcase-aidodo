@@ -792,9 +792,10 @@
     var q = new URLSearchParams(location.search).get('lang');
     var saved = null;
     try { saved = localStorage.getItem('showcase.lang'); } catch (e) {}
-    var start = q || saved;
-    if (start && LANGS.indexOf(String(start).toLowerCase()) === -1) start = 'ko';
-    apply(start || 'ko');
+    /* a ?lang= we do not serve is ignored, so it cannot reset the reader's choice */
+    var start = (q && LANGS.indexOf(String(q).toLowerCase()) > -1) ? String(q).toLowerCase() : null;
+    if (!start) start = (saved && LANGS.indexOf(saved) > -1) ? saved : 'ko';
+    apply(start);
     document.querySelectorAll('.lang-btn').forEach(function (b) {
       b.addEventListener('click', function () { apply(b.dataset.lang); });
     });
