@@ -34,6 +34,9 @@
   var menuBtn = $('#menuBtn');
   var scrimEl = $('#scrim');
   var drawerClose = $('#drawerClose');
+  var dmEl = $('#dayModal');
+  var dmSheet = $('#dmSheet');
+  var dmReturnFocus = null;
 
   var memos = [];
   var profile = [];
@@ -982,19 +985,17 @@
 
     $$('#calGrid .cal-day').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (!btn.classList.contains('is-has')) {
-          calState.sel = btn.dataset.day;
-          $$('#calGrid .cal-day').forEach(function (x) { x.classList.toggle('is-sel', x.dataset.day === calState.sel); });
-          renderDayPanel(null);
-          return;
-        }
         calState.sel = btn.dataset.day;
         $$('#calGrid .cal-day').forEach(function (x) {
           var on = x.dataset.day === calState.sel;
           x.classList.toggle('is-sel', on);
           if (on) x.setAttribute('aria-current', 'date'); else x.removeAttribute('aria-current');
         });
-        renderDayPanel(map[calState.sel]);
+        var entry = map[calState.sel] || null;
+        renderDayPanel(entry);
+        /* the panel sits below the calendar, so on a phone it is off screen:
+           read the day right where the finger is */
+        openDayModal(entry, btn);
       });
     });
 
@@ -1015,21 +1016,22 @@
     renderDayPanel(calState.sel ? map[calState.sel] : null);
   }
 
-  function renderDayPanel(entry) {
-    var panel = $('#dayPanel');
-    if (!calState.sel) { panel.innerHTML = ''; return; }
+  /* one card, two homes: under the calendar (#dayPanel) and in the tap popup (#dayModal) */
+  function dayCardHtml(entry, ctx) {
     var L = lang();
     var d = new Date(calState.sel + 'T12:00:00');
     var mine = entry ? entry.mine : [];
     var samp = entry ? entry.sample : [];
     var all = mine.concat(samp).sort(function (a, b) { return a.ts - b.ts; });
+    var closeBtn = '<button type="button" class="dp-close" ' + (ctx === 'modal' ? 'data-dm-x="1"' : 'data-close="1"') + '>' +
+      esc(t('promoClose')) + '</button>';
 
     if (!all.length) {
-      panel.innerHTML = '<div class="dp-card"><div class="dp-head"><b>' + esc(fullDateLabel(L, d)) + '</b>' +
-        '<button type="button" class="dp-close" data-close="1">' + esc(t('promoClose')) + '</button></div>' +
-        '<p class="dp-empty">' + esc(t('calEmptyDay')) + '</p></div>';
-      bindDayClose();
-      return;
+      return '<div class="dp-head"><b>' + esc(fullDateLabel(L, d)) + '</b>' + closeBtn + '</div>' +
+        '<div class="dp-empty-wrap">' +
+          '<p class="dp-empty">' + esc(t('calEmptyDay')) + '</p>' +
+          '<button type="button" class="dp-go" data-dm-go="1">' + esc(t('calEmptyCta')) + '</button>' +
+        '</div>';
     }
 
     var items = all.map(function (r) {
@@ -1051,26 +1053,74 @@
       ? '<div class="rref"><span>' + esc(t('reflectLabel')) + '</span>' + day.refs.map(function (r) { return '<b>' + esc(r) + '</b>'; }).join('') + '</div>'
       : '';
 
-    panel.innerHTML = '<div class="dp-card">' +
-      '<div class="dp-head"><b>' + esc(fullDateLabel(L, d)) + '</b>' +
-        '<span>' + esc(t1('dayCount', all.length, { n: all.length })) + '</span>' + badge +
-        '<button type="button" class="dp-close" data-close="1">' + esc(t('promoClose')) + '</button>' +
+    return '<div class="dp-head"><b>' + esc(fullDateLabel(L, d)) + '</b>' +
+        '<span>' + esc(t1('dayCount', all.length, { n: all.length })) + '</span>' + badge + closeBtn +
       '</div>' +
       '<ol class="dp-list">' + items + '</ol>' +
       (day ? '<div class="dp-diary"><div class="dp-diary-h"><b>' + esc(t('dayLabel')) + '</b><em>' + esc(t('dayDemo')) + '</em></div>' +
-        day.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + refs + '</div>' : '') +
-      '</div>';
-    bindDayClose();
+        day.paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + refs + '</div>' : '');
   }
 
-  function bindDayClose() {
-    $$('#dayPanel [data-close]').forEach(function (b) {
+  function bindDayActions(root, ctx) {
+    $$('[data-dm-go]', root).forEach(function (b) {
+      b.addEventListener('click', function () {
+        closeDayModal();
+        setView('memo');
+        try { memoEl.focus({ preventScroll: true }); } catch (e) { try { memoEl.focus(); } catch (e2) {} }
+        try { memoEl.scrollIntoView({ block: 'center' }); } catch (e3) {}
+      });
+    });
+    if (ctx === 'modal') {
+      $$('[data-dm-x]', root).forEach(function (b) { b.addEventListener('click', closeDayModal); });
+      return;
+    }
+    $$('[data-close]', root).forEach(function (b) {
       b.addEventListener('click', function () {
         calState.sel = null;
         $$('#calGrid .cal-day').forEach(function (x) { x.classList.remove('is-sel'); });
         $('#dayPanel').innerHTML = '';
       });
     });
+  }
+
+  function renderDayPanel(entry) {
+    var panel = $('#dayPanel');
+    if (!panel) return;
+    if (!calState.sel) { panel.innerHTML = ''; return; }
+    panel.innerHTML = '<div class="dp-card">' + dayCardHtml(entry, 'panel') + '</div>';
+    bindDayActions(panel, 'panel');
+  }
+
+  /* ─────────── tapped day, read at once (modal / phone bottom sheet) ─────────── */
+  function openDayModal(entry, opener) {
+    if (!dmEl || !dmSheet || !calState.sel) return;
+    var wasOpen = !dmEl.hidden;
+    if (!wasOpen) dmReturnFocus = opener || document.activeElement;
+    var L = lang();
+    var d = new Date(calState.sel + 'T12:00:00');
+    dmSheet.setAttribute('aria-label', fullDateLabel(L, d));
+    dmSheet.innerHTML = dayCardHtml(entry, 'modal');
+    bindDayActions(dmSheet, 'modal');
+    if (!wasOpen) {
+      dmEl.hidden = false;
+      document.body.classList.add('day-modal-open');
+      void dmEl.offsetWidth;
+      dmEl.classList.add('is-on');
+    }
+    var x = $('[data-dm-x]', dmSheet);
+    if (x) { try { x.focus({ preventScroll: true }); } catch (e) { try { x.focus(); } catch (e2) {} } }
+  }
+
+  function closeDayModal() {
+    if (!dmEl || dmEl.hidden) return;
+    dmEl.classList.remove('is-on');
+    document.body.classList.remove('day-modal-open');
+    dmEl.hidden = true;
+    dmSheet.innerHTML = '';
+    dmSheet.removeAttribute('aria-label');
+    var back = dmReturnFocus;
+    dmReturnFocus = null;
+    if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) {} }
   }
 
   /* ─────────── my baseline (render + form) ─────────── */
@@ -1479,8 +1529,13 @@
     });
     drawerClose.addEventListener('click', closeDrawer);
     scrimEl.addEventListener('click', closeDrawer);
+    if (dmEl) {
+      dmEl.addEventListener('click', function (e) {
+        if (e.target === dmEl || (e.target.classList && e.target.classList.contains('dm-backdrop'))) closeDayModal();
+      });
+    }
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeDrawer(); closePromoDetail(); }
+      if (e.key === 'Escape') { closeDayModal(); closeDrawer(); closePromoDetail(); }
     });
 
     memoEl.addEventListener('input', grow);
@@ -1654,6 +1709,7 @@
       renderWallet();
       if (lastRecord) renderResult(lastRecord);
       if (calState.sel || $('#view-calendar').classList.contains('is-on')) renderCal();
+      if (dmEl && !dmEl.hidden && calState.sel) openDayModal(calMap()[calState.sel]);
       if (kamfIn && $('#kamfDone') && !$('#kamfDone').hidden) $('#kamfDoneTx').textContent = t('kamfSaved');
       if (photoData) photoName.textContent = t('photoReady');
       profileFileChip();

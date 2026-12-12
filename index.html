@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261212m20">
+<link rel="stylesheet" href="assets/styles.css?v=20261212m21">
 
 <script type="application/ld+json">
 {
@@ -776,7 +776,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/i18n.js?v=20261212m20"></script>
-<script src="assets/app.js?v=20261212m20"></script>
+<!-- 날짜를 누른 자리에서 바로 읽는 하루 일기 (모달 · 모바일 바텀시트) -->
+<div class="day-modal" id="dayModal" hidden>
+  <div class="dm-backdrop" data-dm-close="1"></div>
+  <div class="dm-sheet" id="dmSheet" role="dialog" aria-modal="true" tabindex="-1"></div>
+</div>
+
+<script src="assets/i18n.js?v=20261212m21"></script>
+<script src="assets/app.js?v=20261212m21"></script>
 </body>
 </html>

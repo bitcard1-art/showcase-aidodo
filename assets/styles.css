@@ -744,6 +744,44 @@ body.drawer-open{overflow:hidden}
 .dp-diary p{font-size:13.5px;line-height:1.78;color:var(--ink-2)}
 .dp-diary p + p{margin-top:7px}
 .dp-empty{padding:22px 17px;font-size:13px;color:var(--muted)}
+.dp-empty-wrap{padding:18px 17px 17px}
+.dp-empty-wrap .dp-empty{padding:0 0 13px}
+.dp-go{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#fff;background:var(--green);
+  border-radius:10px;padding:9px 15px;box-shadow:0 10px 20px -14px rgba(14,91,82,.7);
+}
+.dp-go:hover{background:var(--green-deep)}
+.dp-go::after{content:'\2192';font-size:12px;line-height:1}
+
+/* tapped day → card right where the finger is */
+.day-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:22px}
+.day-modal[hidden]{display:none!important}
+.dm-backdrop{position:absolute;inset:0;background:rgba(16,30,27,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;transition:opacity .2s ease}
+.day-modal.is-on .dm-backdrop{opacity:1}
+.dm-sheet{
+  position:relative;width:min(660px,100%);max-height:min(84vh,720px);overflow:auto;overscroll-behavior:contain;
+  background:var(--card);border:1px solid var(--green-line);border-radius:22px;
+  box-shadow:0 30px 80px -30px rgba(12,42,37,.5);
+  opacity:0;transform:translateY(12px) scale(.99);
+  transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.3,1);
+}
+.day-modal.is-on .dm-sheet{opacity:1;transform:none}
+.dm-sheet:focus{outline:none}
+.dm-sheet .dp-head{position:sticky;top:0;z-index:2}
+.dm-sheet .dp-diary{margin-bottom:18px}
+.dm-sheet .dp-item:last-child{border-bottom:0}
+.day-modal-open{overflow:hidden}
+
+@media (max-width:720px){
+  .day-modal{align-items:flex-end;padding:0}
+  .dm-sheet{width:100%;max-height:min(86vh,680px);border-radius:20px 20px 0 0;border-bottom:0;padding-top:8px;transform:translateY(26px)}
+  .dm-sheet::before{content:'';display:block;width:38px;height:4px;border-radius:999px;background:var(--line);position:absolute;top:6px;left:50%;transform:translateX(-50%)}
+  .dm-sheet .dp-head{border-radius:0;padding-top:16px}
+  .dm-sheet .dp-empty-wrap{padding-bottom:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dm-sheet,.dm-backdrop{transition:none}
+}
 
 /* ───────── 내 기초정보 ───────── */
 .pflow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:12px}
