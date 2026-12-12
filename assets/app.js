@@ -55,8 +55,9 @@
     { id: 'work', re: /알바|아르바이트|손님|매출|팀|프로젝트|회의|인턴|고객|클레임|상사|동료|결정|판단|면접|회사|업무|work|shift|customer|team|project|meeting|client|boss|interview|job/i },
     { id: 'family', re: /엄마|어머니|아버지|아빠|아내|남편|아이|아들|딸|가족|시골|안부|부모|family|mom|dad|mother|father|wife|husband|son|daughter|parents/i },
     { id: 'money', re: /돈|결제|카드|환불|구독|월급|비용|가격|세금|수입|지출|money|pay|refund|subscription|salary|cost|price|tax|invoice/i },
-    { id: 'travel', re: /여행|호텔|예약|비행기|숙소|공항|출국|입국|체크인|일정|travel|hotel|book|flight|airport|trip|reservation/i },
-    { id: 'thought', re: /생각|고민|느꼈|후회|다짐|마음|기분|외로|감사|불안|기대|think|thought|feel|regret|worry|hope|idea/i }
+    { id: 'travel', re: /여행|호텔|비행기|숙소|공항|출국|입국|체크인|일정|숙박|travel|hotel|flight|airport|trip|booking/i },
+    { id: 'thought', re: /생각|고민|느꼈|후회|다짐|마음|기분|외로|감사|불안|기대|think|thought|feel|regret|worry|hope|idea/i,
+      strong: /생각|고민|느꼈|후회|다짐|think|thought|felt|regret/i }
   ];
 
   var TAGS = [
