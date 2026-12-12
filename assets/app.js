@@ -503,6 +503,7 @@
   function refreshSyncBar() {
     var tx = $('#memoNoteTx');
     if (tx) tx.textContent = isMember() ? t('memoNoteMember') : t('memoNote');
+    updateValueTips();
     if (!isMember()) { syncBar('', 'guest'); return; }
     if (syncState.error) { syncBar('', 'err'); return; }
     syncBar('', 'on');
@@ -544,6 +545,23 @@
       syncState.status = 'guest';
       refreshSyncBar();
     });
+  }
+
+  /* 로그인 상태에서 기초정보가 없으면 — 오늘 일기 화면 팁과 기초정보 탭 상단 안내를 보인다. */
+  function updateValueTips() {
+    var tip = $('#valueTip');
+    if (tip) tip.hidden = !(isMember() && profile.length === 0);
+    var pv = $('#profValue');
+    if (pv) pv.hidden = !isMember();
+    var pr = $('#profReward');
+    if (pr) pr.hidden = !isMember();
+    var ready = $('#matchReady');
+    if (ready) {
+      var n = profile.length;
+      var level = n >= 6 ? t('matchHigh') : n >= 3 ? t('matchMid') : t('matchLow');
+      ready.textContent = t('matchReady', { n: n, level: level });
+      ready.hidden = !isMember();
+    }
   }
 
   /* 내보내기(JSON) · 전체 삭제 */
@@ -817,8 +835,27 @@
     var map = t('profKinds') || {};
     return map[kind] || kind;
   }
+  /* 성별은 언어와 무관한 코드(male/female/none)로 저장하고 화면에서만 번역한다. */
+  function genderLabel(code) {
+    var v = String(code || '').toLowerCase();
+    if (v === 'male' || v === '남성') return t('genderMale');
+    if (v === 'female' || v === '여성') return t('genderFemale');
+    return t('genderNone');
+  }
+  function genderCode(value) {
+    var v = String(value || '').toLowerCase();
+    if (v === 'male' || v === 'm' || v === '남성') return 'male';
+    if (v === 'female' || v === 'f' || v === '여성') return 'female';
+    if (v === 'none' || v === '선택 안 함' || v === '') return 'none';
+    return 'none';
+  }
+  function itemTitle(it) {
+    if (!it) return '';
+    if (it.kind === 'gender') return genderLabel(it.title);
+    return it.title || kindLabel(it.kind);
+  }
   function profileLabel(it) {
-    return (it.title || it.detail || kindLabel(it.kind) || '').slice(0, 40);
+    return (itemTitle(it) || it.detail || kindLabel(it.kind) || '').slice(0, 40);
   }
 
   function matchedProfileItems(recs) {
@@ -1730,6 +1767,7 @@
     if (countEl2) countEl2.textContent = profile.length ? pcount() : '';
     if (formCount) formCount.textContent = profile.length ? pcount() : '';
     reflectText();
+    updateValueTips();
 
     list.innerHTML = profile.map(function (it) {
       var file = it.file
@@ -1737,7 +1775,7 @@
         : '';
       return '<li class="pitem" data-id="' + esc(it.id) + '">' +
         '<span class="pi-k">' + esc(kindLabel(it.kind)) + '</span>' +
-        '<div class="pi-main"><b>' + esc(it.title || kindLabel(it.kind)) + '</b>' +
+        '<div class="pi-main"><b>' + esc(itemTitle(it)) + '</b>' +
           (it.detail ? '<p>' + esc(it.detail) + '</p>' : '') +
           file +
         '</div>' +
@@ -1775,6 +1813,23 @@
   function setKind(kind) {
     var r = $('input[name="pkind"][value="' + kind + '"]');
     if (r) r.checked = true;
+    syncKindFields();
+  }
+  /* 생년월일·지역·성별 — 입력 예시와 전용 입력칸(성별 선택)을 맞춘다. */
+  function syncKindFields() {
+    var sel = $('input[name="pkind"]:checked');
+    var kind = sel ? sel.value : 'med';
+    var gField = $('#profGenderFld');
+    if (gField) gField.hidden = kind !== 'gender';
+    var title = $('#profTitle');
+    if (title) {
+      var ph = kind === 'birth' ? t('profTitlePhBirth')
+        : kind === 'region' ? t('profTitlePhRegion')
+        : kind === 'gender' ? t('profTitlePhGender')
+        : t('profTitlePh');
+      title.placeholder = ph || '';
+      title.parentNode.hidden = (kind === 'gender');
+    }
   }
 
   function startEdit(id) {
@@ -1782,7 +1837,9 @@
     if (!it) return;
     editingId = it.id;
     setKind(it.kind);
-    $('#profTitle').value = it.title || '';
+    var gSel = $('#profGenderPick');
+    if (gSel && it.kind === 'gender') gSel.value = genderCode(it.title);
+    $('#profTitle').value = it.kind === 'gender' ? '' : (it.title || '');
     $('#profDetail').value = it.detail || '';
     draftFile = it.file || null;
     profileFileChip();
@@ -1799,6 +1856,9 @@
     $('#profTitle').value = '';
     $('#profDetail').value = '';
     $('#profFileInput').value = '';
+    var gSel2 = $('#profGenderPick');
+    if (gSel2) gSel2.value = 'none';
+    syncKindFields();
     profileFileChip();
     $('#profFormTitle').textContent = t('profFormH');
     $('#profSave').querySelector('span').textContent = t('profSaveLabel') || t('profSave');
@@ -1811,6 +1871,12 @@
     var kind = kindEl ? kindEl.value : 'other';
     var title = $('#profTitle').value.trim();
     var detail = $('#profDetail').value.trim();
+    if (kind === 'gender') {
+      var gSel = $('#profGenderPick');
+      title = genderCode(gSel ? gSel.value : 'none');
+      if (!detail) detail = '';
+      if (!title) title = 'none';
+    }
     if (!title && !detail) {
       toast(t('profNeed'));
       try { $('#profTitle').focus(); } catch (err) {}
@@ -2123,6 +2189,8 @@
     });
     var syncBtn = $('#syncNow');
     if (syncBtn) syncBtn.addEventListener('click', function () { startSync(true); });
+    document.addEventListener('showcase:lang', function () { updateValueTips(); });
+    $$('input[name="pkind"]').forEach(function (r) { r.addEventListener('change', syncKindFields); });
     var expBtn = $('#dataExport');
     if (expBtn) expBtn.addEventListener('click', exportData);
     var delBtn = $('#dataDeleteAll');

@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261212n1">
+<link rel="stylesheet" href="assets/styles.css?v=20261212n2">
 
 <script type="application/ld+json">
 {
@@ -273,6 +273,15 @@
       <button type="button" class="sync-btn" id="syncNow" data-i18n="syncNow">지금 동기화</button>
     </p>
 
+    <!-- 로그인했는데 기초정보가 0건일 때 — 내 데이터의 가치를 높이는 한 줄 팁 -->
+    <section class="value-tip" id="valueTip" hidden>
+      <div class="vt-main">
+        <b data-i18n="valueTipTitle">기초정보를 채워야 내 데이터의 가치가 높아집니다</b>
+        <p data-i18n="valueTipBody">먹는 약 · 알레르기 · 체류지 · 관심사 같은 기초정보를 한 번 넣어 두면, AI가 내 상황을 정확히 이해하고 일기와 문답을 나에게 맞게 정리합니다. 쌓이는 기록이 단순한 메모가 아니라, 나만의 값어치 있는 데이터가 됩니다.</p>
+      </div>
+      <a class="vt-cta" href="#profile" data-i18n="valueTipCta">기초정보 채우기 →</a>
+    </section>
+
     <section class="promo" id="promo" aria-labelledby="promoTitle" aria-roledescription="carousel">
       <div class="promo-head">
         <b id="promoTitle" data-i18n="promoTitle">오늘의 연결 · 혜택</b>
@@ -363,6 +372,16 @@
       <p class="lead" data-i18n="profLead">먹는 약, 반려동물, 식단·알레르기, 하는 일과 관심사. 한 번 넣어 두면 쇼케이스가 메모와 사진을 정리할 때 함께 읽습니다.</p>
     </div>
 
+    <!-- 로그인 상태 — 기초정보를 채워야 데이터 가치가 높아진다는 안내 -->
+    <p class="prof-value" id="profValue" hidden><b data-i18n="profValueB">기초정보를 채우면 데이터의 가치가 높아집니다.</b> <span data-i18n="profValueD">약·알레르기·체류지·관심사를 미리 넣어 두면 AI가 내 상황을 정확히 이해하고, 일기와 문답을 나에게 맞게 정리하며, 쌓인 기록이 값어치 있는 나만의 데이터가 됩니다.</span></p>
+
+    <!-- 기업 매칭·수익 리워드 준비도 -->
+    <div class="match-note" id="profReward" hidden>
+      <b data-i18n="profRewardB">기초정보가 탄탄해야 기업으로부터 선택받아 수익·혜택을 얻을 수 있습니다.</b>
+      <p data-i18n="profRewardD">특정 데이터·리서치·체험을 원하는 기업이 나타나면, 복약·생활패턴·관심사 같은 기초정보가 구체적이고 탄탄한 사용자부터 먼저 매칭됩니다. 매칭되어 내가 동의한 익명 데이터 활용·리서치에 참여하면 포인트·KAMF 쿠폰·pay.aidodo.kr 정산 계좌 리워드로 이어집니다. 참여 전에 조건과 보상을 먼저 보여 드리고, 동의 없이는 어떤 데이터도 제공하지 않습니다.</p>
+      <a class="mn-cta" href="#wallet" data-i18n="profRewardCta">내 지갑 보기 →</a>
+    </div>
+
     <div class="pflow" aria-label="반영 흐름" data-i18n-aria="profFlowAria">
       <div class="pf-node"><b data-i18n="profFlow1">내 기초정보</b><span data-i18n="profFlow1d">먹는 약 · 반려동물 · 알레르기</span></div>
       <div class="pf-arrow" aria-hidden="true">
@@ -393,12 +412,24 @@
 
       <div class="kinds" role="radiogroup" aria-label="종류" data-i18n-aria="profKind">
         <label class="kind"><input type="radio" name="pkind" value="med" checked><span data-i18n="profKindMed">먹는 약</span></label>
+        <label class="kind"><input type="radio" name="pkind" value="allergy"><span data-i18n="profKindAllergy">알레르기</span></label>
+        <label class="kind"><input type="radio" name="pkind" value="birth"><span data-i18n="profKindBirth">생년월일</span></label>
+        <label class="kind"><input type="radio" name="pkind" value="region"><span data-i18n="profKindRegion">지역</span></label>
+        <label class="kind"><input type="radio" name="pkind" value="gender"><span data-i18n="profKindGender">성별</span></label>
         <label class="kind"><input type="radio" name="pkind" value="pet"><span data-i18n="profKindPet">반려동물</span></label>
         <label class="kind"><input type="radio" name="pkind" value="food"><span data-i18n="profKindFood">식단</span></label>
-        <label class="kind"><input type="radio" name="pkind" value="allergy"><span data-i18n="profKindAllergy">알레르기</span></label>
         <label class="kind"><input type="radio" name="pkind" value="work"><span data-i18n="profKindWork">일 · 관심사</span></label>
         <label class="kind"><input type="radio" name="pkind" value="other"><span data-i18n="profKindOther">기타</span></label>
       </div>
+
+      <label class="fld" id="profGenderFld" hidden>
+        <span data-i18n="profGenderLabel">성별</span>
+        <select class="prof-select" id="profGenderPick">
+          <option value="male" data-i18n="genderMale">남성</option>
+          <option value="female" data-i18n="genderFemale">여성</option>
+          <option value="none" data-i18n="genderNone">선택 안 함</option>
+        </select>
+      </label>
 
       <label class="fld">
         <span data-i18n="profTitle">제목</span>
@@ -443,6 +474,14 @@
       <p class="kicker" data-i18n="walletKicker">MY POINTS</p>
       <h2 data-i18n="walletH2">적립은 보이고, <em>정산</em>은 조건이 있습니다.</h2>
       <p class="lead" data-i18n="walletLead">미션에 참여하거나 체험을 남기면 쇼케이스 포인트가 쌓입니다. 지금은 이 기기 안의 체험 잔액이고, 회원 계정을 연결하면 기기 간 동기화와 실제 정산이 열립니다.</p>
+    </div>
+
+    <!-- 기업 매칭·수익 리워드 준비도 -->
+    <div class="match-note" id="walletMatch">
+      <b data-i18n="walletMatchB">기업 매칭 준비도 — 기초정보를 완성할수록 매칭이 우선됩니다.</b>
+      <p data-i18n="walletMatchD">특정 데이터·리서치·체험을 원하는 기업이 나타나면, 기초정보(복약·생활패턴·관심사 등)가 구체적이고 탄탄한 사용자부터 먼저 매칭됩니다. 내가 동의한 익명 데이터 활용·리서치에 참여하면 포인트·KAMF 쿠폰·pay.aidodo.kr 정산 계좌 리워드로 이어집니다. 참여 전에 조건과 보상을 먼저 보여 드리고, 동의 없이는 어떤 데이터도 제공하지 않으며, 금액은 참여 조건이 확정될 때 안내합니다.</p>
+      <p class="mn-ready" id="matchReady"></p>
+      <a class="mn-cta" href="#profile" data-i18n="walletMatchCta">기초정보 채우기 →</a>
     </div>
 
     <div class="wacct">
@@ -798,8 +837,8 @@
   <div class="dm-sheet" id="dmSheet" role="dialog" aria-modal="true" tabindex="-1"></div>
 </div>
 
-<script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212bw2" defer></script>
-<script src="assets/i18n.js?v=20261212n1"></script>
-<script src="assets/app.js?v=20261212n1"></script>
+<script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
+<script src="assets/i18n.js?v=20261212n2"></script>
+<script src="assets/app.js?v=20261212n2"></script>
 </body>
 </html>

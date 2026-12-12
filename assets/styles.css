@@ -330,6 +330,42 @@ main{display:block}
 .sync-btn{font-size:11px;color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:2px}
 .sync-btn[hidden]{display:none}
 
+/* 로그인 + 기초정보 0건 — 가치 안내 */
+.value-tip{
+  display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:12px auto 0;max-width:680px;
+  padding:13px 15px;border:1px solid var(--green-line);background:linear-gradient(180deg,#F7FCFA,#fff);
+  border-radius:14px;box-shadow:var(--shadow-sm);
+}
+.value-tip[hidden]{display:none}
+.value-tip .vt-main{flex:1 1 320px;min-width:0}
+.value-tip b{display:block;font-size:13.2px;font-weight:760;letter-spacing:-.01em;color:var(--green-deep)}
+.value-tip p{margin:4px 0 0;font-size:12px;line-height:1.62;color:var(--ink-2)}
+.vt-cta{
+  flex:none;align-self:center;font-size:12px;font-weight:750;padding:8px 13px;border-radius:999px;
+  background:var(--green-deep);color:#fff;text-decoration:none;white-space:nowrap;
+}
+.vt-cta:hover{background:#0F5648;text-decoration:none}
+.prof-value{
+  margin:0 auto 16px;max-width:640px;font-size:12.2px;line-height:1.65;color:#33443F;
+  background:var(--green-soft);border:1px solid var(--green-line);border-radius:12px;padding:10px 13px;
+}
+.prof-value[hidden]{display:none}
+.prof-value b{color:var(--green-deep);font-weight:760}
+
+/* 기업 매칭·수익 리워드 준비도 */
+.match-note{
+  margin:0 auto 16px;max-width:640px;padding:12px 14px;border-radius:12px;
+  background:linear-gradient(180deg,#FBF7EC,#fff);border:1px solid #E8DFC8;
+}
+.match-note[hidden]{display:none}
+.match-note b{display:block;font-size:12.6px;font-weight:770;color:#7A5B14;letter-spacing:-.01em;line-height:1.5}
+.match-note p{margin:5px 0 0;font-size:11.9px;line-height:1.65;color:#4A4433}
+.match-note .mn-ready{margin-top:8px;font-size:11.5px;font-weight:700;color:#7A5B14}
+.match-note .mn-cta{display:inline-block;margin-top:9px;font-size:11.8px;font-weight:750;color:#7A5B14;text-decoration:underline;text-underline-offset:3px}
+.match-note .mn-cta:hover{color:#5E470F}
+@media (max-width:430px){.match-note{padding:10px 12px}}
+@media (max-width:430px){.value-tip{padding:11px 12px}.vt-cta{width:100%;text-align:center}}
+
 /* 기초정보 개인정보 안내 + 내보내기/삭제 */
 .prof-priv{
   display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px;
@@ -847,6 +883,12 @@ body.drawer-open{overflow:hidden}
 .kind input:checked + span{background:var(--green-soft);border-color:var(--green);color:var(--green-deep);font-weight:650}
 .kind input:focus-visible + span{outline:2px solid var(--green-line);outline-offset:2px}
 .fld{display:grid;gap:5px;margin-bottom:11px}
+.fld[hidden]{display:none}
+.prof-select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;
+  font:inherit;font-size:13.5px;color:var(--ink-2);
+}
+.prof-select:focus{outline:none;border-color:var(--green-line);box-shadow:0 0 0 3px rgba(26,122,102,.12)}
 .fld > span{font-size:11.5px;font-weight:650;color:var(--muted);letter-spacing:.02em}
 .fld input[type="text"],.fld textarea{
   width:100%;border:1px solid var(--line);border-radius:11px;background:#FDFCFA;
