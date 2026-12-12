@@ -81,7 +81,7 @@
   var RE = {
     did: /했|하기로|결정|바꾸|바꾼|바꿨|골랐|고른|택했|택한|미뤘|미루|먼저|대신|시켰|샀|사기로|취소|확인했|물어봤|정리했|적었|보냈|말했|찾았|챙겼|줄였|늘렸|제안|설득|거절|수락|추가했|뺐|넣었|decided|chose|switch|postpon|asked|called|sent|made|told|checked|offered|refused|moved/i,
     next: /해야|예정|내일|다음 주|다음주|나중|확인할|볼 것|물어볼|준비|할 것|갈 것|보자|체크|계획|하려고|해 볼|해볼|tomorrow|next week|plan|need to|will |going to|should/i,
-    why: /왜냐|때문|라서|니까|더라|생각|느꼈|같아서|판단|걱정|불안|후회|아쉬|다행|좋겠|싫|기분|마음|because|since|so that|worried|felt|think|glad|glad|sad|reason/i
+    why: /왜냐|때문|라서|니까|더라|생각|느꼈|같아서|같다|것 같|듯|판단|걱정|불안|후회|아쉬|다행|좋겠|싫|기분|마음|because|since|so that|worried|felt|think|glad|sad|reason/i
   };
 
   var DOORS = {
@@ -136,8 +136,8 @@
     sents.forEach(function (s, i) {
       if (i === 0) { out.what.push(s); return; }
       if (RE.did.test(s)) out.did.push(s);
-      else if (RE.next.test(s)) out.next.push(s);
       else if (RE.why.test(s)) out.why.push(s);
+      else if (RE.next.test(s)) out.next.push(s);
       else out.what.push(s);
     });
 
