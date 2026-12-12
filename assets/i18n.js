@@ -14,6 +14,9 @@
     memoH1: 'I only write the memo.<br>What works behind it is <em>Showcase</em>.',
     memoLead: 'What you saw, what you did, why you did it. One line is enough.<br><b>The more precisely you write, the more Showcase can do.</b>',
     memoLabel: 'Today’s memo',
+    voiceAria: 'Write by voice',
+    photoAria: 'Attach one photo',
+    examplesAria: 'Example memos',
     memoPh: 'e.g. Took my pills this morning and my left hip hurt a little less. Check the hotel booking this afternoon.',
     photoClear: 'Remove',
     ex1: 'This morning · pills',
@@ -232,6 +235,16 @@
         var pv = (lang === 'en' && EN[ph] !== undefined) ? EN[ph] : el.dataset.koPh;
         if (pv !== undefined) el.setAttribute('placeholder', pv);
       }
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var k = el.dataset.i18nAria;
+      if (el.dataset.koAria === undefined) el.dataset.koAria = el.getAttribute('aria-label') || '';
+      el.setAttribute('aria-label', (lang === 'en' && EN[k] !== undefined) ? EN[k] : el.dataset.koAria);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+      var k = el.dataset.i18nTitle;
+      if (el.dataset.koTitle === undefined) el.dataset.koTitle = el.getAttribute('title') || '';
+      el.setAttribute('title', (lang === 'en' && EN[k] !== undefined) ? EN[k] : el.dataset.koTitle);
     });
     document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
       var ph = el.dataset.i18nPh;

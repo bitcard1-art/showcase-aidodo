@@ -163,10 +163,10 @@ main{display:block}
 .go[disabled]{opacity:.6;cursor:default}
 
 .memo-note{
-  display:flex;align-items:center;gap:7px;justify-content:center;
-  margin-top:13px;font-size:12px;color:var(--muted);
+  display:block;text-align:center;margin-top:13px;font-size:12px;color:var(--muted);
+  line-height:1.6;padding:0 8px;
 }
-.memo-note svg{width:13px;height:13px;flex:0 0 auto}
+.memo-note svg{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:5px}
 .photo-chip{
   display:flex;align-items:center;gap:9px;margin:0 14px 2px;
   padding:8px 10px;border-radius:12px;background:var(--green-soft);
