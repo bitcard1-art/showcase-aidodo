@@ -8,7 +8,7 @@
 - **일기·지갑 상단 안내**: 로그인했거나 이미 기록이 있는 상태에서 3종 중 하나라도 비면 `#memo`·`#wallet` 맨 위에 「생년월일·지역·성별(필수 3종)을 먼저 입력해야 기업으로부터 선택(매칭)받을 수 있습니다」 + `필수 정보 입력하기 →`(`#profile`). 3종이 다 차면 두 안내는 사라진다.
 - **5개국어**: 카드 문구·배지·게이트·오류 문구를 `ko/en/vi/ja/zh`로 추가(`i18n.js` ADD3·DYN_ADD3).
 - **검증(로컬 36항목 · 라이브 26항목 · upsert 9항목 모두 통과)**: 로컬 정적 서버 — 빈 값 차단, 3종 저장, 재저장해도 3건, 재방문 복원, 목록에서 삭제 시 카드·안내 동기화, 5개국어 제목, 390·1440 가로 넘침 0·콘솔 에러 0. 라이브(임시 회원 `req3-e2e-…@sso-qa.net` 생성 → SSO 로그인 → 삭제) — 게스트 배지 `미입력 3건`·안내 숨김, 회원 로그인 시 일기·지갑 안내 표시, 3종 저장 후 배지 `필수 3/3 완료`·상태 `내 계정에 저장했습니다`, 서버 `GET /v1/showcase/sync`에 `birth/region/gender` 각 1건, 재저장 후에도 3건, 새 브라우저 세션(390)에서 값·배지 복원·안내 숨김, 콘솔 에러 0·가로 넘침 0. 값 변경 재저장(`서울 강남구`→`부산 해운대구`, 성별 female→male) 시 서버 행 id 3개 그대로·title만 갱신·DB 활성 행 3건 확인. 테스트 기초정보 행과 임시 회원은 검증 후 삭제.
-- **자산**: styles.css·app.js·i18n.js `?v=20261212n3`, `sw.js` `showcase-shell-v2026-12-12n3`. 스크린샷 `screenshots/req3-local/`, `screenshots/req3-live/`.
+- **자산**: styles.css·app.js·i18n.js `?v=20261212n4`, `sw.js` `showcase-shell-v2026-12-12n4`. 스크린샷 `screenshots/req3-local/`, `screenshots/req3-live/`.
 - **스크립트**: `tools/verify_req3_local.py`(로컬 8811 정적 서버), `tools/verify_req3_live.py`(라이브·임시 회원), `tools/verify_req3_upsert_live.py`(값 변경 upsert), `tools/shot_gates.py`.
 
 ## 2026-12-12 — 로그인 후 서버 동기화 (2단계-1) + 가치·기업 매칭 안내
