@@ -1,0 +1,56 @@
+{
+  "id": "/",
+  "name": "SHOWCASE · AIDODO — 메모",
+  "short_name": "SHOWCASE",
+  "description": "나는 메모만 한다. 뒤에서 일하는 건 쇼케이스가 한다. 하루 한 줄을 태그와 시간축으로 정리해 쌓는 메모 쇼케이스.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#FBFAF7",
+  "theme_color": "#0E5B52",
+  "categories": ["productivity", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "메모하기",
+      "short_name": "메모",
+      "url": "/#memo",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "어떻게 돈이 되나?",
+      "short_name": "돈",
+      "url": "/#money",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "나중에 어떻게 쓰나?",
+      "short_name": "나중에",
+      "url": "/#later",
+      "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
