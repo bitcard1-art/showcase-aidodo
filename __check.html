@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>check</title>
+<style>
+  body{margin:0;background:#33383d;font:12px/1.4 -apple-system,sans-serif;color:#cfd6d3}
+  .cap{padding:8px 12px;letter-spacing:.08em;text-transform:uppercase}
+  iframe{border:0;display:block;background:#fff}
+</style>
+</head>
+<body>
+<div class="cap" id="cap"></div>
+<iframe id="fr" src="/"></iframe>
+<script>
+  var v = new URLSearchParams(location.search).get('v') || 'memo390';
+  var map = {
+    memo1440: ['MEMO · 1440', 1440, 900, '#memo'],
+    memo390:  ['MEMO · 390', 390, 844, '#memo'],
+    memo390b: ['MEMO result · 390', 390, 1500, '#memo'],
+    money1440:['MONEY · 1440', 1440, 1080, '#money'],
+    money390: ['MONEY · 390', 390, 2400, '#money'],
+    later1440:['LATER · 1440', 1440, 1200, '#later'],
+    later390: ['LATER · 390', 390, 2800, '#later'],
+    en390:    ['EN MEMO · 390', 390, 844, '#memo'],
+    en1440:   ['EN MONEY · 1440', 1440, 1000, '#money']
+  };
+  var cfg = map[v] || map.memo390;
+  document.getElementById('cap').textContent = cfg[0] + ' — ' + cfg[1] + 'px';
+  var fr = document.getElementById('fr');
+  fr.width = cfg[1]; fr.height = cfg[2];
+  fr.src = '/' + (v.indexOf('en') === 0 ? '?lang=en' : '') + cfg[3];
+</script>
+</body>
+</html>

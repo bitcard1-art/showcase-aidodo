@@ -49,8 +49,9 @@
 
   /* ─────────── classification ─────────── */
   var GROUPS = [
-    { id: 'pet', re: /고양이|강아지|반려|병원비|사료|접종|노르웨이|호두|산책|동물|cat|dog|vet|pet|kitten|puppy/i },
-    { id: 'health', re: /약|복용|영양제|병원|아팠|아프|통증|수면|잠|컨디션|식사|아침|점심|저녁|밥|커피|혈압|당뇨|유산균|오메가|건강기능식|건기식|검사|처방|엉덩이|관절|몸이|medic|pill|sleep|clinic|doctor|supplement|vitamin|hospital|pain/i },
+    { id: 'pet', re: /고양이|강아지|반려|병원비|사료|접종|노르웨이|호두|산책|동물|cat|dog|vet|pet|kitten|puppy/i,
+      strong: /고양이|강아지|반려묘|반려견|노르웨이|호두|cat|dog|kitten|puppy|vet/i },
+    { id: 'health', re: /약|복용|영양제|병원|아팠|아프|통증|수면|잠|컨디션|식사|아침|점심|저녁|밥|커피|혈압|당뇨|유산균|오메가|건강기능식|건기식|검사|처방|엉덩이|관절|몸이|신장|medic|pill|sleep|clinic|doctor|supplement|vitamin|hospital|pain/i },
     { id: 'work', re: /알바|아르바이트|손님|매출|팀|프로젝트|회의|인턴|고객|클레임|상사|동료|결정|판단|면접|회사|업무|work|shift|customer|team|project|meeting|client|boss|interview|job/i },
     { id: 'family', re: /엄마|어머니|아버지|아빠|아내|남편|아이|아들|딸|가족|시골|안부|부모|family|mom|dad|mother|father|wife|husband|son|daughter|parents/i },
     { id: 'money', re: /돈|결제|카드|환불|구독|월급|비용|가격|세금|수입|지출|money|pay|refund|subscription|salary|cost|price|tax|invoice/i },
@@ -59,7 +60,7 @@
   ];
 
   var TAGS = [
-    { id: 'meds', re: /약|복용|처방|영양제|medic|pill|prescription|supplement/i },
+    { id: 'meds', re: /복용|복약|약을|약 먹|약이|영양제|처방(?!식)|medic|pill|prescription|supplement/i },
     { id: 'clinic', re: /병원|검사|진료|clinic|doctor|hospital|test/i },
     { id: 'sleep', re: /수면|잠|sleep/i },
     { id: 'morning', re: /아침|morning/i },
@@ -108,8 +109,11 @@
 
   function classify(text, ts, L) {
     L = L || lang();
-    var scores = GROUPS.map(function (g) { return { id: g.id, n: countMatches(g.re, text) }; })
-      .sort(function (a, b) { return b.n - a.n; });
+    var scores = GROUPS.map(function (g) {
+      var n = countMatches(g.re, text);
+      if (g.strong && g.strong.test(text)) n += 2;
+      return { id: g.id, n: n };
+    }).sort(function (a, b) { return b.n - a.n; });
     var top = scores[0].n > 0 ? scores[0].id : 'daily';
     var second = scores[1] && scores[1].n > 0 ? scores[1].id : null;
 
@@ -435,7 +439,7 @@
     };
 
     showThinking();
-    resultEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToResult();
 
     setTimeout(function () {
       memos.unshift(rec);
@@ -448,9 +452,17 @@
       memoEl.value = '';
       grow();
       clearPhoto();
+      scrollToResult();
       toast(t('saved'));
       busy = false;
     }, 680);
+  }
+
+  function scrollToResult() {
+    window.requestAnimationFrame(function () {
+      var top = resultEl.getBoundingClientRect().top + window.pageYOffset - 84;
+      window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
+    });
   }
 
   /* ─────────── wiring ─────────── */
