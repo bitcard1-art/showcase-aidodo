@@ -381,7 +381,7 @@
     navLater: '十年后',
 
     memoKicker: '先记录',
-    memoH1: '我只写备忘。<br>在后面干活的是<em>Showcase</em>。',
+    memoH1: '我只写备忘。<br>在后面干活的是 <em>Showcase</em>。',
     memoLead: '看到什么、做了什么、为什么这样做。一行就够。<br><b>写得越准确，Showcase 整理得越多。</b>',
     memoLabel: '今天的备忘',
     voiceAria: '用语音记录',
