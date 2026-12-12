@@ -69,14 +69,14 @@ def delete_user(uid):
 
 
 def delete_rows(uid):
-    st, rows = sb("/showcase_profile_items?member_id=eq.%s&select=id,local_id,kind" % uid)
+    st, rows = sb("/rest/v1/showcase_profile_items?member_id=eq.%s&select=id,local_id,kind" % uid)
     if st != 200:
         notes.append("FAIL 정리: 행 조회 %s %s" % (st, rows))
         return
     if not rows:
         notes.append("PASS 정리: 남은 기초정보 행 없음")
         return
-    st2, _ = sb("/showcase_profile_items?member_id=eq.%s" % uid, "DELETE")
+    st2, _ = sb("/rest/v1/showcase_profile_items?member_id=eq.%s" % uid, "DELETE")
     notes.append(("PASS " if st2 in (200, 204) else "FAIL ") + "정리: 기사정보 행 %d건 삭제 (%s)" % (len(rows), st2))
 
 
