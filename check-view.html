@@ -33,7 +33,7 @@ langs.forEach(function (L) {
   f.style.width = w + 'px';
   f.style.height = h + 'px';
   f.dataset.lang = L;
-  f.src = '/?lang=' + L + '#' + view;
+  f.src = '/?lang=' + L + '&r=' + (p.get('r') || '0') + '#' + view;
   f.onload = function () {
     var d = f.contentDocument;
     var doc = d.documentElement;
