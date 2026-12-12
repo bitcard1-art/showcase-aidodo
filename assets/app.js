@@ -336,8 +336,10 @@
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     if (location.hash !== '#' + name) {
-      try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; }
+      try { history.replaceState(null, '', '#' + name); } catch (e) {}
     }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
     window.scrollTo(0, 0);
     if (name === 'later') renderMyNote();
   }
@@ -463,6 +465,13 @@
     $$('.tab').forEach(function (b) {
       b.addEventListener('click', function () { setView(b.dataset.view); });
     });
+    var brand = $('.brand');
+    if (brand) {
+      brand.addEventListener('click', function (e) {
+        e.preventDefault();
+        setView('memo');
+      });
+    }
     window.addEventListener('hashchange', function () {
       var h = (location.hash || '').replace('#', '');
       setView(['memo', 'money', 'later'].indexOf(h) > -1 ? h : 'memo');
