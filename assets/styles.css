@@ -1081,3 +1081,86 @@ body.drawer-open{overflow:hidden}
   .tab{flex:1;text-align:center;padding:8px 4px;font-size:12.5px;letter-spacing:-.02em}
   .view[data-view="memo"]{min-height:calc(100dvh - 108px)}
 }
+
+/* ═════════ 필수 기본정보 3종 — 기초정보 상단 고정 카드 · 일기/지갑 상단 안내 ═════════ */
+.req-card{
+  margin:10px auto 20px;max-width:680px;padding:16px 16px 14px;border-radius:16px;
+  background:linear-gradient(180deg,#FFFFFF,#F8FCFA);
+  border:1px solid var(--green-line);
+  box-shadow:0 1px 2px rgba(21,32,30,.05),0 16px 32px -24px rgba(14,91,82,.6);
+}
+.rc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-head b{font-size:13.6px;font-weight:790;color:var(--green-deep);letter-spacing:-.015em;line-height:1.45}
+.rc-badge{
+  margin-left:auto;flex:none;font-size:11.2px;font-weight:780;padding:3px 9px;border-radius:999px;
+  border:1px solid #EFD6BF;background:#FDF3EA;color:#8A4B12;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.rc-badge.is-done{border-color:var(--green-line);background:var(--green-soft);color:var(--green-deep)}
+.rc-note{margin:7px 0 12px;font-size:11.8px;line-height:1.62;color:var(--ink-2)}
+.rc-form{display:grid;gap:10px}
+.rc-fld{display:grid;gap:5px;min-width:0;align-content:start}
+.rc-lbl{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:680;color:var(--muted);letter-spacing:.02em}
+.rc-req{font-style:normal;font-weight:800;color:#B4362A;line-height:1}
+.rc-fld input[type="date"],.rc-fld input[type="text"]{
+  width:100%;min-width:0;border:1px solid var(--line);background:#fff;border-radius:10px;
+  padding:10px 12px;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.rc-fld input[type="date"]:focus,.rc-fld input[type="text"]:focus{
+  outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(14,91,82,.12);
+}
+.rc-fld.is-miss input[type="date"],.rc-fld.is-miss input[type="text"]{border-color:#E7B9AE;background:#FFFBFA}
+.rc-seg{display:flex;gap:8px}
+.rc-opt{position:relative;flex:1 1 0;min-width:0}
+.rc-opt input{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0}
+.rc-opt span{
+  display:block;text-align:center;padding:9px 8px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;font-size:12.8px;font-weight:680;color:var(--ink-2);cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.rc-opt input:checked+span{background:var(--green-soft);border-color:var(--green);color:var(--green-deep);font-weight:770}
+.rc-opt input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.rc-fld-gender.is-miss .rc-opt span{border-color:#E7B9AE;background:#FFFBFA}
+.rc-err{margin:0;font-size:11.8px;font-weight:680;line-height:1.55;color:#B4362A}
+.rc-err[hidden]{display:none}
+.rc-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.rc-save{padding:11px 18px;font-size:13.8px;border-radius:12px}
+.rc-state{font-size:11.6px;font-weight:680;color:var(--green-deep);line-height:1.5}
+.rc-state[hidden]{display:none}
+.rc-priv{margin:10px 0 0;font-size:11.2px;line-height:1.6;color:var(--muted)}
+
+/* 데스크톱 — 생년월일·지역·성별을 한 줄에 고정 배치 */
+@media (min-width:640px){
+  .rc-form{grid-template-columns:minmax(0,1.02fr) minmax(0,1.28fr) minmax(0,1fr);gap:10px 12px}
+  .rc-form .rc-err,.rc-form .rc-acts{grid-column:1 / -1}
+}
+@media (max-width:639px){
+  .req-card{padding:14px 13px 13px;border-radius:14px;margin-top:8px}
+  .rc-save{flex:1 1 auto;justify-content:center}
+}
+
+/* 일기·지갑 상단 — 필수 3종 미입력 안내 */
+.req-gate{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:10px auto 14px;max-width:680px;padding:11px 13px;border-radius:13px;
+  border:1px solid #E8DFC8;background:linear-gradient(180deg,#FDF8EC,#fff);
+}
+.req-gate[hidden]{display:none}
+.rg-ic{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#F7EBCE;color:#8A5B12}
+.rg-ic svg{width:15px;height:15px}
+.rg-tx{flex:1 1 220px;min-width:0;margin:0}
+.rg-tx b{display:block;font-size:12.4px;font-weight:760;line-height:1.55;color:#7A5B14;letter-spacing:-.01em}
+.rg-cta{
+  flex:none;font-size:11.8px;font-weight:780;padding:7px 12px;border-radius:999px;
+  background:#7A5B14;color:#fff;white-space:nowrap;
+}
+.rg-cta:hover{background:#5E470F;color:#fff}
+@media (max-width:430px){.req-gate{padding:10px 11px;gap:8px}.rg-tx{flex:1 1 100%}.rg-cta{margin-left:36px}}
+
+/* 등록 목록에서 필수 항목 표시 */
+.pi-req{
+  display:inline-block;margin-left:6px;font-style:normal;font-size:10px;font-weight:790;letter-spacing:.02em;
+  padding:1px 6px;border-radius:6px;background:var(--gold-soft);color:#7A5B14;border:1px solid #E8DFC8;
+  vertical-align:1px;
+}

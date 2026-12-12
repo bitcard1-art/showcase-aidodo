@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261212n2">
+<link rel="stylesheet" href="assets/styles.css?v=20261212n3">
 
 <script type="application/ld+json">
 {
@@ -199,6 +199,13 @@
 <!-- ═══════════════ 1 · 메모 ═══════════════ -->
 <section class="view is-on" data-view="memo" id="view-memo">
   <div class="wrap">
+    <!-- 필수 3종(생년월일·지역·성별) 미입력 — 기업 매칭 전 선입력 안내 -->
+    <section class="req-gate" id="memoGate" hidden>
+      <span class="rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5M12 17h.01"/><path d="M10.3 3.9L2.6 17.4A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3.1L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span>
+      <p class="rg-tx"><b data-i18n="gateText">생년월일·지역·성별(필수 3종)을 먼저 입력해야 기업으로부터 선택(매칭)받을 수 있습니다</b></p>
+      <a class="rg-cta" href="#profile" data-i18n="gateCta">필수 정보 입력하기 →</a>
+    </section>
+
     <div class="hero-line">
       <p class="kicker" data-i18n="memoKicker">MEMO FIRST</p>
       <h1 data-i18n="memoH1">나는 메모만 한다.<br>뒤에서 일하는 건 <em>쇼케이스</em>가 한다.</h1>
@@ -366,6 +373,43 @@
 <!-- ═══════════════ 3 · 내 기초정보 ═══════════════ -->
 <section class="view" data-view="profile" id="view-profile">
   <div class="wrap">
+    <!-- ══ 필수 기본정보 3종 — 기업 매칭 기준(상단 고정 카드) ══ -->
+    <section class="req-card" id="reqCard" aria-labelledby="reqTitle">
+      <div class="rc-head">
+        <b id="reqTitle" data-i18n="reqTitle">필수 기본정보 · 기업 매칭 기준</b>
+        <span class="rc-badge is-miss" id="reqBadge" aria-live="polite">미입력 3건</span>
+      </div>
+      <p class="rc-note" data-i18n="reqNote">생년월일·지역·성별은 기업이 매칭 대상을 고를 때 먼저 보는 기준입니다. 세 가지가 모두 있어야 기업 미션·리서치 제안이 이어집니다.</p>
+
+      <form class="rc-form" id="reqForm" autocomplete="off" novalidate>
+        <label class="rc-fld rc-fld-birth" for="reqBirth">
+          <span class="rc-lbl"><span data-i18n="reqBirth">생년월일</span><i class="rc-req" aria-hidden="true">*</i></span>
+          <input type="date" id="reqBirth" name="reqBirth" required aria-required="true">
+        </label>
+
+        <label class="rc-fld rc-fld-region" for="reqRegion">
+          <span class="rc-lbl"><span data-i18n="reqRegion">지역</span><i class="rc-req" aria-hidden="true">*</i></span>
+          <input type="text" id="reqRegion" name="reqRegion" maxlength="60" required aria-required="true" placeholder="예: 서울 강남구 · 경기 광명시" data-i18n-ph="reqRegionPh">
+        </label>
+
+        <div class="rc-fld rc-fld-gender" role="radiogroup" aria-labelledby="reqGenderLbl">
+          <span class="rc-lbl" id="reqGenderLbl"><span data-i18n="reqGender">성별</span><i class="rc-req" aria-hidden="true">*</i></span>
+          <div class="rc-seg">
+            <label class="rc-opt"><input type="radio" name="reqGender" value="male" required aria-required="true"><span data-i18n="genderMale">남성</span></label>
+            <label class="rc-opt"><input type="radio" name="reqGender" value="female"><span data-i18n="genderFemale">여성</span></label>
+          </div>
+        </div>
+
+        <p class="rc-err" id="reqErr" role="alert" hidden></p>
+
+        <div class="rc-acts">
+          <button type="submit" class="go rc-save" id="reqSave"><span data-i18n="reqSave">필수 기본정보 저장</span></button>
+          <span class="rc-state" id="reqState" hidden></span>
+        </div>
+      </form>
+      <p class="rc-priv" data-i18n="reqPriv">로그인하면 내 계정에만 암호화되어 저장되고, 동의 없이는 기업에 제공되지 않습니다. 언제든 고치거나 지울 수 있습니다.</p>
+    </section>
+
     <div class="page-head">
       <p class="kicker" data-i18n="profKicker">MY BASELINE</p>
       <h2 data-i18n="profH2">한 번만 넣어 두면, <em>매일</em>이 정확해집니다.</h2>
@@ -413,9 +457,6 @@
       <div class="kinds" role="radiogroup" aria-label="종류" data-i18n-aria="profKind">
         <label class="kind"><input type="radio" name="pkind" value="med" checked><span data-i18n="profKindMed">먹는 약</span></label>
         <label class="kind"><input type="radio" name="pkind" value="allergy"><span data-i18n="profKindAllergy">알레르기</span></label>
-        <label class="kind"><input type="radio" name="pkind" value="birth"><span data-i18n="profKindBirth">생년월일</span></label>
-        <label class="kind"><input type="radio" name="pkind" value="region"><span data-i18n="profKindRegion">지역</span></label>
-        <label class="kind"><input type="radio" name="pkind" value="gender"><span data-i18n="profKindGender">성별</span></label>
         <label class="kind"><input type="radio" name="pkind" value="pet"><span data-i18n="profKindPet">반려동물</span></label>
         <label class="kind"><input type="radio" name="pkind" value="food"><span data-i18n="profKindFood">식단</span></label>
         <label class="kind"><input type="radio" name="pkind" value="work"><span data-i18n="profKindWork">일 · 관심사</span></label>
@@ -470,6 +511,13 @@
 <!-- ═══════════════ 4 · 내 포인트 지갑 · 정산 ═══════════════ -->
 <section class="view" data-view="wallet" id="view-wallet">
   <div class="wrap">
+    <!-- 필수 3종(생년월일·지역·성별) 미입력 — 기업 매칭 전 선입력 안내 -->
+    <section class="req-gate" id="walletGate" hidden>
+      <span class="rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5M12 17h.01"/><path d="M10.3 3.9L2.6 17.4A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3.1L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span>
+      <p class="rg-tx"><b data-i18n="gateText">생년월일·지역·성별(필수 3종)을 먼저 입력해야 기업으로부터 선택(매칭)받을 수 있습니다</b></p>
+      <a class="rg-cta" href="#profile" data-i18n="gateCta">필수 정보 입력하기 →</a>
+    </section>
+
     <div class="page-head">
       <p class="kicker" data-i18n="walletKicker">MY POINTS</p>
       <h2 data-i18n="walletH2">적립은 보이고, <em>정산</em>은 조건이 있습니다.</h2>
@@ -838,7 +886,7 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261212n2"></script>
-<script src="assets/app.js?v=20261212n2"></script>
+<script src="assets/i18n.js?v=20261212n3"></script>
+<script src="assets/app.js?v=20261212n3"></script>
 </body>
 </html>

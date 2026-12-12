@@ -2314,6 +2314,143 @@
     Object.keys(src).forEach(function (k) { DYN[l][k] = src[k]; });
   });
 
+  /* ═══ 2026-12 · 필수 기본정보 3종(생년월일·지역·성별) — 기초정보 상단 카드 · 일기/지갑 안내 ═══
+     정적 문구(카드·배지·게이트)는 DICT, 앱이 런타임에 만드는 문구는 DYN 에 둔다. */
+  var ADD3 = {
+    en: {
+      reqTitle: 'Required basics · corporate matching criteria',
+      reqNote: 'Businesses look at date of birth, region and gender first when choosing whom to match. All three must be there before corporate missions and research offers can follow.',
+      reqBirth: 'Date of birth',
+      reqRegion: 'Region',
+      reqRegionPh: 'e.g. Gangnam-gu, Seoul · Gwangmyeong, Gyeonggi',
+      reqGender: 'Gender',
+      reqSave: 'Save required basics',
+      reqPriv: 'When you sign in, this is stored encrypted on your account only and is never given to a company without your consent. You can change or delete it any time.',
+      gateText: 'Enter your date of birth, region and gender (the 3 required basics) first — only then can a company select (match) you.',
+      gateCta: 'Enter required info →'
+    },
+    vi: {
+      reqTitle: 'Thông tin bắt buộc · tiêu chí ghép với doanh nghiệp',
+      reqNote: 'Doanh nghiệp xem ngày sinh, khu vực và giới tính trước khi chọn người để ghép. Phải có đủ cả ba thì gợi ý nhiệm vụ · nghiên cứu của doanh nghiệp mới tiếp tục.',
+      reqBirth: 'Ngày sinh',
+      reqRegion: 'Khu vực',
+      reqRegionPh: 'Ví dụ: Gangnam-gu, Seoul · Gwangmyeong, Gyeonggi',
+      reqGender: 'Giới tính',
+      reqSave: 'Lưu thông tin bắt buộc',
+      reqPriv: 'Khi đăng nhập, thông tin chỉ được mã hóa và lưu trong tài khoản của bạn, không cung cấp cho doanh nghiệp nếu bạn không đồng ý. Bạn có thể sửa hoặc xóa bất cứ lúc nào.',
+      gateText: 'Hãy nhập ngày sinh · khu vực · giới tính (3 thông tin bắt buộc) trước — chỉ khi đó doanh nghiệp mới có thể chọn (ghép) bạn.',
+      gateCta: 'Nhập thông tin bắt buộc →'
+    },
+    ja: {
+      reqTitle: '必須の基本情報 · 企業マッチングの基準',
+      reqNote: '企業がマッチング相手を選ぶとき、まず生年月日・地域・性別を見ます。三つが揃ってはじめて企業のミッション・リサーチの提案が続きます。',
+      reqBirth: '生年月日',
+      reqRegion: '地域',
+      reqRegionPh: '例: ソウル 江南区 · 京畿 光明市',
+      reqGender: '性別',
+      reqSave: '必須の基本情報を保存',
+      reqPriv: 'ログインするとご自身のアカウントだけに暗号化して保存され、同意なく企業に提供されることはありません。いつでも修正・削除できます。',
+      gateText: '生年月日・地域・性別（必須3項目）を先に入力すると、企業から選ばれ（マッチングされ）ます。',
+      gateCta: '必須情報を入力する →'
+    },
+    zh: {
+      reqTitle: '必填基本信息 · 企业匹配标准',
+      reqNote: '企业在挑选匹配对象时，最先看的是出生日期、地区和性别。三项齐全，企业任务与调研邀约才会继续。',
+      reqBirth: '出生日期',
+      reqRegion: '地区',
+      reqRegionPh: '例：首尔 江南区 · 京畿 光明市',
+      reqGender: '性别',
+      reqSave: '保存必填基本信息',
+      reqPriv: '登录后仅加密保存在你的账户中，未经同意不会提供给企业。随时可以修改或删除。',
+      gateText: '先填写出生日期、地区、性别（必填3项），企业才能选中（匹配）你。',
+      gateCta: '填写必填信息 →'
+    }
+  };
+  Object.keys(ADD3).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(ADD3[l]).forEach(function (k) { DICT[l][k] = ADD3[l][k]; });
+  });
+
+  var DYN_ADD3 = {
+    ko: {
+      reqBadgeDone: '필수 3/3 완료',
+      reqBadgeMiss: '미입력 {n}건',
+      reqBadgeShort: '필수',
+      reqEditInCard: '카드에서 수정',
+      reqBirth: '생년월일',
+      reqRegion: '지역',
+      reqGender: '성별',
+      reqNeed: '세 가지를 모두 입력해 주세요 · {items}',
+      reqBirthBad: '생년월일을 정확히 입력해 주세요 (예: 1969-06-13)',
+      reqBirthFuture: '오늘 이후 날짜는 생년월일이 될 수 없습니다',
+      reqRegionBad: '지역을 조금 더 구체적으로 적어 주세요 (예: 서울 강남구)',
+      reqSaved: '필수 기본정보를 저장했습니다',
+      reqSavedLocal: '이 브라우저에 저장했습니다',
+      reqSavedSync: '내 계정에 저장했습니다 · 기기 간 동기화',
+      reqSavedQueued: '저장했습니다 · 서버에 연결되면 다시 보냅니다'
+    },
+    en: {
+      reqBadgeDone: 'Required 3/3 complete',
+      reqBadgeMiss: '{n} missing',
+      reqBadgeShort: 'Required',
+      reqEditInCard: 'Edit in the card',
+      reqNeed: 'Please fill in all three · {items}',
+      reqBirthBad: 'Enter a valid date of birth (e.g. 1969-06-13)',
+      reqBirthFuture: 'A future date cannot be a date of birth',
+      reqRegionBad: 'Please be a little more specific (e.g. Gangnam-gu, Seoul)',
+      reqSaved: 'Required basics saved',
+      reqSavedLocal: 'Saved in this browser',
+      reqSavedSync: 'Saved to your account · synced across devices',
+      reqSavedQueued: 'Saved · will resend when the server is reachable'
+    },
+    vi: {
+      reqBadgeDone: 'Bắt buộc 3/3 đã xong',
+      reqBadgeMiss: 'Còn thiếu {n} mục',
+      reqBadgeShort: 'Bắt buộc',
+      reqEditInCard: 'Sửa trong thẻ',
+      reqNeed: 'Vui lòng nhập đủ cả ba · {items}',
+      reqBirthBad: 'Hãy nhập đúng ngày sinh (ví dụ 1969-06-13)',
+      reqBirthFuture: 'Ngày sau hôm nay không thể là ngày sinh',
+      reqRegionBad: 'Hãy ghi khu vực cụ thể hơn (ví dụ Gangnam-gu, Seoul)',
+      reqSaved: 'Đã lưu thông tin bắt buộc',
+      reqSavedLocal: 'Đã lưu trong trình duyệt này',
+      reqSavedSync: 'Đã lưu vào tài khoản · đồng bộ giữa các thiết bị',
+      reqSavedQueued: 'Đã lưu · sẽ gửi lại khi kết nối được máy chủ'
+    },
+    ja: {
+      reqBadgeDone: '必須 3/3 完了',
+      reqBadgeMiss: '未入力 {n}件',
+      reqBadgeShort: '必須',
+      reqEditInCard: 'カードで修正',
+      reqNeed: '三つすべてを入力してください · {items}',
+      reqBirthBad: '生年月日を正しく入力してください（例: 1969-06-13）',
+      reqBirthFuture: '今日より後の日付は生年月日にできません',
+      reqRegionBad: '地域をもう少し具体的に入力してください（例: ソウル 江南区）',
+      reqSaved: '必須の基本情報を保存しました',
+      reqSavedLocal: 'このブラウザに保存しました',
+      reqSavedSync: 'アカウントに保存しました · 端末間で同期',
+      reqSavedQueued: '保存しました · サーバーにつながったら再送します'
+    },
+    zh: {
+      reqBadgeDone: '必填 3/3 已完成',
+      reqBadgeMiss: '未填 {n} 项',
+      reqBadgeShort: '必填',
+      reqEditInCard: '在上方卡片修改',
+      reqNeed: '请把三项都填上 · {items}',
+      reqBirthBad: '请填写正确的出生日期（例：1969-06-13）',
+      reqBirthFuture: '今天以后的日期不能作为出生日期',
+      reqRegionBad: '请把地区写得具体一点（例：首尔 江南区）',
+      reqSaved: '已保存必填基本信息',
+      reqSavedLocal: '已保存在这个浏览器里',
+      reqSavedSync: '已保存到你的账户 · 设备间同步',
+      reqSavedQueued: '已保存 · 连上服务器后会重新发送'
+    }
+  };
+  Object.keys(DYN_ADD3).forEach(function (l) {
+    if (!DYN[l]) DYN[l] = {};
+    Object.keys(DYN_ADD3[l]).forEach(function (k) { DYN[l][k] = DYN_ADD3[l][k]; });
+  });
+
   var LANGS = ['ko', 'en', 'vi', 'ja', 'zh'];
   var HTML_LANG = { ko: 'ko', en: 'en', vi: 'vi', ja: 'ja', zh: 'zh-CN' };
   var LOCALE = { ko: 'ko_KR', en: 'en_US', vi: 'vi_VN', ja: 'ja_JP', zh: 'zh_CN' };

@@ -562,6 +562,7 @@
       ready.textContent = t('matchReady', { n: n, level: level });
       ready.hidden = !isMember();
     }
+    renderReq();
   }
 
   /* 내보내기(JSON) · 전체 삭제 */
@@ -1151,6 +1152,7 @@
         toast(t('deleted'));
       });
     });
+    renderReq();
   }
 
   function renderMyNote() {
@@ -1756,6 +1758,189 @@
     }
   }
 
+  /* ═══════════ 필수 기본정보 3종 — 생년월일 · 지역 · 성별 ═══════════
+     기업 매칭 기준이 되는 세 항목은 기초정보 화면 맨 위 카드에서 받고,
+     아래 등록 목록에는 같은 행이 그대로 보인다(종류마다 1행, 중복 없음). */
+  var REQ_KINDS = ['birth', 'region', 'gender'];
+  var reqDirty = false;
+  var reqTouched = false;
+
+  /* '1969년 6월 13일' · '1969.06.13' 같은 예전 입력도 date 칸에 맞는 YYYY-MM-DD 로 맞춘다. */
+  function isoFromText(v) {
+    var m = String(v || '').match(/(\d{4})\D{0,3}(\d{1,2})\D{0,3}(\d{1,2})/);
+    if (!m) return '';
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (y < 1900 || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+    return y + '-' + pad(mo) + '-' + pad(d);
+  }
+
+  function reqRows(kind) {
+    return profile.filter(function (p) { return p.kind === kind; })
+      .sort(function (a, b) { return (b.updatedAt || b.ts || 0) - (a.updatedAt || a.ts || 0); });
+  }
+  function reqValue(kind) {
+    var rows = reqRows(kind);
+    if (!rows.length) return '';
+    var it = rows[0];
+    if (kind === 'gender') { var g = genderCode(it.title); return g === 'none' ? '' : g; }
+    if (kind === 'birth') return isoFromText(it.title);
+    return String(it.title || '').trim();
+  }
+  function reqMissing() {
+    return REQ_KINDS.filter(function (k) { return !reqValue(k); });
+  }
+  function reqLabel(kind) {
+    return kind === 'birth' ? t('reqBirth') : kind === 'region' ? t('reqRegion') : t('reqGender');
+  }
+  function reqField(kind) {
+    if (kind === 'region') return $('#reqRegion');
+    if (kind === 'gender') return $('input[name="reqGender"]');
+    return $('#reqBirth');
+  }
+  function reqFieldBox(el) { return el && el.closest ? el.closest('.rc-fld') : null; }
+
+  /* 카드 입력값 채우기 — 사용자가 입력 중이면 건드리지 않는다. */
+  function fillReq(force) {
+    if (!force && reqDirty) return;
+    var bEl = $('#reqBirth'), rEl = $('#reqRegion');
+    if (bEl) bEl.value = reqValue('birth');
+    if (rEl) rEl.value = reqValue('region');
+    var g = reqValue('gender');
+    $$('input[name="reqGender"]').forEach(function (r) { r.checked = Boolean(g) && r.value === g; });
+  }
+
+  /* 로그인했거나 이미 쓰고 있는 사람에게만 안내를 띄운다. */
+  function reqGateOn() {
+    return isMember() || memos.length > 0 || profile.length > 0;
+  }
+
+  function renderReq() {
+    var bEl = $('#reqBirth'), rEl = $('#reqRegion');
+    fillReq(false);
+    var miss = reqMissing();
+    var badge = $('#reqBadge');
+    if (badge) {
+      badge.className = 'rc-badge ' + (miss.length ? 'is-miss' : 'is-done');
+      badge.textContent = miss.length ? t('reqBadgeMiss', { n: miss.length }) : t('reqBadgeDone');
+    }
+    [['birth', bEl], ['region', rEl], ['gender', $('#reqGenderLbl') ? $('#reqGenderLbl').closest('.rc-fld') : null]].forEach(function (pair) {
+      var box = pair[0] === 'gender' ? pair[1] : reqFieldBox(pair[1]);
+      /* 처음 방문해 아무것도 안 채운 상태에서는 빨간 테두리 없이 배지만 보여 준다. */
+      var mark = reqTouched || reqDirty || miss.length < 3;
+      if (box) box.classList.toggle('is-miss', mark && !reqValue(pair[0]));
+    });
+    var show = miss.length > 0 && reqGateOn();
+    ['#memoGate', '#walletGate'].forEach(function (sel) {
+      var el = $(sel);
+      if (el) el.hidden = !show;
+    });
+  }
+
+  function showReqErr(kinds, key) {
+    var err = $('#reqErr');
+    if (!err) return;
+    if (!kinds || !kinds.length) { err.hidden = true; err.textContent = ''; return; }
+    err.hidden = false;
+    err.textContent = key
+      ? t(key)
+      : t('reqNeed', { items: kinds.map(reqLabel).join(' · ') });
+  }
+
+  /* 종류마다 1행만 남긴다. 기존 행이 있으면 그 행을 갱신(서버는 localId upsert),
+     같은 종류의 옛 중복 행은 정리한다. 바뀐 게 없으면 null. */
+  function upsertReq(kind, title) {
+    var rows = reqRows(kind);
+    var now = Date.now();
+    var keep = rows[0] || null;
+    var changed = false;
+    if (keep) {
+      if (String(keep.title || '') !== String(title)) { keep.title = String(title); keep.updatedAt = now; changed = true; }
+    } else {
+      keep = { id: uid(), kind: kind, title: String(title), detail: '', file: null, ts: now, updatedAt: now };
+      profile.unshift(keep);
+      changed = true;
+    }
+    rows.slice(1).forEach(function (d) {
+      profile = profile.filter(function (p) { return String(p.id) !== String(d.id); });
+      tomb(d.id);
+      deleteProfileServer(d.id);
+      changed = true;
+    });
+    return changed ? keep : null;
+  }
+
+  function focusReq(kind) {
+    setView('profile');
+    var card = $('#reqCard');
+    setTimeout(function () {
+      if (card) { try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+      var el = reqField(kind);
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} } }
+    }, 60);
+  }
+
+  function saveReq(e) {
+    if (e) e.preventDefault();
+    var bEl = $('#reqBirth'), rEl = $('#reqRegion');
+    var gEl = $('input[name="reqGender"]:checked');
+    var birth = bEl ? String(bEl.value || '').trim() : '';
+    var region = rEl ? String(rEl.value || '').trim().replace(/\s+/g, ' ') : '';
+    var gender = gEl ? String(gEl.value || '') : '';
+    if (birth) birth = isoFromText(birth) || birth;
+
+    var miss = [], errKey = '';
+    if (!birth) miss.push('birth');
+    else if (!isoFromText(birth) || isoFromText(birth) !== birth) { miss.push('birth'); errKey = 'reqBirthBad'; }
+    else if (birth > dayOfTs(Date.now())) { miss.push('birth'); errKey = 'reqBirthFuture'; }
+    if (!region) miss.push('region');
+    else if (region.length < 2) { miss.push('region'); errKey = 'reqRegionBad'; }
+    if (!gender || gender === 'none') miss.push('gender');
+
+    [['birth', bEl], ['region', rEl], ['gender', $('#reqGenderLbl') ? $('#reqGenderLbl').closest('.rc-fld') : null]].forEach(function (pair) {
+      var box = pair[0] === 'gender' ? pair[1] : reqFieldBox(pair[1]);
+      if (box) box.classList.toggle('is-miss', miss.indexOf(pair[0]) > -1);
+    });
+
+    if (miss.length) {
+      reqTouched = true;
+      showReqErr(miss, errKey);
+      var focusEl = reqField(miss[0]);
+      if (focusEl) { try { focusEl.focus(); } catch (err) {} }
+      return;
+    }
+    showReqErr([]);
+
+    var saved = [];
+    var itB = upsertReq('birth', birth);
+    if (itB) saved.push(itB);
+    var itR = upsertReq('region', region);
+    if (itR) saved.push(itR);
+    var itG = upsertReq('gender', gender === 'female' ? 'female' : 'male');
+    if (itG) saved.push(itG);
+
+    if (!jset(PROFILE_KEY, profile)) toast(t('saveFull'));
+    reqDirty = false;
+    renderProfile();
+    if (lastRecord) renderResult(lastRecord);
+    renderPromo();
+
+    var state = $('#reqState');
+    if (!saved.length) {
+      if (state) { state.hidden = false; state.textContent = t('reqSaved'); }
+      toast(t('reqSaved'));
+      return;
+    }
+    if (state) { state.hidden = false; state.textContent = isMember() ? t('reqSavedSync') : t('reqSavedLocal'); }
+    toast(t('reqSaved'));
+    if (!isMember()) return;
+    Promise.all(saved.map(function (it) { return pushProfileItem(it); })).then(function (res) {
+      var all = res.every(function (ok) { return ok; });
+      if (state && !state.hidden) state.textContent = all ? t('reqSavedSync') : t('reqSavedQueued');
+    });
+  }
+
   function renderProfile() {
     var list = $('#profList');
     var empty = $('#profEmpty');
@@ -1770,17 +1955,18 @@
     updateValueTips();
 
     list.innerHTML = profile.map(function (it) {
+      var isReq = REQ_KINDS.indexOf(it.kind) > -1;
       var file = it.file
         ? '<span class="pi-file">📎 ' + esc(it.file.name) + ' · ' + Math.max(1, Math.round((it.file.size || 0) / 1024)) + 'KB</span>'
         : '';
       return '<li class="pitem" data-id="' + esc(it.id) + '">' +
         '<span class="pi-k">' + esc(kindLabel(it.kind)) + '</span>' +
-        '<div class="pi-main"><b>' + esc(itemTitle(it)) + '</b>' +
+        '<div class="pi-main"><b>' + esc(itemTitle(it)) + (isReq ? '<i class="pi-req">' + esc(t('reqBadgeShort')) + '</i>' : '') + '</b>' +
           (it.detail ? '<p>' + esc(it.detail) + '</p>' : '') +
           file +
         '</div>' +
         '<div class="pi-acts">' +
-          '<button type="button" class="pi-edit">' + esc(t('profEdit')) + '</button>' +
+          '<button type="button" class="pi-edit"' + (isReq ? ' data-req="' + esc(it.kind) + '"' : '') + '>' + esc(isReq ? t('reqEditInCard') : t('profEdit')) + '</button>' +
           '<button type="button" class="pi-del">' + esc(t('profDelete')) + '</button>' +
         '</div>' +
       '</li>';
@@ -1788,6 +1974,7 @@
 
     $$('.pi-edit', list).forEach(function (b) {
       b.addEventListener('click', function () {
+        if (b.dataset.req) { focusReq(b.dataset.req); return; }
         var li = b.closest('li');
         startEdit(li.dataset.id);
       });
@@ -2191,6 +2378,23 @@
     if (syncBtn) syncBtn.addEventListener('click', function () { startSync(true); });
     document.addEventListener('showcase:lang', function () { updateValueTips(); });
     $$('input[name="pkind"]').forEach(function (r) { r.addEventListener('change', syncKindFields); });
+
+    /* 필수 기본정보 3종 — 저장·입력 표시 */
+    var reqFormEl = $('#reqForm');
+    if (reqFormEl) {
+      reqFormEl.addEventListener('submit', saveReq);
+      $$('input', reqFormEl).forEach(function (el) {
+        var touch = function () {
+          reqDirty = true;
+          var err = $('#reqErr');
+          if (err) err.hidden = true;
+          var box = el.closest ? el.closest('.rc-fld') : null;
+          if (box) box.classList.remove('is-miss');
+        };
+        el.addEventListener('input', touch);
+        el.addEventListener('change', touch);
+      });
+    }
     var expBtn = $('#dataExport');
     if (expBtn) expBtn.addEventListener('click', exportData);
     var delBtn = $('#dataDeleteAll');
