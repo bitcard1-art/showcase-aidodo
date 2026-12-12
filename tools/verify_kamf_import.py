@@ -181,6 +181,29 @@ def main():
             check(not errs, "일반 방문 콘솔 에러 0" + ("" if not errs else ": " + " | ".join(errs[:3])))
             ctx.close()
 
+            # ── 4b. 문장을 고쳐서 저장 / 기본 버튼으로 저장 ─────────────────
+            ctx, page, errs = new_page(browser)
+            page.goto(BASE + Q, wait_until="load")
+            page.wait_for_selector("#kamfIn:not([hidden])", timeout=4000)
+            page.fill("#memoText", "서울식당 삼겹살, 간이 조금 셌다")
+            page.click("#kamfSaveBtn")
+            page.wait_for_selector("#result:not([hidden]) .rday", timeout=5000)
+            page.wait_for_timeout(700)
+            m2 = page.evaluate("JSON.parse(localStorage.getItem('showcase.memos.v1')||'[]')")
+            check(len(m2) == 1 and m2[0]["text"] == "서울식당 삼겹살, 간이 조금 셌다",
+                  "고쳐 쓴 문장이 그대로 저장: " + repr(m2[0]["text"] if m2 else None))
+            ctx.close()
+
+            ctx, page, errs = new_page(browser)
+            page.goto(BASE + Q, wait_until="load")
+            page.wait_for_selector("#kamfIn:not([hidden])", timeout=4000)
+            page.click("#goBtn")
+            page.wait_for_selector("#result:not([hidden]) .rday", timeout=5000)
+            page.wait_for_timeout(700)
+            check(page.evaluate("location.search") == "", "기본 [쇼케이스에 남기기]로 저장해도 URL 정리")
+            check("저장했습니다" in page.inner_text("#kamfDone"), "기본 버튼 저장에도 배너 저장 완료 표시")
+            ctx.close()
+
             # ── 5. 요약만 / 매장만 / 긴 값 ────────────────────────────────
             ctx, page, errs = new_page(browser)
             long_sum = "가" * 400
