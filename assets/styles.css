@@ -266,6 +266,111 @@ main{display:block}
 .rfoot{padding:12px 20px 15px;font-size:11.5px;color:#98A19E;line-height:1.6}
 .rfoot em{font-style:normal;color:var(--gold);font-weight:700;letter-spacing:.08em;font-size:10.5px;margin-right:5px}
 
+/* ── AI 판단 카드 (6칸) · 추가 질문 · PPR ── */
+.jsrc{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10.5px;font-weight:700;letter-spacing:.01em;
+  border-radius:999px;padding:3px 9px;border:1px solid var(--line);
+  background:#F7F5F0;color:#8A8F8C;
+}
+.jsrc[data-src="ai"]{background:var(--green-soft);border-color:var(--green-line);color:var(--green-deep)}
+.jgrid{
+  list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;margin:0 0 16px;padding:0;
+}
+.jcell{
+  position:relative;min-width:0;border:1px solid var(--line-soft);border-radius:14px;
+  background:#FDFCFA;padding:13px 14px 14px;
+}
+.jcell .jn{
+  display:inline-block;font:700 10px/1 var(--mono);letter-spacing:.06em;
+  color:var(--green);background:var(--green-soft);border-radius:6px;padding:4px 6px;margin-bottom:8px;
+}
+.jcell > b{display:block;font-size:12px;font-weight:720;color:var(--green-deep);letter-spacing:.01em;margin-bottom:5px}
+.jcell p{font-size:14px;line-height:1.68;color:var(--ink-2);overflow-wrap:anywhere}
+.jcell-wide{grid-column:1/-1}
+.jchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.jchips span{
+  font-size:12px;font-weight:620;color:var(--green-deep);background:var(--green-soft);
+  border:1px solid var(--green-line);border-radius:999px;padding:4px 10px;
+}
+.jchips span.is-none{color:var(--muted);background:#F7F5F0;border-color:var(--line);font-weight:500}
+.jppr-mini{border-top:1px dashed var(--line);padding-top:11px}
+.jppr-mini > b{display:block;font-size:10.5px;font-weight:730;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+.jppr-mini dl{display:grid;grid-template-columns:46px minmax(0,1fr);gap:5px 10px;margin:0}
+.jppr-mini dt{font-size:11px;font-weight:700;color:var(--muted);padding-top:2px}
+.jppr-mini dd{margin:0;font-size:13px;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
+.jppr-mini dd.is-pending{color:var(--muted);font-style:italic}
+.jppr-mini dd.is-set{color:var(--green-deep);font-weight:600}
+
+.jaw{
+  border:1px solid #EADFC8;background:linear-gradient(180deg,#FDF9F0,#FFFDF8);
+  border-radius:16px;padding:14px 15px 12px;margin:0 0 16px;
+}
+.jaw-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.jaw-head b{font-size:12.5px;font-weight:720;color:#8A641F;letter-spacing:.01em}
+.jaw-badge{font-size:10.5px;font-weight:700;color:#8A641F;background:#F6EBD5;border-radius:999px;padding:2px 7px}
+.jaw-q{font-size:15px;line-height:1.68;color:var(--ink);letter-spacing:-.01em;margin-bottom:11px;overflow-wrap:anywhere}
+.jaw-form{display:flex;gap:8px}
+.jaw-form input{
+  flex:1;min-width:0;border:1px solid #E4D8BE;background:#fff;border-radius:11px;
+  padding:10px 12px;font-size:14px;color:var(--ink);-webkit-appearance:none;appearance:none;
+}
+.jaw-form input::placeholder{color:#A99F8C}
+.jaw-form input:focus{outline:2px solid rgba(166,121,43,.26);outline-offset:1px;border-color:#D9C7A4}
+.jaw-form button{
+  flex:0 0 auto;background:var(--green);color:#fff;border-radius:11px;padding:10px 15px;
+  font-size:13.5px;font-weight:680;white-space:nowrap;
+}
+.jaw-form button:hover{background:var(--green-deep)}
+.jaw-hint{font-size:11.5px;color:#9C8F76;line-height:1.55;margin-top:8px;overflow-wrap:anywhere}
+.jaw-err{font-size:12px;color:#A8412F;margin-top:6px}
+.jaw.is-done{border-color:var(--green-line);background:linear-gradient(180deg,#F6FBF9,#FFFDF9)}
+.jaw.is-done .jaw-head b{color:var(--green-deep)}
+.jp-state{font-size:10.5px;font-weight:700;color:var(--green-deep);background:var(--green-soft);border-radius:999px;padding:2px 8px}
+.jp-state[data-st="queued"]{color:#8A641F;background:#F6EBD5}
+.jp-rule{font-size:15px;font-weight:650;line-height:1.62;color:var(--ink);margin-bottom:9px;overflow-wrap:anywhere}
+.jp-meta{font-size:12.5px;line-height:1.6;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.jp-meta span{display:inline-block;min-width:34px;font-weight:700;color:#8A8F8C;margin-right:6px}
+.jp-edit{margin-top:9px;font-size:12px;font-weight:650;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.jtags{padding:0 0 4px}
+.jai{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--muted);margin:-4px 0 14px;line-height:1.5}
+.jai b{font-size:11.5px;font-weight:700;color:#8A8F8C}
+.jai button{font-size:11.5px;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.jai button:hover{color:var(--green-deep)}
+.jai em{font-style:normal;font-size:11px;color:#A9B0AD}
+.jai[data-ai="on"] b{color:var(--green-deep)}
+
+/* ── 내 PPR 규칙 ── */
+.ppr{margin-top:28px}
+.ppr-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ppr-head b{font-size:15px;font-weight:720;color:var(--ink)}
+.ppr-head span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ppr-hint{font-size:12px;color:var(--muted);margin-bottom:11px;line-height:1.6}
+.ppr-ul{display:flex;flex-direction:column;gap:8px}
+.ppr-item{
+  display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);
+  background:var(--card);border-radius:12px;padding:11px 12px;
+}
+.ppr-main{flex:1;min-width:0}
+.ppr-main b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;font-weight:620;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
+.ppr-meta{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.ppr-state{
+  flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--muted);
+  background:#F4F2EC;border-radius:999px;padding:3px 8px;margin-top:1px;
+}
+.ppr-state[data-st="server"]{color:var(--green-deep);background:var(--green-soft)}
+.ppr-del{flex:0 0 auto;color:#B0B7B4;padding:3px;border-radius:7px;line-height:0}
+.ppr-del:hover{color:#A8412F;background:#FBF2EF}
+.ppr-empty{font-size:12.5px;color:var(--muted);padding:2px 0;line-height:1.6}
+@media (max-width:640px){
+  .jgrid{grid-template-columns:minmax(0,1fr)}
+  .jaw-form{flex-direction:column}
+  .jaw-form button{width:100%}
+  .rcard-head{row-gap:6px}
+  .ppr-item{flex-wrap:wrap}
+}
+
 /* thinking state */
 .rthinking{padding:26px 20px;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px}
 .rthinking i{

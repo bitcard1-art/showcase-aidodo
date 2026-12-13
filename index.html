@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261213q1">
+<link rel="stylesheet" href="assets/styles.css?v=20261213j1">
 
 <script type="application/ld+json">
 {
@@ -333,6 +333,17 @@
       </div>
       <ul class="mlist" id="memoList"></ul>
       <p class="mine-empty" id="mineEmpty" data-i18n="mineEmpty">아직 없습니다. 한 줄이면 충분합니다.</p>
+    </section>
+
+    <!-- AI 판단 카드의 질문에 답하면 그 기록의 PPR 규칙(판단 기준)으로 확정되어 여기에 쌓인다. -->
+    <section class="ppr" id="pprSection" aria-labelledby="pprTitleEl">
+      <div class="ppr-head">
+        <b id="pprTitleEl" data-i18n="pprTitle">내 PPR 규칙</b>
+        <span id="pprCount"></span>
+      </div>
+      <p class="ppr-hint" data-i18n="pprHint">PPR은 “이런 상황에서는 이렇게 판단한다”는 나만의 규칙입니다.</p>
+      <ul class="ppr-ul" id="pprList"></ul>
+      <p class="ppr-empty" id="pprEmpty" data-i18n="pprEmpty">아직 없습니다. 판단 카드의 질문에 한 줄 답하면 여기에 쌓입니다.</p>
     </section>
   </div>
 </section>
@@ -893,8 +904,8 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261213q1"></script>
-<script src="assets/app.js?v=20261213q1"></script>
+<script src="assets/i18n.js?v=20261213j1"></script>
+<script src="assets/app.js?v=20261213j1"></script>
 <script>
 /* 로그인 버튼 글자 라벨 — 좁은 화면(430px 이하)에서도 '로그인'을 유지한다 (T06) */
 (function () {

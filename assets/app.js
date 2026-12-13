@@ -39,6 +39,7 @@
   var dmReturnFocus = null;
 
   var memos = [];
+  var ppr = [];
   var profile = [];
   var wearState = {};
   var joinState = {};
@@ -294,6 +295,17 @@
           if (p) return pushProfileItem(p).then(function (ok) { if (ok) dropQueue(q); });
           return deleteProfileServer(q.id).then(function () { dropQueue(q); });
         }
+        if (q.op === 'ppr') {
+          var pr = ppr.filter(function (x) { return String(x.id) === String(q.id); })[0];
+          if (pr) return pushPpr(pr).then(function (st) {
+            if (st === 'server') {
+              var at = pprIndex(q.id);
+              if (at > -1) { ppr[at].state = 'server'; savePpr(); renderPprList(); }
+              dropQueue(q);
+            }
+          });
+          return apiCall('/v1/showcase/entries/' + encodeURIComponent(q.id), { method: 'DELETE' }).then(function () { dropQueue(q); });
+        }
         dropQueue(q);
         return null;
       });
@@ -311,6 +323,28 @@
     var e = (data && data.entries) || {};
     (e.upserted || []).forEach(function (row) {
       if (!row || !row.localId) return;
+      /* PPR 규칙은 메모·일기가 아니라 PPR 목록으로 들어간다(meta.ppr 로 구분). */
+      if (row.meta && row.meta.ppr && row.meta.ppr.rule) {
+        var pmeta = row.meta.ppr;
+        var pAt = pprIndex(row.localId);
+        var pAt2 = -1;
+        for (var pi = 0; pi < ppr.length; pi++) { if (String(ppr[pi].sourceId) === String(pmeta.sourceId || '')) { pAt2 = pi; break; } }
+        if (pAt < 0 && pAt2 < 0 && !isTomb(row.localId)) {
+          ppr.push({
+            id: row.localId, sourceId: String(pmeta.sourceId || ''), ts: Date.parse(pmeta.ts) || Date.parse(row.ts) || Date.now(),
+            question: pmeta.question || '', answer: pmeta.answer || '', rule: pmeta.rule, trigger: pmeta.trigger || '',
+            action: pmeta.action || '', competencies: pmeta.competencies || [], lang: pmeta.lang || 'ko',
+            state: 'server', updatedAt: Date.parse(row.updatedAt || row.ts) || Date.now(), fromServer: 1
+          });
+          changed = true;
+        } else if (pAt > -1) {
+          var prow = ppr[pAt];
+          prow.state = 'server';
+          if (pmeta.answer) prow.answer = pmeta.answer;
+          if (pmeta.rule) prow.rule = pmeta.rule;
+        }
+        return;
+      }
       var ts = Date.parse(row.ts) || Date.now();
       var serverAt = Date.parse(row.updatedAt || row.ts) || ts;
       var cur = null;
@@ -337,6 +371,9 @@
       var before = memos.length;
       memos = memos.filter(function (m) { return String(m.id) !== String(d.localId); });
       if (memos.length !== before) changed = true;
+      var pbefore = ppr.length;
+      ppr = ppr.filter(function (p) { return String(p.id) !== String(d.localId); });
+      if (ppr.length !== pbefore) changed = true;
       tomb(d.localId);
     });
 
@@ -370,10 +407,12 @@
     if (changed) {
       memos.sort(function (a, b) { return b.ts - a.ts; });
       saveMemos();
+      jset(PPR_KEY, ppr.slice(0, 200));
       jset(PROFILE_KEY, profile);
       renderList();
       renderMyNote();
       renderProfile();
+      renderPprList();
       if (lastRecord) renderResult(lastRecord);
     }
     return changed;
@@ -431,6 +470,13 @@
       var c = Promise.resolve();
       batches.forEach(function (b) { c = c.then(function () { return apiCall('/v1/showcase/entries', { method: 'POST', body: { entries: b } }); }); });
       return c;
+    });
+    /* 2-1) 이 기기에서 확정한 PPR 규칙도 함께 올린다(meta.ppr 로 구분). */
+    chain = chain.then(function () {
+      if (!ppr.length) return null;
+      return apiCall('/v1/showcase/entries', { method: 'POST', body: { entries: ppr.slice(0, 100).map(pprPayload) } }).then(function (r) {
+        if (r.ok) { ppr.forEach(function (p) { p.state = 'server'; }); savePpr(); }
+      });
     });
     /* 3) 기초정보 */
     chain = chain.then(function () {
@@ -588,7 +634,10 @@
       profile: profile.map(function (p) {
         return { id: p.id, kind: p.kind, title: p.title, detail: p.detail, file: p.file ? p.file.name : null };
       }),
-      wallet: { balance: wallet.balance, log: wallet.log }
+      wallet: { balance: wallet.balance, log: wallet.log },
+      ppr: ppr.map(function (p) {
+        return { id: p.id, sourceId: p.sourceId, ts: new Date(p.ts).toISOString(), question: p.question, answer: p.answer, rule: p.rule, state: p.state || 'local' };
+      })
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
@@ -604,22 +653,31 @@
     if (!window.confirm(t('dataDeleteAsk'))) return;
     var ids = memos.map(function (m) { return String(m.id); });
     var pids = profile.map(function (p) { return String(p.id); });
+    var rids = ppr.map(function (p) { return String(p.id); });
     memos = [];
     profile = [];
+    ppr = [];
     ids.forEach(tomb);
     pids.forEach(tomb);
+    rids.forEach(tomb);
     saveMemos();
     jset(PROFILE_KEY, profile);
+    try { localStorage.removeItem(PPR_KEY); } catch (e) {}
+    analysisCache = {};
+    analyzeDownUntil = 0;
+    jawDraft = '';
     lastRecord = null;
     renderResult(null);
     renderList();
     renderMyNote();
     renderProfile();
     renderPromo();
+    renderPprList();
     if (isMember()) {
       var chain = Promise.resolve();
       ids.forEach(function (id) { chain = chain.then(function () { return deleteMemoServer(id); }); });
       pids.forEach(function (id) { chain = chain.then(function () { return deleteProfileServer(id); }); });
+      rids.forEach(function (id) { chain = chain.then(function () { return apiCall('/v1/showcase/entries/' + encodeURIComponent(id), { method: 'DELETE' }); }); });
       chain.then(function () { toast(t('dataDeletedServer')); return refreshWallet(); });
     } else {
       toast(t('dataDeletedLocal'));
@@ -993,6 +1051,444 @@
     ];
   }
 
+  /* ─────────── AI 판단 카드 · 6칸 + 추가 질문 1개 + PPR ───────────
+     · 로그인 상태: POST /v1/showcase/analyze (Gemini) 를 먼저 부르고, 404·401·5xx·시간 초과면
+       아래 로컬 분석기로 그대로 이어 간다(카드가 비거나 깨지지 않는다).
+     · 미로그인: 사이트가 약속한 대로 문장을 서버로 보내지 않고 로컬 분석기만 쓴다.
+       (백엔드가 공개 분석을 열면 window.AIDODO_ANALYZE_PUBLIC = true 로 켤 수 있다.)
+     · 카드의 질문 1개에 한 줄 답하면 그 기록의 PPR 규칙(판단 기준)으로 확정되어 저장된다. */
+  var PPR_KEY = 'showcase.ppr.v1';
+  var ANALYZE_PATH = '/v1/showcase/analyze';
+  var ANALYZE_TIMEOUT = 7000;
+  var ANALYZE_PUBLIC = Boolean(window.AIDODO_ANALYZE_PUBLIC);
+  var AIOPT_KEY = 'showcase.aiopt.v1';
+  var analysisCache = {};
+  var analyzeDownUntil = 0;
+  var userAskedAi = '';
+  var jawDraft = '';
+  var editingPpr = '';
+
+  function loadPpr() {
+    var arr = jget(PPR_KEY, []);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (p) { return p && p.id && p.rule && p.answer; });
+  }
+  function savePpr() {
+    if (!jset(PPR_KEY, ppr.slice(0, 200))) toast(t('saveFull'));
+  }
+  function pprOf(recId) {
+    for (var i = 0; i < ppr.length; i++) {
+      if (String(ppr[i].sourceId) === String(recId)) return ppr[i];
+    }
+    return null;
+  }
+  function pprIndex(id) {
+    for (var i = 0; i < ppr.length; i++) if (String(ppr[i].id) === String(id)) return i;
+    return -1;
+  }
+  function clip(s, n) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    return s.length > n ? s.slice(0, n - 1).trim() + '…' : s;
+  }
+  function compLabel(id) {
+    var map = t('comps') || {};
+    return (map && map[id]) || id;
+  }
+
+  /* 문장에서 읽는 신호 — 다섯 언어 */
+  var JCUE = {
+    out: /다행|좋았|좋겠|나았|나아|나은|괜찮|만족|후회|아쉬|잘 됐|잘됐|성공|줄었|줄어서|늘었|떨어졌|올랐|후기|리뷰|평가가|매출은|결과적|덕분|효과|도움이|웃었|기뻤|glad|better|improved|worked out|happy|satisf|regret|review|turned out|helped|mừng|tốt hơn|đỡ hơn|vui|hài lòng|tiếc|đánh giá|kết quả|giúp|よかっ|良かっ|減っ|増え|結果|満足|後悔|レビュー|評価|助か|うれし|好评|满意|后悔|评价|结果|减少|增加|好转/i,
+    basis: /왜냐|때문|라서|기 때문|덕분에|바람에|까닭|이유는|기준은|because|since|that’s why|reason|vì |do đó|lý do|から|ので|だから|理由|因为|所以|原因/i,
+    prob: /부족|모자|남았는데|남지 않|밀렸|미뤘|미루|연기|안 좋|나빠|비싸|비싼|비용|병원비|힘들|아팠|아프|통증|실수|클레임|문제|걱정|고민|바빠|못 했|못했|실패|거절|인상|한정|부담|어려|short|ran out|low on|postpon|delay|expensive|cost|pain|hurt|worse|struggl|too much|not enough|problem|worried|difficult|thiếu|hết|hoãn|đắt|đau|tệ|khó|vấn đề|lo lắng|不足|残り|延ば|延期|高|痛|悪化|大変|難し|問題|心配|増え|足り|推迟|延期|贵|疼|痛|难|问题|担心|涨|不够/i,
+    loss: /매출|판매|수익|이익|손해|매상|sales|revenue|profit|doanh thu|lợi nhuận|売上|利益|销售|利润/i,
+    sacrifice: /줄었|줄어|떨어|포기|대신|양보|줄이고|미안|손해|drop|fell|gave up|instead|lower|giảm|thay vì|chịu|減|代わり|減ら|减少|放弃|换成|让/i,
+    postpone: /미뤘|미루|연기|늦춤|다음 달|postpon|delay|put off|next month|hoãn|để sau|延ば|延期|後回し|推迟|延后/i,
+    cost: /비싼|비싸|병원비|비용|가격|원가|expensive|cost|price|bill|đắt|chi phí|viện phí|giá|高い|費用|価格|病院代|贵|费用|价格|医药费/i,
+    health: /아팠|아프|통증|병원|약을|약이|약 먹|약 챙|복용|복약|영양제|수면|컨디션|검사|처방|관절|몸이|몸의|pain|hurt|pill|medic|sleep|clinic|doctor|hospital|test|đau|thuốc|ngủ|bệnh viện|khám|痛|薬を|薬が|服薬|病院|睡眠|検査|体調|疼|药|吃药|医院|睡眠|检查/i,
+    pet: /고양이|강아지|반려|사료|호두|수의|노르웨이|cat|dog|kitten|puppy|vet|pet|mèo|chó|thú nuôi|猫|犬|ペット|ホドゥ|宠物|狗/i,
+    family: /엄마|어머니|아버지|아빠|가족|시골|안부|부모|mother|mom|father|dad|family|parents|mẹ|bố|gia đình|quê|母|父|家族|実家|妈妈|爸爸|家人|老家/i,
+    income: /돈|수입|벌|생계|money|income|earn|tiền|kiếm|お金|稼|钱|赚/i,
+    effort: /그래도|계속|힘들|버티|꾸준|still|keep|continue|anyway|vẫn|cố gắng|tiếp tục|それでも|続け|頑張|还是|继续|坚持/i,
+    customer: /손님|고객|예약|응대|클레임|대기|customer|guest|client|booking|waiting|khách|đặt trước|đợi|お客|予約|待ち|顾客|客人|预约|排队/i,
+    booked: /예약|booking|đặt trước|予約|预约/i,
+    guest: /손님|고객|customer|guest|client|khách|お客|顾客|客人/i,
+    mother: /엄마|어머니|mother|mom|mẹ|母|妈妈|母亲/i,
+    allocation: /재고|분량|남았|떼어|배분|먼저|몫|stock|portion|left|set aside|allocation|first|hàng|phần|để riêng|在庫|残り|先に|库存|分|先/i,
+    record: /기록|정리|적어|남기|메모|일기|record|write|note|diary|journal|ghi|viết|nhật ký|記録|整理|書い|记录|整理|写/i,
+    collab: /팀|동료|회의|프로젝트|협업|team|colleague|meeting|project|nhóm|đồng nghiệp|họp|チーム|会議|同僚|团队|会议|同事/i,
+    plan: /일정|계획|준비|체크|확인|schedule|plan|prepare|check|kế hoạch|lịch|chuẩn bị|予定|計画|準備|日程|计划|准备/i,
+    decide: /결정|판단|골랐|고른|택했|바꿨|바꾼|정했|decid|chose|switch|picked|quyết định|chọn|đổi|決め|選ん|変え|决定|选择|换成|改成/i
+  };
+
+  function probKey(text) {
+    if (JCUE.pet.test(text) && JCUE.cost.test(text)) return 'probPet';
+    if (JCUE.family.test(text)) return 'probFamily';
+    if (JCUE.health.test(text)) return 'probHealth';
+    if (JCUE.customer.test(text)) return 'probCustomer';
+    if (JCUE.cost.test(text)) return 'probCost';
+    if (JCUE.postpone.test(text)) return 'probPostpone';
+    if (JCUE.loss.test(text) || JCUE.income.test(text)) return 'probIncome';
+    return 'probGeneric';
+  }
+
+  function targetWord(text) {
+    if (JCUE.booked.test(text)) return t('jqTgtBooked');
+    if (JCUE.mother.test(text)) return t('jqTgtMother');
+    if (JCUE.pet.test(text)) return t('jqTgtPet');
+    if (JCUE.guest.test(text)) return t('jqTgtGuest');
+    if (JCUE.family.test(text)) return t('jqTgtFamily');
+    return '';
+  }
+
+  /* 로컬 분석기 — 쓴 문장에서 여섯 칸과 질문 1개를 읽어 낸다. */
+  function localAnalysis(text, ts, L) {
+    var sents = sentences(text);
+    var whole = String(text || '');
+    var sit = sents.length ? sents[0] : clip(text, 160);
+    var out = '', basis = '', prob = '', actDid = '', actNext = '', act = '';
+    for (var i = 1; i < sents.length; i++) {
+      var s = sents[i];
+      if (!out && JCUE.out.test(s)) { out = s; continue; }
+      if (!basis && JCUE.basis.test(s)) { basis = s; continue; }
+      if (RE.did.test(s)) { actDid = s; continue; }
+      if (RE.next.test(s)) { actNext = s; continue; }
+      if (!prob && JCUE.prob.test(s)) { prob = s; continue; }
+      if (!sit) sit = s;
+    }
+    act = actDid || actNext;
+    var hasBasis = !!basis;
+    if (!prob) prob = t(probKey(whole));
+    if (!act) act = t('jcActionNone');
+    if (!out) out = t('jcOutcomeNone');
+    if (!basis) basis = t('jcRuleNone');
+
+    var comps = [];
+    function push(id) { if (comps.indexOf(id) < 0 && comps.length < 3) comps.push(id); }
+    if (JCUE.customer.test(whole)) push('customer');
+    if (JCUE.allocation.test(whole)) push('allocation');
+    if (JCUE.cost.test(whole)) push('cost');
+    if (JCUE.postpone.test(whole)) push('priority');
+    if (JCUE.pet.test(whole) || JCUE.family.test(whole)) push('care');
+    if (JCUE.health.test(whole)) push('observation');
+    if (JCUE.record.test(whole)) push('record');
+    if (JCUE.effort.test(whole)) push('persistence');
+    if (JCUE.decide.test(whole)) push('framing');
+    if (JCUE.collab.test(whole)) push('collab');
+    if (JCUE.plan.test(whole)) push('plan');
+    if (!comps.length) push('framing');
+
+    var qid = 'generic';
+    var qtext = '';
+    if (JCUE.loss.test(whole) && JCUE.sacrifice.test(whole)) {
+      qid = 'tradeoff';
+      var lossW = JCUE.cost.test(whole) ? t('jqLossCost') : t('jqLossSales');
+      var tgt = targetWord(whole);
+      qtext = tgt ? t('qTradeoff', { loss: lossW, target: tgt }) : t('qTradeoffB');
+    } else if (JCUE.cost.test(whole)) {
+      qid = 'cost';
+      qtext = t('qCost');
+    } else if (JCUE.postpone.test(whole)) {
+      qid = 'postpone';
+      qtext = t('qPostpone');
+    } else if (JCUE.family.test(whole)) {
+      qid = 'family';
+      qtext = t('qFamily', { person: targetWord(whole) || t('jcComp') });
+    } else if (JCUE.health.test(whole)) {
+      qid = 'health';
+      qtext = t('qHealth');
+    } else if (JCUE.effort.test(whole)) {
+      qid = 'effort';
+      qtext = t('qEffort');
+    } else {
+      qtext = t('qGeneric');
+    }
+
+    return {
+      lang: L || lang(), source: 'local',
+      situation: sit, core_problem: prob, chosen_action: act,
+      decision_rule: basis, outcome: out, hasBasis: hasBasis,
+      competencies: comps.map(compLabel),
+      ppr: { trigger: clip(sit, 90), action: clip(act, 90) },
+      question: { id: qid, text: qtext }
+    };
+  }
+
+  /* ── 원격 분석(Gemini) — 응답 모양이 달라도 받아 주고, 모자라면 null */
+  function analyzeContext(rec) {
+    var c = classify(rec.text || '', rec.ts, lang());
+    return {
+      day: dayKey(rec.ts),
+      period: c.period,
+      tags: c.tags.slice(0, 3),
+      profileKinds: profile.map(function (p) { return p.kind; }).slice(0, 8),
+      recent: memos.filter(function (m) { return String(m.id) !== String(rec.id); }).slice(0, 2).map(function (m) { return clip(m.text || '', 60); }),
+      surface: 'showcase.aidodo.kr',
+      card: 'judgment-6'
+    };
+  }
+
+  function normalizeRemote(raw) {
+    var d = raw && typeof raw === 'object' ? (raw.analysis || raw.card || raw.result || raw.data) : null;
+    if (d && typeof d === 'object' && Array.isArray(d)) d = d[0];
+    /* 서버가 6칸을 최상위로 돌려주는 경우도 받는다(/v1/showcase/analyze). */
+    if ((!d || typeof d !== 'object') && raw && typeof raw === 'object' && (raw.situation || raw.core_problem || raw.chosen_action)) d = raw;
+    if (!d || typeof d !== 'object') return null;
+    function s(v) { return typeof v === 'string' ? clip(v.trim(), 400) : ''; }
+    function arr(v) {
+      if (Array.isArray(v)) {
+        return v.map(function (x) {
+          if (typeof x === 'string') return clip(x, 40);
+          if (x && typeof x === 'object') return clip(x.name || x.label || x.competency || '', 40);
+          return '';
+        }).filter(Boolean).slice(0, 4);
+      }
+      if (typeof v === 'string') return v.split(/[,·\/]/).map(function (x) { return clip(x, 40); }).filter(Boolean).slice(0, 4);
+      return [];
+    }
+    var ppr = d.ppr_candidate || d.pprCandidate || d.ppr;
+    var q = d.question || d.follow_up_question || d.followup || d.additional_question;
+    var out = {
+      situation: s(d.situation || d.situation_text),
+      core_problem: s(d.core_problem || d.problem),
+      chosen_action: s(d.chosen_action || d.action),
+      decision_rule: s(d.decision_rule || d.rule),
+      outcome: s(d.outcome || d.result),
+      competencies: arr(d.competencies || d.competency_candidates),
+      ppr: (ppr && typeof ppr === 'object') ? {
+        trigger: s(ppr.trigger || ppr.situation),
+        action: s(ppr.action || ppr.chosen_action),
+        basis: s(ppr.basis || ppr.decision_rule),
+        rule: s(ppr.rule)
+      } : (typeof ppr === 'string' ? { rule: clip(ppr, 300) } : null),
+      question: (q && typeof q === 'object') ? { id: String(q.id || 'ai'), text: s(q.text || q.question || q.q) } : { id: 'ai', text: s(q) }
+    };
+    var filled = [out.situation, out.core_problem, out.chosen_action, out.decision_rule, out.outcome].filter(Boolean).length;
+    if (filled < 3) return null;
+    return out;
+  }
+
+  function mergeAnalysis(ai, loc) {
+    var out = {};
+    for (var k in loc) out[k] = loc[k];
+    ['situation', 'core_problem', 'chosen_action', 'decision_rule', 'outcome'].forEach(function (k) {
+      if (ai[k]) out[k] = ai[k];
+    });
+    if (ai.competencies && ai.competencies.length) out.competencies = ai.competencies;
+    var ppr = {};
+    var base = loc.ppr || {};
+    var got = ai.ppr || {};
+    ppr.trigger = got.trigger || base.trigger;
+    ppr.action = got.action || base.action;
+    ppr.basis = got.basis || '';
+    ppr.rule = got.rule || '';
+    out.ppr = ppr;
+    if (ai.question && ai.question.text) out.question = ai.question;
+    out.hasBasis = Boolean(ai.decision_rule && ai.decision_rule !== loc.decision_rule);
+    out.source = 'ai';
+    return out;
+  }
+
+  function canAnalyzeRemote() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+    if (Date.now() < analyzeDownUntil) return false;
+    return (ANALYZE_PUBLIC || isMember() || aiOptIn());
+  }
+
+  /* 미로그인 기본은 '브라우저에서만' — 방문자가 직접 'AI로 분석'을 누를 때만 문장이 서버로 간다. */
+  function aiOptIn() { return jget(AIOPT_KEY, false) === true; }
+
+  /* 한 번 실패한 분석 엔드포인트는 10분 쉬어 간다 — 기록마다 같은 실패를 반복하지 않는다. */
+  function parkAnalyze() { analyzeDownUntil = Date.now() + 10 * 60 * 1000; }
+
+  function requestAnalysis(rec, entry) {
+    var asked = userAskedAi === String(rec.id);
+    if (asked) userAskedAi = '';
+    entry.remoteTried = true;
+    entry.remotePending = true;
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (ctl) timer = setTimeout(function () { ctl.abort(); }, ANALYZE_TIMEOUT);
+    var init = {
+      method: 'POST',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: String(rec.text || '').slice(0, 1200), lang: lang(), context: analyzeContext(rec) })
+    };
+    if (ctl) init.signal = ctl.signal;
+    fetch(API + ANALYZE_PATH, init).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      entry.remotePending = false;
+      if (!r.ok) { entry.remoteError = r.status; parkAnalyze(); if (asked) toast(t('jaiFail')); return; }
+      /* 서버가 Gemini 없이 만든 결정론 폴백이면, 더 자세한 브라우저 분석을 그대로 쓴다. */
+      if (r.data && r.data.source && r.data.source !== 'gemini' && r.data.source !== 'ai') {
+        entry.remoteError = 'server_fallback';
+        parkAnalyze();
+        if (asked) toast(t('jaiFail'));
+        return;
+      }
+      var ai = normalizeRemote(r.data);
+      if (!ai) { entry.remoteError = 'shape'; parkAnalyze(); if (asked) toast(t('jaiFail')); return; }
+      analysisCache[String(rec.id)] = {
+        lang: entry.lang, source: 'ai', data: mergeAnalysis(ai, entry.data),
+        remoteTried: true, remotePending: false
+      };
+      if (lastRecord && String(lastRecord.id) === String(rec.id)) renderResult(lastRecord);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      entry.remotePending = false;
+      entry.remoteError = 'network';
+      parkAnalyze();
+      if (asked) toast(t('jaiFail'));
+    });
+  }
+
+  /* 카드 하나에 대한 분석 — 같은 언어면 캐시, 원격은 기록마다 한 번만 시도한다. */
+  function analysisFor(rec) {
+    var key = String(rec.id);
+    var cached = analysisCache[key];
+    if (cached && cached.lang === lang() && cached.source === 'ai') return cached;
+    if (cached && cached.lang === lang() && cached.remotePending) return cached;
+    var entry = { lang: lang(), source: 'local', data: localAnalysis(rec.text || '', rec.ts, lang()), remoteTried: false, remotePending: false };
+    analysisCache[key] = entry;
+    if (canAnalyzeRemote()) requestAnalysis(rec, entry);
+    return entry;
+  }
+
+  /* ── PPR 저장 — 로컬 먼저, 로그인 상태면 /v1/showcase/entries(meta.ppr) 로도 보낸다. */
+  function pprPayload(p) {
+    return {
+      localId: String(p.id),
+      kind: 'memo',
+      day: dayOfTs(p.ts),
+      ts: new Date(p.ts).toISOString(),
+      text: String(p.rule || '').slice(0, 2000),
+      photoFileId: null,
+      source: 'showcase',
+      meta: {
+        ppr: {
+          version: 1,
+          sourceId: String(p.sourceId || ''),
+          question: String(p.question || ''),
+          answer: String(p.answer || ''),
+          rule: String(p.rule || ''),
+          trigger: String(p.trigger || ''),
+          action: String(p.action || ''),
+          competencies: p.competencies || [],
+          lang: p.lang || 'ko'
+        }
+      }
+    };
+  }
+  function pushPpr(p) {
+    if (!isMember()) return Promise.resolve('local');
+    return apiCall('/v1/showcase/entries', { method: 'POST', body: { entries: [pprPayload(p)] } }).then(function (r) {
+      if (r.ok) { p.updatedAt = Date.now(); savePpr(); return 'server'; }
+      queueOp({ op: 'ppr', id: String(p.id) });
+      return 'queued';
+    }, function () {
+      queueOp({ op: 'ppr', id: String(p.id) });
+      return 'queued';
+    });
+  }
+
+  function savePprRule(rec, answer) {
+    var an = analysisFor(rec);
+    if (!an || !an.data) return;
+    var d = an.data;
+    var pp = d.ppr || {};
+    var id = 'ppr-' + String(rec.id);
+    var rule = t('jpRuleLine', {
+      t: clip(pp.trigger || d.core_problem || '', 110),
+      a: clip(pp.action || d.chosen_action || '', 110),
+      b: answer
+    });
+    var row = {
+      id: id, sourceId: String(rec.id), ts: Date.now(),
+      question: (d.question && d.question.text) || t('qGeneric'),
+      answer: answer, rule: rule,
+      trigger: pp.trigger || '', action: pp.action || '',
+      competencies: d.competencies || [], lang: lang(),
+      state: 'local', updatedAt: Date.now()
+    };
+    var at = pprIndex(id);
+    if (at > -1) {
+      var cur = ppr[at];
+      cur.ts = row.ts; cur.question = row.question; cur.answer = row.answer; cur.rule = row.rule;
+      cur.trigger = row.trigger; cur.action = row.action; cur.competencies = row.competencies;
+      cur.lang = row.lang; cur.state = 'local'; cur.updatedAt = row.updatedAt;
+      row = cur;
+    } else {
+      ppr.unshift(row);
+      if (ppr.length > 200) ppr = ppr.slice(0, 200);
+    }
+    savePpr();
+    jawDraft = '';
+    editingPpr = '';
+    renderResult(rec);
+    renderPprList();
+    toast(t('jpSavedLocal'));
+    if (isMember()) {
+      pushPpr(row).then(function (state) {
+        var i2 = pprIndex(id);
+        if (i2 < 0) return;
+        ppr[i2].state = state === 'server' ? 'server' : 'queued';
+        savePpr();
+        renderPprList();
+        if (lastRecord && String(lastRecord.id) === String(rec.id)) renderResult(lastRecord);
+        toast(t(state === 'server' ? 'jpSavedServer' : 'jpSavedQueued'));
+      });
+    }
+  }
+
+  function removePpr(id) {
+    var at = pprIndex(id);
+    if (at < 0) return;
+    var row = ppr[at];
+    if (!window.confirm(t('pprDelConfirm'))) return;
+    ppr.splice(at, 1);
+    savePpr();
+    tomb(id);
+    jawDraft = '';
+    editingPpr = '';
+    renderPprList();
+    if (lastRecord && String(lastRecord.id) === String(row.sourceId)) renderResult(lastRecord);
+    if (isMember()) apiCall('/v1/showcase/entries/' + encodeURIComponent(id), { method: 'DELETE' }).catch(function () {});
+  }
+
+  function renderPprList() {
+    var list = $('#pprList');
+    if (!list) return;
+    var empty = $('#pprEmpty');
+    var cnt = $('#pprCount');
+    if (empty) empty.hidden = ppr.length > 0;
+    if (cnt) cnt.textContent = ppr.length ? t('pprCount', { n: ppr.length }) : '';
+    list.innerHTML = ppr.map(function (p) {
+      var d = new Date(p.ts);
+      var date = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+      var badge = p.state === 'server' ? t('pprBadgeServer') : t('pprBadgeLocal');
+      return '<li class="ppr-item" data-id="' + esc(p.id) + '">' +
+        '<div class="ppr-main">' +
+          '<b>' + esc(p.rule) + '</b>' +
+          '<span class="ppr-meta">' + esc(date) + ' · ' + esc(t('jpA')) + ' ' + esc(p.answer) + '</span>' +
+        '</div>' +
+        '<span class="ppr-state" data-st="' + (p.state === 'server' ? 'server' : 'local') + '">' + esc(badge) + '</span>' +
+        '<button type="button" class="ppr-del" data-ppr-del="' + esc(p.id) + '" aria-label="' + esc(t('pprDel')) + '">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
+      '</li>';
+    }).join('');
+    $$('[data-ppr-del]', list).forEach(function (b) {
+      b.addEventListener('click', function () { removePpr(b.dataset.pprDel); });
+    });
+  }
+
   /* ─────────── rendering · result card ─────────── */
   function dayThumbs(recs) {
     var withPhoto = recs.filter(function (r) { return r.photo; }).slice(0, 4);
@@ -1015,27 +1511,102 @@
       '</div>' + (withPhotos || '');
   }
 
+  /* 6칸 카드 — ①발생 상황 ②핵심 문제 ③선택한 행동 ④판단 기준 ⑤결과 ⑥역량 후보 + PPR 후보 */
+  function judgeCells(d, saved) {
+    var cells = [
+      ['01', 'jcSituation', d.situation],
+      ['02', 'jcProblem', d.core_problem],
+      ['03', 'jcAction', d.chosen_action],
+      ['04', 'jcRule', d.decision_rule],
+      ['05', 'jcOutcome', d.outcome]
+    ].map(function (x, i) {
+      return '<li class="jcell' + (i === 4 ? ' jcell-wide' : '') + '">' +
+        '<span class="jn" aria-hidden="true">' + x[0] + '</span>' +
+        '<b>' + esc(t(x[1])) + '</b>' +
+        '<p>' + esc(x[2] || '') + '</p>' +
+      '</li>';
+    }).join('');
+
+    var comps = (d.competencies || []).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+    if (!comps) comps = '<span class="is-none">' + esc(t('jcCompNone')) + '</span>';
+    var pp = d.ppr || {};
+    return cells + '<li class="jcell jcell-wide">' +
+      '<span class="jn" aria-hidden="true">06</span>' +
+      '<b>' + esc(t('jcComp')) + '</b>' +
+      '<div class="jchips">' + comps + '</div>' +
+      '<div class="jppr-mini">' +
+        '<b>' + esc(t('jcPpr')) + '</b>' +
+        '<dl>' +
+          '<dt>' + esc(t('jcPprSit')) + '</dt><dd>' + esc(pp.trigger || d.core_problem || '') + '</dd>' +
+          '<dt>' + esc(t('jcPprAct')) + '</dt><dd>' + esc(pp.action || d.chosen_action || '') + '</dd>' +
+          '<dt>' + esc(t('jcPprBasis')) + '</dt><dd class="' + (saved ? 'is-set' : 'is-pending') + '" data-ppr-basis>' + esc(saved ? (saved.answer || '') : t('jcPprPending')) + '</dd>' +
+        '</dl>' +
+      '</div>' +
+    '</li>';
+  }
+
+  function answerHTML(rec, d) {
+    var saved = pprOf(rec.id);
+    if (saved && editingPpr !== String(rec.id)) {
+      var stateKey = saved.state === 'server' ? 'jpSavedServer' : saved.state === 'queued' ? 'jpSavedQueued' : 'jpSavedLocal';
+      return '<div class="jaw is-done" id="jaw">' +
+        '<div class="jaw-head"><b>' + esc(t('jpTitle')) + '</b>' +
+          '<span class="jp-state" data-st="' + esc(saved.state || 'local') + '">' + esc(t(stateKey)) + '</span></div>' +
+        '<p class="jp-rule">' + esc(saved.rule) + '</p>' +
+        '<p class="jp-meta"><span>' + esc(t('jpQ')) + '</span>' + esc(saved.question) + '</p>' +
+        '<p class="jp-meta"><span>' + esc(t('jpA')) + '</span>' + esc(saved.answer) + '</p>' +
+        '<button type="button" class="jp-edit" data-ppr-edit="1">' + esc(t('jpEdit')) + '</button>' +
+      '</div>';
+    }
+    var q = (d.question && d.question.text) || t('qGeneric');
+    return '<div class="jaw" id="jaw">' +
+      '<div class="jaw-head"><b>' + esc(t('jawTitle')) + '</b>' +
+        '<span class="jaw-badge">' + esc(t('jawBadge')) + '</span></div>' +
+      '<p class="jaw-q">“' + esc(q) + '”</p>' +
+      '<form class="jaw-form" id="jawForm" autocomplete="off">' +
+        '<input id="jawInput" type="text" maxlength="200" placeholder="' + esc(t('jawPh')) + '" value="' + esc(jawDraft || '') + '" aria-label="' + esc(t('jawTitle')) + '">' +
+        '<button type="submit" id="jawGo">' + esc(t('jawBtn')) + '</button>' +
+      '</form>' +
+      '<p class="jaw-hint">' + esc(t('jawHint')) + '</p>' +
+      '<p class="jaw-err" id="jawErr" hidden></p>' +
+    '</div>';
+  }
+
+  /* 분석 출처 한 줄 — 미로그인은 '브라우저에서만'이 기본이고, 원할 때 AI 분석을 켠다. */
+  function aiLineHTML(an) {
+    if (isMember()) return '';
+    var on = an && an.source === 'ai';
+    if (on) {
+      return '<p class="jai" data-ai="on"><b>' + esc(t('jaiAiOn')) + '</b>' +
+        '<button type="button" data-ai-opt="0">' + esc(t('jaiUseLocal')) + '</button>' +
+        '<em>' + esc(t('jaiNote')) + '</em></p>';
+    }
+    return '<p class="jai"><b>' + esc(t('jaiLocal')) + '</b>' +
+      '<button type="button" data-ai-opt="1">' + esc(t('jaiTryAi')) + '</button>' +
+      '<em>' + esc(t('jaiNote')) + '</em></p>';
+  }
+
   function resultHTML(rec) {
     var c = classify(rec.text || '', rec.ts, lang());
     var when = fmtWhen(rec.ts, lang());
-    var sit = composeSituation(rec);
+    var an = analysisFor(rec);
+    var d = (an && an.data) || localAnalysis(rec.text || '', rec.ts, lang());
     var day = composeDay(dayKey(rec.ts));
     var recs = recordsOfDay(dayKey(rec.ts));
 
-    var rows = c.fields.map(function (f) {
-      return '<div class="rrow"><span class="rl">' + esc(t(f.k)) + '</span><p class="rv">' + esc(f.v) + '</p></div>';
-    }).join('');
     var tags = c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('');
-    var doors = c.doors.map(function (d) {
-      var target = (d === 'later') ? 'later' : 'money';
-      var label = (t('doors') || {})[d] || d;
+    var doors = c.doors.map(function (d2) {
+      var target = (d2 === 'later') ? 'later' : 'money';
+      var label = (t('doors') || {})[d2] || d2;
       return '<button type="button" data-go="' + target + '">' + esc(label) + '</button>';
     }).join('');
+    var isAi = an && an.source === 'ai';
 
     return '' +
-      '<div class="rcard">' +
+      '<div class="rcard jcard">' +
         '<div class="rcard-head">' +
-          '<span class="rcard-who"><span class="dot"></span>' + esc(t('resultWho')) + '</span>' +
+          '<span class="rcard-who"><span class="dot"></span>' + esc(t('judgeWho')) + '</span>' +
+          '<span class="jsrc" data-src="' + (isAi ? 'ai' : 'local') + '">' + esc(t(isAi ? 'judgeSrcAi' : 'judgeSrcLocal')) + '</span>' +
           '<span class="rcard-time">' + esc(when.date) + ' · ' + esc(when.clock) + '</span>' +
         '</div>' +
         '<div class="rcard-body">' +
@@ -1044,15 +1615,11 @@
             '<span class="is-gold">' + esc(c.period) + '</span>' +
             '<span>' + esc(t('timelineAxis')) + ' · ' + esc(c.ymd) + '</span>' +
           '</div>' +
-          '<div class="rsit"><span class="rlabel">' + esc(t('sitLabel')) + '</span>' +
-            '<p>' + esc(sit.head) + (sit.core ? sp() + esc(sit.core) : '') + '</p>' +
-            '<p>' + esc(sit.tail) + '</p>' +
-          '</div>' +
+          '<ol class="jgrid">' + judgeCells(d, pprOf(rec.id)) + '</ol>' +
+          aiLineHTML(an) +
+          answerHTML(rec, d) +
           dayCardHTML(day, dayThumbs(recs)) +
-          '<details class="rstruct"><summary>' + esc(t('structLabel')) + '</summary>' +
-            '<div class="rrows">' + rows + '</div>' +
-            '<div class="rtags">' + tags + '</div>' +
-          '</details>' +
+          '<div class="rtags jtags">' + tags + '</div>' +
         '</div>' +
         '<div class="rdoor"><b>' + esc(t('doorLabel')) + '</b> ' + doors + '</div>' +
         '<p class="rfoot"><em>DEMO</em>' + esc(t('resultNote')) + '</p>' +
@@ -1069,6 +1636,53 @@
     resultEl.hidden = false;
     resultEl.innerHTML = resultHTML(rec);
     bindGo(resultEl);
+    bindJaw(rec);
+  }
+
+  function bindJaw(rec) {
+    var formEl = $('#jawForm', resultEl);
+    if (formEl) {
+      var input = $('#jawInput', resultEl);
+      if (input) {
+        input.addEventListener('input', function () { jawDraft = input.value; });
+      }
+      formEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = input ? String(input.value || '').trim() : '';
+        var err = $('#jawErr', resultEl);
+        if (!v) {
+          if (err) { err.hidden = false; err.textContent = t('jawNeed'); }
+          if (input) input.focus();
+          return;
+        }
+        if (err) err.hidden = true;
+        savePprRule(rec, v);
+      });
+    }
+    var edit = $('[data-ppr-edit]', resultEl);
+    if (edit) {
+      edit.addEventListener('click', function () {
+        var p = pprOf(rec.id);
+        jawDraft = p ? p.answer : '';
+        editingPpr = String(rec.id);
+        renderResult(rec);
+        var inp = $('#jawInput', resultEl);
+        if (inp) {
+          inp.focus();
+          try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
+        }
+      });
+    }
+    $$('[data-ai-opt]', resultEl).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var on = btn.dataset.aiOpt === '1';
+        jset(AIOPT_KEY, on);
+        analyzeDownUntil = 0;
+        delete analysisCache[String(rec.id)];
+        if (on) userAskedAi = String(rec.id);
+        renderResult(rec);
+      });
+    });
   }
 
   function bindGo(scope) {
@@ -2359,6 +2973,7 @@
   /* ─────────── wiring ─────────── */
   function init() {
     memos = loadMemos();
+    ppr = loadPpr();
     profile = loadProfile();
     wearState = jget(WEAR_KEY, {}) || {};
     joinState = jget(JOIN_KEY, {}) || {};
@@ -2367,6 +2982,7 @@
     if (memos.length) calState.showSample = true;
     renderList();
     renderMyNote();
+    renderPprList();
     renderPromo();
     renderWear();
     renderWallet();
@@ -2623,6 +3239,7 @@
       renderWear();
       renderProfile();
       renderWallet();
+      renderPprList();
       if (lastRecord) renderResult(lastRecord);
       if (calState.sel || $('#view-calendar').classList.contains('is-on')) renderCal();
       if (kamfIn && $('#kamfDone') && !$('#kamfDone').hidden) $('#kamfDoneTx').textContent = t('kamfSaved');
