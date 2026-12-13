@@ -1,5 +1,17 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-13 — AI 판단 카드(6칸) · 추가 질문 1개 → PPR 확정 (커밋 abd7756 · 자산 j3)
+
+- **결과 영역 개편**: 메모를 남기면 **6칸 AI 판단 카드** — ①발생 상황 ②핵심 문제 ③선택한 행동 ④판단 기준 ⑤결과 ⑥발견된 역량 후보 + **PPR 등록 후보**(상황·행동·기준). ①·③·⑤는 쓴 문장을 그대로 살리고, 문장에 없는 ④는 `아직 드러나지 않음 — 아래 질문의 답이 이 칸을 채웁니다`로 둔다(지어내지 않음).
+- **추가 질문 1개 & PPR 확정**: 카드 바로 아래 예: *“당시 매출이 줄어들 것을 알면서도 예약 고객을 먼저 챙긴 이유가 무엇이었나요?”* 처럼 문장의 구도(손실↔대상, 비용, 미룸, 가족, 몸, 버팀)에 맞는 질문 1개 + 한 줄 입력·`[답변 반영]`. 답을 넣으면 `{상황} · {행동} — 기준: {답}` 규칙으로 확정되어 **내 PPR 규칙** 목록에 쌓인다(다시 쓰기·지우기·내보내기). 미로그인=이 브라우저(`showcase.ppr.v1`), 회원=`POST /v1/showcase/entries`(kind=memo · `meta.ppr`)로 계정 동기화, 실패는 기존 큐로 재전송.
+- **API 연동 + 안전 폴백**: 로그인 시 `POST https://api.aidodo.kr/v1/showcase/analyze`(Gemini 2.5 Flash) 우선 → 401/404/5xx·시간 초과·`source:"fallback"`·깨진 JSON 이면 향상된 로컬 분석기로 계속(10분 백오프). 카드 머리에 `AI 분석 · Gemini` / `브라우저 분석 · 전송 없음` 칩으로 출처 표시. 미로그인은 기본 로컬(사이트의 ‘서버로 보내지 않습니다’ 유지)이고, 카드의 `[AI 분석으로 더 정확하게]`를 눌렀을 때만 전송(`showcase.aiopt.v1`, 되돌리기 가능).
+- **로컬 분석기**: 5개국어 신호(손실·비용·미룸·가족·몸·고객·기록·버팀)로 6칸·질문·역량을 만든다. 다섯 언어 예시 4종에서 각각 자연스러운 질문이 나오도록 신호 보정(vi `đánh giá` 오인 제거, zh 营业额·预订·不过 추가).
+- **Showcase → PRO 연결**: `내 PPR 규칙` 아래 `[내 판단으로 PRO 초안 만들기]` + 지갑·푸터·배너 상세의 pro 링크를 `?from=showcase&cases={메모}&ppr={PPR}&name={표시이름}&field={분야}&know={최근 PPR}` 로 통일. field 는 기초정보(일·관심사)에 적힌 경우에만 PRO 선택지 라벨(IT · 아키텍처 등)로 매핑.
+- **문구·문서**: 5개국어 60여 키(`DYN_ADD5` — 카드 라벨·질문 템플릿·PPR·AI 토글·PRO CTA), `privacy.html` 2·7절(선택 AI 분석·Google LLC 위탁 표), `llms.txt`(카드·PPR·정직성 범위), `resultNote`. 자산 `?v=20261213j3`, `sw.js` `showcase-shell-v2026-12-13j3`.
+- **검증**: 로컬 `tools/verify_judge_local.py` **205항목 통과** — 5개국어×예시 4종 6칸·질문, 미로그인 analyze 요청 0건, 390/1440 넘침 0, 답변→PPR 확정·새로고침 유지·수정(중복 없음)·삭제, mock AI 200(칩·payload `{text,lang,context}`·`meta.ppr` POST)·404/500/깨짐/모양부족/서버폴백→로컬 유지, AI 토글 켜기/끄기, PRO 파라미터(cases·ppr·name·field·know). 라이브 `tools/verify_judge_live.py` **44항목 통과** — 게스트 5개국어 카드·콘솔 에러 0·넘침 0, PPR 유지/삭제, `[AI로 분석]`→실 Gemini(`AI 분석 · Gemini`)로 6칸 갱신, PRO 링크→`pro.aidodo.kr` 배너·`[초안 채우기]`가 노하우 한 줄 채움. 회원 `tools/verify_judge_member_live.py` **14항목 통과**(임시 회원 생성→삭제) — AI 카드, `내 계정에 동기화`, 서버 `showcase_entries` `meta.ppr` 1건, 로컬 캐시 삭제 후 서버에서 복원. 기존 월간 일기 회귀 `verify_day_modal.py` 72/74(실패 2건은 배포 중 세션 probe 끊김 — 콘솔 에러 0).
+- **백엔드**: `work/b2b-aidodo-api` v1.18.0 — `src/showcaseAnalyze.js`(공개·IP 30회/시간·Gemini 2.5 Flash·결정론 폴백·기준이 행동/결과 재진술이면 비움), 테스트 14건 추가(전체 378 통과), `render.yaml` env 3종. 라이브 `source:"gemini"` 확인.
+- **스크린샷**: `screenshots/judge-local/`(카드 1440·390, AI 카드, PPR 확정, PPR 목록+PRO CTA), `screenshots/judge-live/`(AI 카드, PRO 연결).
+
 ## 2026-12-13 — 미주 QA T06·T26·404 (커밋 104d6e9)
 
 - **로그인/미로그인 구분**: 메모 화면 상태줄 `#syncLine`에 상태 칩 `#syncChip` — `미로그인`(회색) / `로그인됨`(초록, 동기화 중엔 점 펄스). `app.js` `setSyncStateUI()`가 `refreshSyncBar()`와 언어 전환(`showcase:lang`)마다 칩·드로어 안내를 다시 쓴다. 드로어 하단 안내도 상태별로 바뀐다(미로그인=이 브라우저에만 / 로그인=계정 동기화·언제든 내보내기·삭제). 5개국어(`stateGuest`·`stateMember`·`drawerNote`·`drawerNoteMember`) 추가, 런타임용으로 DICT·DYN 양쪽에 등록.
