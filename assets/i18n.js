@@ -131,7 +131,7 @@
 
     footProtoB: 'This is a screen prototype.',
     footProto: 'Signed out, memos and photos stay in this browser; signed in, they sync to your account and show on every device (you can export or delete them any time). What Showcase does here is a rule-based imitation; the real service has you confirm every record.',
-    ecoSummary: 'Related sites · 8 AIDODO sites',
+    ecoSummary: 'Related sites · 10 AIDODO sites',
     footLinksAria: 'Footer links'
   ,
     bizName: "KRSYS Inc. · CEO Youngdo Lee",
@@ -270,7 +270,7 @@
 
     footProtoB: 'Đây là bản thử nghiệm giao diện.',
     footProto: 'Chưa đăng nhập thì ghi chú và ảnh chỉ ở trình duyệt này; khi đăng nhập, chúng được đồng bộ vào tài khoản và hiện trên mọi thiết bị (có thể xuất hoặc xóa bất cứ lúc nào). Việc Showcase làm ở đây là mô phỏng dựa trên quy tắc; dịch vụ thật để bạn xác nhận từng bản ghi.',
-    ecoSummary: 'Các trang liên quan · 8 trang AIDODO',
+    ecoSummary: 'Các trang liên quan · 10 trang AIDODO',
     footLinksAria: 'Liên kết chân trang'
   ,
     bizName: "KRSYS Inc. · Tổng giám đốc Youngdo Lee",
@@ -409,7 +409,7 @@
 
     footProtoB: '画面プロトタイプです。',
     footProto: '未ログインならメモと写真はこのブラウザにだけ保存され、ログインするとアカウントに同期して端末をまたいで表示されます（いつでも書き出し・削除可）。ここでのショーケースの整理はルールベースの模擬であり、実際のサービスでは記録ごとに本人が確認して確定します。',
-    ecoSummary: '関連サイト · AIDODO 8サイト',
+    ecoSummary: '関連サイト · AIDODO 10サイト',
     footLinksAria: 'フッターリンク'
   ,
     bizName: "KRSYS Inc.（韓国法人）· 代表取締役 イ・ヨンド",
@@ -548,7 +548,7 @@
 
     footProtoB: '这是界面原型。',
     footProto: '未登入时备忘与照片只存在这个浏览器；登入后会同步到帐号并跨装置显示（随时可汇出或删除）。这里 Showcase 的整理是基于规则的模拟，真实服务会让你逐条确认。',
-    ecoSummary: '相关站点 · AIDODO 8个网站',
+    ecoSummary: '相关站点 · AIDODO 10个网站',
     footLinksAria: '页脚链接'
   ,
     bizName: "KRSYS Inc. · 代表理事 이영도(Youngdo Lee)",
@@ -2326,8 +2326,9 @@
       reqGender: 'Gender',
       reqSave: 'Save required basics',
       reqPriv: 'When you sign in, this is stored encrypted on your account only and is never given to a company without your consent. You can change or delete it any time.',
-      gateText: 'Enter your date of birth, region and gender (the 3 required basics) first — only then can a company select (match) you.',
-      gateCta: 'Enter required info →'
+      gateText: 'Three basics — date of birth, region and gender — are all a company match needs. You can start writing a memo right now.',
+      gateCta: 'Add the 3 basics to get matched →',
+      protoTop: '<b>This is a screen prototype.</b> The sorting, diary and judgement record you see here are produced by rules on this screen; in the real service you confirm every record yourself. Signed out, memos and photos stay in this browser.'
     },
     vi: {
       reqTitle: 'Thông tin bắt buộc · tiêu chí ghép với doanh nghiệp',
@@ -2338,8 +2339,9 @@
       reqGender: 'Giới tính',
       reqSave: 'Lưu thông tin bắt buộc',
       reqPriv: 'Khi đăng nhập, thông tin chỉ được mã hóa và lưu trong tài khoản của bạn, không cung cấp cho doanh nghiệp nếu bạn không đồng ý. Bạn có thể sửa hoặc xóa bất cứ lúc nào.',
-      gateText: 'Hãy nhập ngày sinh · khu vực · giới tính (3 thông tin bắt buộc) trước — chỉ khi đó doanh nghiệp mới có thể chọn (ghép) bạn.',
-      gateCta: 'Nhập thông tin bắt buộc →'
+      gateText: 'Chỉ cần 3 thông tin — ngày sinh, khu vực, giới tính — là đủ để doanh nghiệp ghép bạn. Bạn có thể viết ghi chú ngay bây giờ.',
+      gateCta: 'Điền 3 thông tin để được ghép →',
+      protoTop: '<b>Đây là bản thử nghiệm giao diện.</b> Phần sắp xếp, nhật ký và ghi chép phán đoán ở đây được tạo bằng quy tắc trên màn hình này; dịch vụ thật để bạn tự xác nhận từng bản ghi. Chưa đăng nhập thì ghi chú và ảnh chỉ ở trình duyệt này.'
     },
     ja: {
       reqTitle: '必須の基本情報 · 企業マッチングの基準',
@@ -2350,8 +2352,9 @@
       reqGender: '性別',
       reqSave: '必須の基本情報を保存',
       reqPriv: 'ログインするとご自身のアカウントだけに暗号化して保存され、同意なく企業に提供されることはありません。いつでも修正・削除できます。',
-      gateText: '生年月日・地域・性別（必須3項目）を先に入力すると、企業から選ばれ（マッチングされ）ます。',
-      gateCta: '必須情報を入力する →'
+      gateText: '企業マッチングに必要なのは生年月日・地域・性別の3項目だけです。メモは今すぐ書けます。',
+      gateCta: '3項目を入れてマッチングを受ける →',
+      protoTop: '<b>画面プロトタイプです。</b>ここでの整理・日記・判断記録はこの画面のルールベースの結果で、実際のサービスでは記録ごとに本人が確認して確定します。未ログインならメモと写真はこのブラウザにだけ保存されます。'
     },
     zh: {
       reqTitle: '必填基本信息 · 企业匹配标准',
@@ -2362,8 +2365,9 @@
       reqGender: '性别',
       reqSave: '保存必填基本信息',
       reqPriv: '登录后仅加密保存在你的账户中，未经同意不会提供给企业。随时可以修改或删除。',
-      gateText: '先填写出生日期、地区、性别（必填3项），企业才能选中（匹配）你。',
-      gateCta: '填写必填信息 →'
+      gateText: '企业匹配只需要出生日期·地区·性别这 3 项。备忘录现在就可以写。',
+      gateCta: '填好 3 项并接受匹配 →',
+      protoTop: '<b>这是界面原型。</b>这里的整理·日记·判断记录由本界面按规则生成，正式服务中每一项记录都由本人确认。未登录时备忘录和照片只保存在本浏览器。'
     }
   };
   Object.keys(ADD3).forEach(function (l) {
@@ -2378,8 +2382,9 @@
       reqRegionPh: '예: 서울 강남구 · 경기 광명시',
       reqSave: '필수 기본정보 저장',
       reqPriv: '로그인하면 내 계정에만 암호화되어 저장되고, 동의 없이는 기업에 제공되지 않습니다. 언제든 고치거나 지울 수 있습니다.',
-      gateText: '생년월일·지역·성별(필수 3종)을 먼저 입력해야 기업으로부터 선택(매칭)받을 수 있습니다',
-      gateCta: '필수 정보 입력하기 →',
+      gateText: '기업 매칭을 받으려면 생년월일·지역·성별 3가지만 있으면 됩니다. 메모는 지금 바로 쓰셔도 됩니다.',
+      gateCta: '3가지 채우고 매칭 받기 →',
+      protoTop: '<b>화면 프로토타입입니다.</b> 지금 보시는 정리·일기·판단 기록은 이 화면에서 규칙 기반으로 만든 결과이고, 정식 서비스는 기록마다 본인이 확인해 확정합니다. 로그인하지 않으면 메모와 사진은 이 브라우저에만 저장됩니다.',
       reqBadgeDone: '필수 3/3 완료',
       reqBadgeMiss: '미입력 {n}건',
       reqBadgeShort: '필수',
@@ -3171,12 +3176,10 @@
     setMeta('meta[name="twitter:title"]', TITLE[lang]);
     setMeta('meta[name="twitter:description"]', DESC[lang]);
 
-    document.querySelectorAll('.lang-btn').forEach(function (b) {
-      var on = b.dataset.lang === lang;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.setAttribute('lang', HTML_LANG[b.dataset.lang] || b.dataset.lang);
-    });
+    var langSel = document.querySelector('[data-lang-select]');
+    if (langSel) langSel.value = lang;
+    var langCode = document.querySelector('[data-lang-code]');
+    if (langCode) langCode.textContent = lang.toUpperCase();
     try { localStorage.setItem('showcase.lang', lang); } catch (e) {}
     document.dispatchEvent(new CustomEvent('showcase:lang', { detail: { lang: lang } }));
   }
@@ -3190,9 +3193,8 @@
     var start = (q && LANGS.indexOf(String(q).toLowerCase()) > -1) ? String(q).toLowerCase() : null;
     if (!start) start = (saved && LANGS.indexOf(saved) > -1) ? saved : 'ko';
     apply(start);
-    document.querySelectorAll('.lang-btn').forEach(function (b) {
-      b.addEventListener('click', function () { apply(b.dataset.lang); });
-    });
+    var langSelect = document.querySelector('[data-lang-select]');
+    if (langSelect) langSelect.addEventListener('change', function () { apply(langSelect.value); });
   }
 
   window.I18N = { t: t, apply: apply, langs: LANGS, get lang() { return lang; } };
