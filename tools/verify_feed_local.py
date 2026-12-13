@@ -52,6 +52,21 @@ RAW_KEYS = ["caseSituation", "caseCriteria", "caseGaveup", "caseChoice", "caseRe
 MEMO1 = "오후 3시에 원두가 2잔 분량만 남았는데 단체 예약 6명이 있었다. 예약 몫을 먼저 떼어 두고 대기 손님에게 콜드브루 대신 2천 원 할인을 제안했다. 그날 매출은 줄었지만 사람과 약속을 먼저 봤다."
 MEMO2 = "저녁에 시골 어머니께 전화했다. 다리는 좀 나아졌고 약은 잘 챙겨 드시고 계셨다. 다음 주에 한 번 더 전화드리기로 했다. 고객 응대보다 가족이 먼저인 날이었다."
 
+# ── 로그인 회원: 서버에 이미 있는 기록도 리포트에 들어간다(모의 응답) ──
+MEMBER_SESSION = {"ok": True, "authenticated": True,
+                  "user": {"id": "qa-feed-member", "email": "qa@example.test", "name": "QA 피드"}}
+SYNC = {
+    "entries": {"upserted": [
+        {"localId": "srv-1", "ts": "2026-12-13T02:00:00.000Z", "kind": "memo",
+         "text": "예약 손님 몫을 먼저 떼어 두고 대기 손님에게 콜드브루 대신 할인을 제안했다. 매출은 줄었지만 사람과 약속을 먼저 봤다."},
+        {"localId": "srv-2", "ts": "2026-12-12T02:00:00.000Z", "kind": "memo",
+         "text": "어머니께 전화했다. 약은 잘 챙겨 드시고 계셨다. 다음 주에 또 전화드리기로 했다. 고객 응대보다 가족이 먼저인 날이었다."},
+    ], "deleted": []},
+    "profile": {"upserted": [], "deleted": []},
+    "nextSince": "2026-12-13T03:00:00.000Z",
+}
+WALLET = {"wallet": {"balance": 0, "pendingBalance": 0, "ledger": []}}
+
 fails, notes = [], []
 
 
@@ -184,6 +199,30 @@ with sync_playwright() as p:
         check(overflow(page) == 0, "%s · 390 리포트 후 넘침 0 (%d)" % (lang, overflow(page)))
         check(not errs, "%s · 390 콘솔 에러 0 %s" % (lang, errs[:3]))
         ctx.close()
+
+
+    # ── F · 로그인 회원(모의): 서버 기록 2건으로 리포트가 만들어진다 ──
+    ctx = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR")
+    page = ctx.new_page()
+    errs = []
+    page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
+    page.route("**/v1/account/session*", lambda r: r.fulfill(status=200, content_type="application/json",
+                                                          body=__import__("json").dumps(MEMBER_SESSION)))
+    page.route("**/v1/showcase/sync*", lambda r: r.fulfill(status=200, content_type="application/json",
+                                                          body=__import__("json").dumps(SYNC)))
+    page.route("**/v1/wallet*", lambda r: r.fulfill(status=200, content_type="application/json",
+                                                   body=__import__("json").dumps(WALLET)))
+    page.goto(BASE, wait_until="load")
+    page.wait_for_timeout(600)
+    page.evaluate("() => { try { ['showcase.memos.v1','showcase.ppr.v1','showcase.sync.v1'].forEach(k=>localStorage.removeItem(k)); } catch (e) {} }")
+    page.reload(wait_until="load")
+    page.wait_for_timeout(4200)
+    rep = page.inner_text("#repCard")
+    check("기록 2건" in rep, "회원(모의) · 계정에서 받은 기록 2건으로 리포트 생성")
+    check("자주 드러난 기준" in rep and "고객 응대" in rep, "회원(모의) · 서버 기록에서 읽은 기준")
+    check(page.inner_text("#syncChip").strip() in ("로그인됨", "동기화 중"), "회원(모의) · 상태 칩 로그인됨 (%s)" % page.inner_text("#syncChip").strip())
+    check(not errs, "회원(모의) · 페이지 에러 0 %s" % errs[:3])
+    ctx.close()
 
     b.close()
 
