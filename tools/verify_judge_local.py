@@ -317,6 +317,27 @@ with sync_playwright() as p:
     page.screenshot(path=os.path.join(OUT, "h-pro-link-1440.png"), full_page=False)
     ctx.close()
 
+    # ── I · 전체 삭제·내보내기가 PPR 까지 함께 다룬다 ─────────────
+    ctx, page, errs, seen = new_page(b, 1440, "ko")
+    page.click("button.ex[data-ex='2']")
+    page.click("#goBtn")
+    page.wait_for_selector(".jcard")
+    page.wait_for_timeout(500)
+    page.fill("#jawInput", "약속이 먼저")
+    page.click("#jawGo")
+    page.wait_for_timeout(500)
+    check(page.eval_on_selector_all("#pprList li", "e => e.length") == 1, "삭제 전 PPR 1건")
+    page.evaluate("() => { location.hash = '#profile'; }")
+    page.wait_for_timeout(700)
+    page.once("dialog", lambda d: d.accept())
+    page.click("#dataDeleteAll")
+    page.wait_for_timeout(600)
+    check(page.evaluate("localStorage.getItem('showcase.ppr.v1')") in (None, "[]"), "전체 삭제 → PPR 저장도 비움")
+    check(page.eval_on_selector_all("#pprList li", "e => e.length") == 0, "전체 삭제 → PPR 목록 0")
+    check(page.eval_on_selector("#pprPro", "el => el.hidden") is True, "전체 삭제 → PRO CTA 숨김")
+    check(len(errs) == 0, "전체 삭제 콘솔 에러 0 (%s)" % errs[:2])
+    ctx.close()
+
     b.close()
 
 print("\n".join(notes))
