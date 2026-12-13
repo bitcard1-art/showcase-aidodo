@@ -61,3 +61,10 @@
 - **기초정보 종류 확장**: `birth`(생년월일)·`region`(지역)·`gender`(성별 — male/female/none 코드 저장, 화면에서 번역). 동일하게 `POST /v1/showcase/profile` 로 동기화.
 - **검증**: 실서버 라이브 — 메모 POST 201 · 수정 PATCH 200 · 삭제 DELETE 200 · 새 기기(로컬 캐시 삭제) 재로그인 시 서버 기록 복원 · 지갑 이관 3,000 P · 기초정보 201(성별 여성/생년월일) · 1440·390 콘솔 에러 0·가로 넘침 0.
 - **자산**: styles.css·app.js·i18n.js `?v=20261212n2`, `sw.js` `showcase-shell-v2026-12-12n2`, 공통 위젯 `?v=20261212w2`.
+
+## 2026-12-13 — AI 고객센터 임베드 챗봇 (cs.aidodo.kr)
+
+- `index.html` 끝에 한 줄: `<script src="https://cs.aidodo.kr/widget.js" data-site="showcase" defer></script>` — 우측 하단 「AI 상담」 → Showcase 상담 AI(08) 인사 → 상담 접수·전체 화면(`https://cs.aidodo.kr/?site=showcase`).
+- 라이브 검증(Playwright 1440×900 · 390×844): 위젯 노출·전담 에이전트 인사말·콘솔 에러 0·페이지 오류 0·가로 넘침 0px(`scrollWidth == innerWidth`).
+- `sw.js` 캐시 이름 갱신(셸 캐시에 `/index.html` 포함).
+- 스크린샷: `work/cs-aidodo/.qa/embed8/showcase-*.png`
