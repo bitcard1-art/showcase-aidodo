@@ -1314,6 +1314,18 @@ body.drawer-open{overflow:hidden}
 .hero-jump span{white-space:nowrap}
 
 .feed{margin-top:40px;scroll-margin-top:88px}
+.feed.feed-page{margin-top:4px}
+.feed-teaser{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:26px;padding:15px 18px;border-radius:16px;
+  background:#fff;border:1px solid var(--line);
+  text-decoration:none;color:var(--ink);
+  transition:border-color .15s,background .15s
+}
+.feed-teaser:hover{border-color:var(--green);background:var(--green-soft)}
+.ft-title{font-size:15.5px;font-weight:680;letter-spacing:-.02em}
+.ft-title em{font-style:normal;color:var(--green)}
+.ft-go{font-size:12.5px;font-weight:660;color:var(--green);white-space:nowrap;flex-shrink:0}
 .feed-head{max-width:660px;margin:0 auto;text-align:center}
 .feed-head h2{
   font-size:clamp(20px,3.1vw,26px);line-height:1.36;font-weight:760;letter-spacing:-.03em;

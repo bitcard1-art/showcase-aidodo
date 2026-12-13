@@ -13,7 +13,7 @@
   var JOIN_KEY = 'showcase.join.v1';
   var WALLET_KEY = 'showcase.wallet.v1';
   var MAX = 60;
-  var VIEWS = ['memo', 'calendar', 'profile', 'wallet', 'wearable', 'money', 'later'];
+  var VIEWS = ['memo', 'cases', 'calendar', 'profile', 'wallet', 'wearable', 'money', 'later'];
 
   var memoEl = $('#memoText');
   var form = $('#memoForm');
@@ -3377,6 +3377,9 @@
 
     $$('[data-jump]').forEach(function (b) {
       b.addEventListener('click', function () { jumpTo(b.dataset.jump); });
+    });
+    $$('[data-go-view]').forEach(function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.goView); });
     });
 
     voiceBtn.addEventListener('click', toggleVoice);

@@ -2847,7 +2847,10 @@
   /* 공개 판단 사례 피드 · 오늘의 내 판단 리포트 — 정적 요소(data-i18n)와 런타임 문구가 같은 키를 쓰므로 DICT에도 넣는다. */
   var DYN_ADD6 = {
     ko: {
-      heroJump: '예시 판단 사례 6건 먼저 읽기 ↓',
+      navCases: '무엇을 골랐나',
+      drawerCases: '무엇을 포기하고 무엇을 골랐나',
+      feedTeaserGo: '6건 보기 →',
+      heroJump: '예시 판단 사례 6건 먼저 읽기 →',
       feedKicker: 'PUBLIC CASES',
       feedTitle: '무엇을 포기하고 <em>무엇을 골랐나</em>',
       feedLead: '로그인도 입력도 필요 없습니다. 여섯 가지 상황에서 세운 기준과 버린 선택을 먼저 읽어 보세요. 마음에 걸리는 사례는 내 조건으로 바꿔 메모할 수 있습니다.',
@@ -2888,7 +2891,10 @@
       reportGo: '오늘 메모 이어 쓰기'
     },
     en: {
-      heroJump: 'Read six example decisions first ↓',
+      navCases: 'Case Feed',
+      drawerCases: 'What they gave up & chose',
+      feedTeaserGo: 'View 6 →',
+      heroJump: 'Read six example decisions first →',
       feedKicker: 'PUBLIC CASES',
       feedTitle: 'What they gave up, <em>what they chose</em>',
       feedLead: 'No sign-in and no input needed. Read six situations — the criteria people set and the option they dropped — then change any of them into your own conditions.',
@@ -2929,7 +2935,10 @@
       reportGo: 'Continue today’s memo'
     },
     vi: {
-      heroJump: 'Đọc sáu tình huống ví dụ trước ↓',
+      navCases: 'Tình huống',
+      drawerCases: 'Đã bỏ gì và chọn gì',
+      feedTeaserGo: 'Xem 6 →',
+      heroJump: 'Đọc sáu tình huống ví dụ trước →',
       feedKicker: 'CA CÔNG KHAI',
       feedTitle: 'Họ đã bỏ gì, <em>chọn gì</em>',
       feedLead: 'Không cần đăng nhập, không cần nhập gì. Hãy đọc sáu tình huống — tiêu chí họ đặt ra và lựa chọn họ bỏ — rồi đổi thành điều kiện của bạn.',
@@ -2970,7 +2979,10 @@
       reportGo: 'Viết tiếp ghi chú hôm nay'
     },
     ja: {
-      heroJump: '例の判断6件を先に読む ↓',
+      navCases: '判断事例',
+      drawerCases: '何を諦め何を選んだか',
+      feedTeaserGo: '6件見る →',
+      heroJump: '例の判断6件を先に読む →',
       feedKicker: '公開ケース',
       feedTitle: '何を手放し、<em>何を選んだか</em>',
       feedLead: 'ログインも入力も要りません。6つの状況で、どんな基準を立て、何を捨てたのかを先に読んでください。気になる例は自分の条件に書き換えてメモできます。',
@@ -3011,7 +3023,10 @@
       reportGo: '今日のメモを続ける'
     },
     zh: {
-      heroJump: '先读六个示例判断 ↓',
+      navCases: '案例对比',
+      drawerCases: '放弃了什么选择了什么',
+      feedTeaserGo: '查看6条 →',
+      heroJump: '先读六个示例判断 →',
       feedKicker: '公开案例',
       feedTitle: '放弃了什么，<em>又选了什么</em>',
       feedLead: '不用登录，也不用输入。先读六个情境——人们立下的标准、丢掉的那个选项，再把其中任何一个改成你自己的条件。',
