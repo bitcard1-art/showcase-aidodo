@@ -2,19 +2,21 @@
 
 > showcase.aidodo.kr — "나는 메모만 한다. 뒤에서 일하는 건 쇼케이스가 한다."
 > 이 사이트는 **메모 퍼스트** 화면 프로토타입입니다. 앞단에는 메모 입력창 하나만 있고, 나머지 설명은 메뉴 뒤에 있습니다.
+> 0) 첫 화면 아래 **공개 판단 사례 6건**(예시·큐레이션) — 로그인·입력 없이 읽는 상황·내 기준·포기한 것·고른 선택·이유·추천 대상 구조의 카드입니다. 주제 칩(전체 / 창업·매장 / 직장·이직 / 계약·협상 / 소비·생활 / 가족·주거)으로 거르고, 「내 상황으로 비교해 보기」를 누르면 그 고민 틀이 메모창에 채워집니다.
 > 1) 메모하기 — 한 줄(글·음성·사진)을 적으면 **AI 판단 카드 6칸**(발생 상황·핵심 문제·선택한 행동·판단 기준·결과·역량 후보)과 **추가 질문 1개**, 그날의 **하루 일기**로 정리합니다.
 > 2) PPR 확정 — 카드 아래 질문에 한 줄로 답하면 그 기록의 **PPR 규칙(판단 기준)** 으로 저장됩니다(미로그인=이 브라우저, 로그인=내 계정 동기화).
-> 2) 월간 일기 — 달력에서 날짜를 누르면 그날의 사진·메모·하루 일기가 시간순으로 펼쳐집니다.
-> 3) 내 기초정보 · 학습자료 — 먹는 약, 반려동물, 식단·알레르기, 일·관심사를 한 번 등록해 두면 정리할 때 함께 읽습니다.
-> 4) 내 포인트 지갑 · 정산 — 체험 포인트와 크레딧 전환·계좌 정산의 조건을 정직하게 보여 줍니다.
-> 5) AI 안경 · 스마트워치 — 음성·사진은 지금 동작하고, 웨어러블은 **예정 연동**임을 명시합니다.
-> 6) 어떻게 돈이 되나? — 무리 데이터 · 먼저 겪은 사람의 경험 · 판단 기록.
-> 7) 나중에 어떻게 쓰나? — 회고록 · 추억 앨범 · 판단 포트폴리오.
+> 3) 오늘의 내 판단 리포트 — 메모가 1건 이상이면 남긴 문장에서 반복되는 기준(고객 응대·돌봄·비용 판단 등)과 주제, 확정된 PPR 규칙을 1장으로 정리합니다. 작성 전에는 “메모 1개만 남기면 내 판단 성향 리포트가 만들어집니다” 안내가 보입니다.
+> 4) 월간 일기 — 달력에서 날짜를 누르면 그날의 사진·메모·하루 일기가 시간순으로 펼쳐집니다.
+> 5) 내 기초정보 · 학습자료 — 먹는 약, 반려동물, 식단·알레르기, 일·관심사를 한 번 등록해 두면 정리할 때 함께 읽습니다.
+> 6) 내 포인트 지갑 · 정산 — 체험 포인트와 크레딧 전환·계좌 정산의 조건을 정직하게 보여 줍니다.
+> 7) AI 안경 · 스마트워치 — 음성·사진은 지금 동작하고, 웨어러블은 **예정 연동**임을 명시합니다.
+> 8) 어떻게 돈이 되나? — 무리 데이터 · 먼저 겪은 사람의 경험 · 판단 기록.
+> 9) 나중에 어떻게 쓰나? — 회고록 · 추억 앨범 · 판단 포트폴리오.
 
 canonical: https://showcase.aidodo.kr/
 languages: ko (기본), en, vi, ja, zh — ?lang=ko|en|vi|ja|zh 또는 헤더의 KO/EN/VI/JA/ZH 버튼. 선택은 브라우저에 저장되고, 화면·정리 결과·하루 일기·달력·오류 문구·날짜 표기까지 모두 해당 언어로 표시됩니다.
 operator: 주식회사 케이알시스 (KRSYS Inc.) · ydlee@krsys.net · 02-1544-7668 · https://www.krsys.net
-last-updated: 2026-12-13 (AI 판단 카드·PPR)
+last-updated: 2026-12-13 (공개 판단 사례 피드·오늘의 내 판단 리포트·AI 판단 카드·PPR)
 installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: standalone, 아이콘 192/512 + maskable, shortcuts(메모·돈·나중에·월간 일기·기초정보)
 
 ## 다섯 언어 (KO · EN · VI · JA · ZH)
@@ -31,7 +33,7 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 
 ## 화면 구조
 
-- `/#memo` (기본) — 메모 입력창 1개. 예시 칩 4개, 음성 입력(Web Speech API), 사진 1장. "쇼케이스에 남기기"를 누르면 ① **AI 판단 카드 6칸** — 발생 상황 · 핵심 문제 · 선택한 행동 · 판단 기준 · 결과 · 발견된 역량 후보(+PPR 등록 후보) — ② **AI 추가 질문 1개**와 한 줄 입력창·[답변 반영](답을 넣으면 그 기록의 PPR 규칙으로 확정·저장) ③ **그날의 하루 일기**(기초정보·사진·태그를 함께 읽어 쓴 문단)가 카드로 나타납니다. 카드 아래 `내 PPR 규칙` 목록에 확정된 규칙이 쌓이고, 지우거나 다시 쓸 수 있습니다. 메모는 기본으로 이 브라우저(localStorage)에 날짜별로 쌓이고, 통합 회원으로 로그인하면 내 계정에 동기화되어 기기 간에 함께 보입니다(상단 상태 표시: 미로그인/로그인됨). 입력창 아래에는 **순환 배너**(기업 미션·생태계 혜택)가 있고, '기업 미션 등록 문의'로 b2b.aidodo.kr·aidodo.kr을 연결합니다.
+- `/#memo` (기본) — 메모 입력창 1개. 예시 칩 4개, 음성 입력(Web Speech API), 사진 1장. "쇼케이스에 남기기"를 누르면 ① **AI 판단 카드 6칸** — 발생 상황 · 핵심 문제 · 선택한 행동 · 판단 기준 · 결과 · 발견된 역량 후보(+PPR 등록 후보) — ② **AI 추가 질문 1개**와 한 줄 입력창·[답변 반영](답을 넣으면 그 기록의 PPR 규칙으로 확정·저장) ③ **그날의 하루 일기**(기초정보·사진·태그를 함께 읽어 쓴 문단)가 카드로 나타납니다. 카드 아래 `내 PPR 규칙` 목록에 확정된 규칙이 쌓이고, 지우거나 다시 쓸 수 있습니다. 메모는 기본으로 이 브라우저(localStorage)에 날짜별로 쌓이고, 통합 회원으로 로그인하면 내 계정에 동기화되어 기기 간에 함께 보입니다(상단 상태 표시: 미로그인/로그인됨). 입력창 아래 **공개 판단 사례 피드**(6건·주제 칩·「내 상황으로 비교해 보기」)와, 내 기록이 1건 이상이면 **오늘의 내 판단 리포트**(자주 드러난 기준·한 줄 정리·확정된 규칙·다음에 남겨 볼 질문)가 이어집니다. 그 아래에는 **순환 배너**(기업 미션·생태계 혜택)가 있고, '기업 미션 등록 문의'로 b2b.aidodo.kr·aidodo.kr을 연결합니다.
 - `/#calendar` — 월간 일기. 달을 이동할 수 있고, 기록이 있는 날짜에 점과 요약이 표시됩니다. 날짜를 누르면 그날의 사진 썸네일·메모·쇼케이스가 쓴 하루 일기가 시간순으로 펼쳐집니다. 첫 방문자를 위해 **예시 4일치(5건)** 기록이 함께 들어 있고, 범례에서 끌 수 있습니다.
 - `/#profile` — 내 기초정보 · 학습자료. 종류(먹는 약/반려동물/식단/알레르기/일·관심사/기타), 제목, 내용, 파일 첨부(비로그인 시 이 브라우저, 로그인 시 서버에 암호화 저장)로 등록·수정·삭제합니다. 기초정보 → 메모·사진 → 하루 일기로 이어지는 흐름을 화면에 표시합니다.
 - `/#wallet` — 내 포인트 지갑 · 정산. 미션 '참여 표시'로 쌓이는 **체험 포인트(비로그인 시 이 기기, 로그인 시 서버 원장)**, ① pro·kamf 크레딧 전환, ② 회원 가입·본인인증·계좌 연결 후 pay.aidodo.kr을 통한 건별 계좌 정산(건별 5만 원 이하 기타소득 원천징수 제외 기준 참고)을 안내합니다. 통합 회원은 https://cloud.aidodo.kr/account/ 에서 관리합니다.
@@ -64,6 +66,8 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 - AI 안경·스마트워치·헬스 앱은 **예정 연동**입니다. 이 화면은 그 데이터를 받아 오지 않습니다. 페이지가 백그라운드에서 카메라·마이크·위치를 켜지 않습니다.
 - 포인트는 **체험용 잔액**입니다. 실제 정산·계좌 지급은 열려 있지 않습니다. 통합 회원 계정은 cloud.aidodo.kr/account/에서 관리됩니다.
 - 샘플 인물(호두와 10년의 기록 등)과 달력의 예시 기록은 **예시**이며 실제 인물·실제 데이터가 아닙니다.
+- 첫 화면의 **공개 판단 사례 6건은 판단 구조를 보여 주려고 쓴 예시**입니다. 실제 사용자 기록이 아니며, 사용자 수·조회수·평점 같은 수치는 어디에도 표시하지 않습니다. 카드의 「내 상황으로 비교해 보기」는 예시 문장을 메모창에 옮길 뿐, 내 기록으로 저장하지 않습니다(저장은 방문자가 직접 누를 때만).
+- **오늘의 내 판단 리포트**는 내가 남긴 문장에서 반복되는 기준과 주제를 세어 만든 요약입니다. 성향 진단·평가가 아니며, 문장에 없는 기준은 만들지 않습니다. 계산은 브라우저에서 하고 별도로 전송하지 않습니다.
 - 표본 크기, 응답률, 수익 금액, 수익 배분율 등 구체적 수치는 확정된 것이 없습니다. 추정하지 마십시오.
 - 건강기능식품의 효능·질병 치료 효능을 주장하지 않습니다.
 
@@ -131,7 +135,7 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 
 showcase.aidodo.kr is a memo-first screen prototype by KRSYS Inc. The front screen is a single memo box: write one line, speak it, or attach one photo, and press "Leave it to Showcase". What appears is (1) a short situation note, (2) the day's diary written from the day's records, photos and the member's baseline, and (3) a field-by-field breakdown. Everything else sits behind the ☰ menu.
 
-- #memo — memo box, example chips, a rotating banner of corporate missions and ecosystem benefits, and a local list of my records (localStorage by default; synced to the member account when signed in).
+- #memo — memo box, example chips, a public case feed of six example decisions (read with no sign-in: situation, criteria, what was given up, choice, why, best for; filter chips by topic; "Compare with my situation" copies the template into the memo box), today's judgment report (once at least one memo exists: repeated criteria with counts, a one-line summary, settled PPR rules and the next question), a rotating banner of corporate missions and ecosystem benefits, and a local list of my records (localStorage by default; synced to the member account when signed in).
 - #calendar — monthly diary. Move between months, see dots and summaries on days with records, tap a date to unfold that day's photos, notes and day diary in time order. Five sample records on four days are included for a first visitor and can be turned off.
 - #profile — my baseline (medication, pets, diet, allergies, work and interests) with title, details and an optional attachment (this browser when signed out, encrypted on the server when signed in); the screen shows how it flows into the day diary.
 - #wallet — my points wallet. A trial balance kept in this browser when signed out and on the server ledger when signed in, plus the two routes: credit at pro/kamf, or cash to a linked bank account through pay.aidodo.kr after sign-up and identity verification (with the Korean note that other income of 50,000 won or less per case is not subject to withholding). The AIDODO member account lives at https://cloud.aidodo.kr/account/.
@@ -141,4 +145,4 @@ showcase.aidodo.kr is a memo-first screen prototype by KRSYS Inc. The front scre
 
 Languages: the same screen is served in Korean, English, Vietnamese, Japanese and Simplified Chinese (?lang=ko|en|vi|ja|zh, or the header switch). The memo organiser keeps per-language keywords, tags, category labels, date formats and diary sentences, so a memo typed in Vietnamese, Japanese or Chinese is organised in that language.
 
-Honesty: this is a prototype. Signed out, memos, photos, baseline and points stay in the browser; signed in, they are stored on the member account so they appear on every device (export or delete any time). The organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: ydlee@krsys.net · 02-1544-7668 · delete account or personal data: ydlee@krsys.net · https://cloud.aidodo.kr/account/
+Honesty: this is a prototype. The six public cases are written examples showing the structure of a decision — not real user records, and no user or view counts are shown anywhere. Today's judgment report only counts criteria that repeat in the reader's own sentences; it is not a personality test or an assessment, and it is computed in the browser. Signed out, memos, photos, baseline and points stay in the browser; signed in, they are stored on the member account so they appear on every device (export or delete any time). The organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: ydlee@krsys.net · 02-1544-7668 · delete account or personal data: ydlee@krsys.net · https://cloud.aidodo.kr/account/

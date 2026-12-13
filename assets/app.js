@@ -1491,6 +1491,7 @@
       b.addEventListener('click', function () { removePpr(b.dataset.pprDel); });
     });
     applyProLinks();
+    renderReport();
   }
 
   /* ─────────── Showcase → PRO 연결 (pro.aidodo.kr?from=showcase&…) ───
@@ -1840,6 +1841,7 @@
       });
     });
     renderReq();
+    renderReport();
   }
 
   function renderMyNote() {
@@ -1852,6 +1854,218 @@
       var oldest = memos[memos.length - 1].ts;
       el.dataset.i18n = 'myNoteLive';
       el.textContent = t('myNote', { n: memos.length, date: fmtWhen(oldest).ymd });
+    }
+  }
+
+  /* ═══════════ 공개 판단 사례 피드 · 오늘의 내 판단 리포트 ═══════════
+     피드는 첫 방문자가 로그인·입력 없이 읽는 예시(assets/cases.js)다.
+     리포트는 내 메모 문장에서 반복되는 기준만 세어 1장으로 정리한다 — 없는 것은 만들지 않는다. */
+  var FEED_CATS = ['all', 'startup', 'career', 'contract', 'spend', 'home'];
+  var feedCat = 'all';
+
+  function catLabel(id) {
+    return t('cat' + id.charAt(0).toUpperCase() + id.slice(1));
+  }
+
+  function feedPack() {
+    var all = window.SHOWCASE_CASES || {};
+    var arr = all[lang()] || all.ko;
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function feedCaseById(id) {
+    var arr = feedPack();
+    for (var i = 0; i < arr.length; i++) {
+      if (String(arr[i].id) === String(id)) return arr[i];
+    }
+    return null;
+  }
+
+  function caseRow(labelKey, value, key) {
+    return '<dt>' + esc(t(labelKey)) + '</dt>' +
+      '<dd' + (key ? ' class="is-key"' : '') + '>' + esc(value || '') + '</dd>';
+  }
+
+  function renderFeed() {
+    var list = $('#feedList');
+    if (!list) return;
+    var pack = feedPack();
+    var chips = $('#feedChips');
+    if (chips) {
+      chips.innerHTML = FEED_CATS.map(function (id) {
+        var on = feedCat === id;
+        return '<button type="button" class="fchip' + (on ? ' is-on' : '') + '" data-cat="' + esc(id) + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(catLabel(id)) + '</button>';
+      }).join('');
+      $$('.fchip', chips).forEach(function (b) {
+        b.addEventListener('click', function () {
+          feedCat = b.dataset.cat;
+          renderFeed();
+        });
+      });
+    }
+    var rows = pack.filter(function (c) { return feedCat === 'all' || c.cat === feedCat; });
+    var cnt = $('#feedCount');
+    if (cnt) cnt.textContent = rows.length ? t('feedCount', { n: rows.length }) : '';
+    var empty = $('#feedEmpty');
+    if (empty) empty.hidden = rows.length > 0;
+    list.innerHTML = rows.map(function (c) {
+      return '<li class="fcard" data-cat="' + esc(c.cat) + '">' +
+        '<div class="fc-top">' +
+          '<span class="fc-cat">' + esc(catLabel(c.cat)) + '</span>' +
+          '<span class="fc-ex">' + esc(t('caseTag')) + '</span>' +
+        '</div>' +
+        '<h3 class="fc-title">' + esc(c.title || '') + '</h3>' +
+        '<dl class="fc-dl">' +
+          caseRow('caseSituation', c.situation) +
+          caseRow('caseCriteria', c.criteria) +
+          caseRow('caseGaveup', c.gaveup) +
+          caseRow('caseChoice', c.choice, true) +
+          caseRow('caseReason', c.reason) +
+          caseRow('caseFor', c.forWhom) +
+        '</dl>' +
+        '<div class="fc-acts">' +
+          '<button type="button" class="fc-mine" data-case-mine="' + esc(c.id) + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' +
+            '<span>' + esc(t('caseMine')) + '</span>' +
+          '</button>' +
+          '<a class="fc-pro" data-pro-link href="https://pro.aidodo.kr/" target="_blank" rel="noopener">' + esc(t('casePro')) + '</a>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+    $$('[data-case-mine]', list).forEach(function (b) {
+      b.addEventListener('click', function () { fillCaseMemo(b.dataset.caseMine); });
+    });
+    applyProLinks();
+  }
+
+  /* 「내 상황으로 비교해 보기」 — 예시의 고민 틀을 메모창에 옮겨 내 조건으로 고쳐 쓰게 한다. */
+  function fillCaseMemo(id) {
+    var c = feedCaseById(id);
+    if (!c || !c.memo) return;
+    setView('memo');
+    if (editingMemoId) cancelMemoEdit();
+    memoEl.value = String(c.memo);
+    grow();
+    memoEl.focus();
+    try { memoEl.setSelectionRange(memoEl.value.length, memoEl.value.length); } catch (e) {}
+    var top = memoEl.getBoundingClientRect().top + window.pageYOffset - 96;
+    window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
+    toast(t('caseFilled'));
+  }
+
+  function jumpTo(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var top = el.getBoundingClientRect().top + window.pageYOffset - 84;
+    window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
+  }
+
+  /* 문장에서 읽는 기준 — localAnalysis의 신호를 그대로 쓰되, 기준이 드러난 것만 센다. */
+  var VALUE_IDS = ['customer', 'care', 'cost', 'priority', 'allocation', 'observation', 'record', 'persistence', 'framing', 'collab', 'plan'];
+
+  function memoValues(text) {
+    var s = String(text || '');
+    var out = [];
+    if (JCUE.customer.test(s)) out.push('customer');
+    if (JCUE.pet.test(s) || JCUE.family.test(s)) out.push('care');
+    if (JCUE.cost.test(s)) out.push('cost');
+    if (JCUE.postpone.test(s)) out.push('priority');
+    if (JCUE.allocation.test(s)) out.push('allocation');
+    if (JCUE.health.test(s)) out.push('observation');
+    if (JCUE.record.test(s)) out.push('record');
+    if (JCUE.effort.test(s)) out.push('persistence');
+    if (JCUE.decide.test(s)) out.push('framing');
+    if (JCUE.collab.test(s)) out.push('collab');
+    if (JCUE.plan.test(s)) out.push('plan');
+    return out;
+  }
+
+  function renderReport() {
+    var box = $('#repCard');
+    if (!box) return;
+    var n = memos.length;
+    var cntEl = $('#repCount');
+    if (cntEl) cntEl.textContent = n ? t('reportValueCount', { n: n }) : '';
+
+    if (!n) {
+      box.className = 'rep-card is-empty';
+      box.innerHTML = '<b class="rep-empty-t">' + esc(t('reportEmptyTitle')) + '</b>' +
+        '<p class="rep-empty-p">' + esc(t('reportEmptyBody')) + '</p>' +
+        '<button type="button" class="rep-go" data-rep-go="1">' + esc(t('reportEmptyCta')) + ' →</button>';
+      var go = $('[data-rep-go]', box);
+      if (go) {
+        go.addEventListener('click', function () {
+          setView('memo');
+          memoEl.focus();
+          var top = memoEl.getBoundingClientRect().top + window.pageYOffset - 96;
+          window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
+        });
+      }
+      return;
+    }
+
+    box.className = 'rep-card';
+    var counts = {};
+    var cats = {};
+    var weekFrom = Date.now() - 7 * 24 * 3600 * 1000;
+    var weekN = 0;
+    memos.forEach(function (m) {
+      memoValues(m.text).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+      var top = classify(m.text || '', m.ts, lang()).top;
+      cats[top] = (cats[top] || 0) + 1;
+      if (Number(m.ts) >= weekFrom) weekN++;
+    });
+
+    var ranked = Object.keys(counts).sort(function (a, b) {
+      return (counts[b] - counts[a]) || (VALUE_IDS.indexOf(a) - VALUE_IDS.indexOf(b));
+    }).slice(0, 3);
+    var catIds = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+    var catName = (t('cats') || {})[catIds[0]] || catIds[0] || '';
+    var last = fmtWhen(memos[0].ts, lang()).ymd;
+
+    var valueHTML = ranked.length
+      ? '<div class="rep-chips">' + ranked.map(function (id) {
+          return '<span>' + esc(compLabel(id)) + '<em>' + esc(t('reportValueCount', { n: counts[id] })) + '</em></span>';
+        }).join('') + '</div>'
+      : '<p class="rep-none">' + esc(t('reportValuesNone')) + '</p>';
+
+    var line = ranked.length
+      ? t(counts[ranked[0]] > 1 ? 'reportLineMany' : 'reportLineOne', { n: n, k: counts[ranked[0]], v: compLabel(ranked[0]), cat: catName })
+      : t('reportLineBare', { n: n, cat: catName });
+
+    var rules = ppr.slice(0, 2).map(function (p) {
+      return '<p class="rep-rule">' + esc(p.rule || '') + '</p>';
+    }).join('');
+    if (ppr.length > 2) rules += '<p class="rep-more">' + esc(t('reportRulesMore', { n: ppr.length - 2 })) + '</p>';
+
+    var q = ranked.indexOf('cost') === -1 ? t('reportQCost') : (ppr.length ? t('reportQDefault') : t('reportQBasis'));
+
+    box.innerHTML = '' +
+      '<p class="rep-stats">' + esc(t('reportStats', { n: n, p: ppr.length, d: last })) +
+        (weekN ? ' · ' + esc(t('reportWeek', { n: weekN })) : '') + '</p>' +
+      '<div class="rep-sec">' +
+        '<b>' + esc(t('reportValuesH')) + '</b>' + valueHTML +
+      '</div>' +
+      '<div class="rep-sec">' +
+        '<b>' + esc(t('reportLineH')) + '</b>' +
+        '<p class="rep-line">' + esc(line) + '</p>' +
+      '</div>' +
+      (rules ? '<div class="rep-sec"><b>' + esc(t('reportRulesH')) + '</b>' + rules + '</div>' : '') +
+      '<div class="rep-sec">' +
+        '<b>' + esc(t('reportNextH')) + '</b>' +
+        '<p class="rep-q">“' + esc(q) + '”</p>' +
+      '</div>' +
+      '<p class="rep-note">' + esc(t('reportNote')) + '</p>' +
+      '<button type="button" class="rep-go is-line" data-rep-go="1">' + esc(t('reportGo')) + ' →</button>';
+    var goBtn = $('[data-rep-go]', box);
+    if (goBtn) {
+      goBtn.addEventListener('click', function () {
+        setView('memo');
+        memoEl.focus();
+        var top = memoEl.getBoundingClientRect().top + window.pageYOffset - 96;
+        window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
+      });
     }
   }
 
@@ -3041,6 +3255,7 @@
     wallet = loadWallet();
     loadSyncStore();
     if (memos.length) calState.showSample = true;
+    renderFeed();
     renderList();
     renderMyNote();
     renderPprList();
@@ -3158,6 +3373,10 @@
 
     $$('.ex').forEach(function (b) {
       b.addEventListener('click', function () { fillExample(Number(b.dataset.ex)); });
+    });
+
+    $$('[data-jump]').forEach(function (b) {
+      b.addEventListener('click', function () { jumpTo(b.dataset.jump); });
     });
 
     voiceBtn.addEventListener('click', toggleVoice);
@@ -3297,6 +3516,7 @@
     }
 
     document.addEventListener('showcase:lang', function () {
+      renderFeed();
       renderList();
       renderMyNote();
       renderPromo();
