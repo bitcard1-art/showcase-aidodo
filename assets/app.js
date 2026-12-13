@@ -576,6 +576,7 @@
       if (!s) {
         syncState.status = 'guest';
         syncState.memberId = null;
+        syncState.userName = '';
         syncState.serverWallet = null;
         syncing = false;
         refreshSyncBar();
@@ -597,10 +598,12 @@
           renderMyNote();
           renderProfile();
           renderWallet();
+          applyProLinks();
         });
     }).catch(function () {
       syncing = false;
       syncState.status = 'guest';
+      syncState.userName = '';
       refreshSyncBar();
     });
   }
@@ -1487,6 +1490,63 @@
     $$('[data-ppr-del]', list).forEach(function (b) {
       b.addEventListener('click', function () { removePpr(b.dataset.pprDel); });
     });
+    applyProLinks();
+  }
+
+  /* ─────────── Showcase → PRO 연결 (pro.aidodo.kr?from=showcase&…) ───
+     판단 사례(메모) 수·PPR 수·표시이름·분야·노하우 한 줄을 실제 데이터로 넘긴다.
+     PRO는 이 값으로 입점 초안(이름·분야·노하우)을 채운다. */
+  var PRO_BASE = 'https://pro.aidodo.kr/';
+  var PRO_FIELDS = [
+    [/IT|아키텍처|개발|소프트웨어|소프트|클라우드|보안|데이터|AI/i, 'IT · 아키텍처'],
+    [/세무|회계|지방세|절세|종합소득/i, '세무 · 지방세'],
+    [/뷰티|화장품|무역|수출|수입|코스메틱/i, 'K-뷰티 · 무역'],
+    [/법무|법률|특허|변리|계약|소송/i, '법무 · 특허'],
+    [/노무|인사|HR|채용|급여|근로/i, '노무 · 인사'],
+    [/마케팅|광고|SNS|브랜딩|콘텐츠/i, '마케팅 · SNS'],
+    [/번역|디자인|크리에이티브|영상|사진/i, '크리에이티브 · 번역'],
+    [/도배|장판|시공|인테리어|리모델링/i, '생활 · 시공(도배·장판)'],
+    [/철거|폐기|설비|배관|전기/i, '철거 · 폐기 · 설비'],
+    [/경영|컨설팅|AX|전략|진단/i, 'AX · 경영진단']
+  ];
+
+  /* 분야는 기초정보(일·관심사)에 적힌 것만 쓴다 — 일상 메모로 직업을 추정하지 않는다. */
+  function proField() {
+    var src = '';
+    ['work', 'interest', 'other'].forEach(function (k) {
+      if (src) return;
+      var it = profile.filter(function (p) { return p.kind === k; })[0];
+      if (it) src = String(it.title || '') + ' ' + String(it.detail || '');
+    });
+    if (!src.trim()) return '';
+    for (var i = 0; i < PRO_FIELDS.length; i++) {
+      if (PRO_FIELDS[i][0].test(src)) return PRO_FIELDS[i][1];
+    }
+    return '';
+  }
+
+  function proHref() {
+    var params = [['from', 'showcase'], ['cases', String(Math.max(0, memos.length))], ['ppr', String(Math.max(0, ppr.length))]];
+    var name = String(syncState.userName || '').trim();
+    if (name) params.push(['name', name.slice(0, 60)]);
+    var field = proField();
+    if (field) params.push(['field', field]);
+    var know = ppr.length ? clip(ppr[0].rule || '', 118) : '';
+    if (know) params.push(['know', know]);
+    return PRO_BASE + '?' + params.map(function (p) {
+      return encodeURIComponent(p[0]) + '=' + encodeURIComponent(p[1]);
+    }).join('&');
+  }
+
+  function applyProLinks() {
+    var href = proHref();
+    $$('a[href^="' + PRO_BASE + '"], [data-pro-link]').forEach(function (a) { a.setAttribute('href', href); });
+    var box = $('#pprPro');
+    if (!box) return;
+    var has = memos.length > 0 || ppr.length > 0;
+    box.hidden = !has;
+    var hint = $('#pprProHint');
+    if (hint && has) hint.textContent = t('pprProHint', { c: memos.length, p: ppr.length });
   }
 
   /* ─────────── rendering · result card ─────────── */
@@ -1692,6 +1752,7 @@
   }
 
   function renderList() {
+    applyProLinks();
     emptyEl.hidden = memos.length > 0;
     clearBtn.hidden = memos.length < 2;
     if (memos.length) {
@@ -2854,7 +2915,7 @@
         '<p class="md-pay">' + esc(slide.note || '') + '</p>' +
       '</div>' +
       '<div class="md-foot">' +
-        '<a class="md-go" href="' + esc(slide.href) + '" target="_blank" rel="noopener">' + esc(slide.cta || slide.href) + '</a>' +
+        '<a class="md-go" href="' + esc(/^https:\/\/pro\.aidodo\.kr/.test(String(slide.href || '')) ? proHref() : slide.href) + '" target="_blank" rel="noopener">' + esc(slide.cta || slide.href) + '</a>' +
         '<span class="md-note">' + esc(t('promoNote')) + '</span>' +
       '</div>';
     }
@@ -2983,6 +3044,7 @@
     renderList();
     renderMyNote();
     renderPprList();
+    applyProLinks();
     renderPromo();
     renderWear();
     renderWallet();
@@ -2997,8 +3059,10 @@
       } else if (d.status === 'guest' && syncState.status === 'member') {
         syncState.status = 'guest';
         syncState.memberId = null;
+        syncState.userName = '';
         syncState.serverWallet = null;
         refreshSyncBar();
+        applyProLinks();
         renderWallet();
       }
     });
@@ -3240,6 +3304,7 @@
       renderProfile();
       renderWallet();
       renderPprList();
+      applyProLinks();
       if (lastRecord) renderResult(lastRecord);
       if (calState.sel || $('#view-calendar').classList.contains('is-on')) renderCal();
       if (kamfIn && $('#kamfDone') && !$('#kamfDone').hidden) $('#kamfDoneTx').textContent = t('kamfSaved');

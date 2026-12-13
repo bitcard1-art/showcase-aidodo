@@ -16,6 +16,7 @@
 """
 import json
 import os
+import urllib.parse
 
 from playwright.sync_api import sync_playwright
 
@@ -281,6 +282,39 @@ with sync_playwright() as p:
     check("브라우저" in page.inner_text(".jsrc"), "'브라우저에서만'으로 되돌림 (%s)" % page.inner_text(".jsrc"))
     check(page.evaluate("localStorage.getItem('showcase.aiopt.v1')") == "false", "끈 선택도 저장")
     check(len(errs) == 0, "AI 토글 콘솔 에러 0 (%s)" % errs[:2])
+    ctx.close()
+
+    # ── H · Showcase → PRO 연결 링크에 실데이터 파라미터 ─────────
+    ctx, page, errs, seen = new_page(b, 1440, "ko")
+    page.evaluate("""() => {
+      localStorage.setItem('showcase.memos.v1', JSON.stringify([
+        { id: 'm-pro-1', ts: Date.now() - 60000, text: '오후 3시에 원두가 2잔 남았는데 단체 예약 6명이 있었다. 예약 몫을 먼저 떼어 두고 대기 손님에게 할인을 제안했다. 그날 매출은 줄었지만 후기가 좋았다.' },
+        { id: 'm-pro-2', ts: Date.now() - 30000, text: '아침에 약 먹고 엉덩이가 덜 아팠다. 내일은 병원에 전화해야겠다.' }
+      ]));
+      localStorage.setItem('showcase.ppr.v1', JSON.stringify([
+        { id: 'ppr-m-pro-1', sourceId: 'm-pro-1', ts: Date.now(), question: '왜?', answer: '약속이 먼저라고 봤다', rule: '원두가 2잔·예약 6명 — 예약 몫을 먼저 떼어 둔다 · 기준: 약속이 먼저라고 봤다', state: 'local' }
+      ]));
+      localStorage.setItem('showcase.profile.v1', JSON.stringify([
+        { id: 'p-work', kind: 'work', title: 'IT · 클라우드 아키텍처 컨설팅', detail: 'SI 20년' }
+      ]));
+    }""")
+    page.reload(wait_until="load")
+    page.wait_for_timeout(900)
+    page.wait_for_selector("#pprPro:not([hidden])", timeout=8000)
+    href = page.eval_on_selector("#pprPro a", "el => el.getAttribute('href')")
+    dec = urllib.parse.unquote(href)
+    check(href.startswith("https://pro.aidodo.kr/?"), "PRO 링크 기본 형식")
+    check("from=showcase" in href, "from=showcase")
+    check("cases=2" in href, "cases=2 (메모 2건)")
+    check("ppr=1" in href, "ppr=1")
+    check("IT · 아키텍처" in dec, "field=IT · 아키텍처")
+    check("know=" in href and "약속이" in dec, "know= 최근 PPR 한 줄")
+    hint = page.inner_text("#pprProHint")
+    check("2" in hint and "1" in hint, "안내 문구에 건수: " + hint)
+    wl = page.eval_on_selector_all("a[href^='https://pro.aidodo.kr/']", "els => els.map(e => e.getAttribute('href'))")
+    check(len(wl) >= 2 and all("from=showcase" in h for h in wl), "지갑·푸터 PRO 링크도 파라미터 적용 (%d개)" % len(wl))
+    check(len(errs) == 0, "PRO 링크 콘솔 에러 0 (%s)" % errs[:2])
+    page.screenshot(path=os.path.join(OUT, "h-pro-link-1440.png"), full_page=False)
     ctx.close()
 
     b.close()
