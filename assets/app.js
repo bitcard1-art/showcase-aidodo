@@ -500,9 +500,21 @@
     if (btn) btn.hidden = !isMember();
   }
 
+  /* 로그인 상태를 한눈에 — 상태 칩과 드로어 안내를 지금 상태에 맞춰 쓴다. */
+  function setSyncStateUI() {
+    var chip = $('#syncChip');
+    if (chip) {
+      chip.textContent = t(isMember() ? 'stateMember' : 'stateGuest');
+      chip.setAttribute('data-state', isMember() ? 'member' : 'guest');
+    }
+    var dn = $('#drawerNote');
+    if (dn) dn.textContent = t(isMember() ? 'drawerNoteMember' : 'drawerNote');
+  }
+
   function refreshSyncBar() {
     var tx = $('#memoNoteTx');
     if (tx) tx.textContent = isMember() ? t('memoNoteMember') : t('memoNote');
+    setSyncStateUI();
     updateValueTips();
     if (!isMember()) { syncBar('', 'guest'); return; }
     if (syncState.error) { syncBar('', 'err'); return; }
@@ -2376,7 +2388,7 @@
     });
     var syncBtn = $('#syncNow');
     if (syncBtn) syncBtn.addEventListener('click', function () { startSync(true); });
-    document.addEventListener('showcase:lang', function () { updateValueTips(); });
+    document.addEventListener('showcase:lang', function () { setSyncStateUI(); refreshSyncBar(); });
     $$('input[name="pkind"]').forEach(function (r) { r.addEventListener('change', syncKindFields); });
 
     /* 필수 기본정보 3종 — 저장·입력 표시 */

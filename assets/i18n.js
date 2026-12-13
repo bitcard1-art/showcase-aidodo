@@ -131,7 +131,7 @@
 
     footProtoB: 'This is a screen prototype.',
     footProto: 'Signed out, memos and photos stay in this browser; signed in, they sync to your account and show on every device (you can export or delete them any time). What Showcase does here is a rule-based imitation; the real service has you confirm every record.',
-    ecoSummary: 'Related sites · AIDODO',
+    ecoSummary: 'Related sites · 8 AIDODO sites',
     footLinksAria: 'Footer links'
   ,
     bizName: "KRSYS Inc. · CEO Youngdo Lee",
@@ -270,7 +270,7 @@
 
     footProtoB: 'Đây là bản thử nghiệm giao diện.',
     footProto: 'Chưa đăng nhập thì ghi chú và ảnh chỉ ở trình duyệt này; khi đăng nhập, chúng được đồng bộ vào tài khoản và hiện trên mọi thiết bị (có thể xuất hoặc xóa bất cứ lúc nào). Việc Showcase làm ở đây là mô phỏng dựa trên quy tắc; dịch vụ thật để bạn xác nhận từng bản ghi.',
-    ecoSummary: 'Các trang liên quan · AIDODO',
+    ecoSummary: 'Các trang liên quan · 8 trang AIDODO',
     footLinksAria: 'Liên kết chân trang'
   ,
     bizName: "KRSYS Inc. · Tổng giám đốc Youngdo Lee",
@@ -409,7 +409,7 @@
 
     footProtoB: '画面プロトタイプです。',
     footProto: '未ログインならメモと写真はこのブラウザにだけ保存され、ログインするとアカウントに同期して端末をまたいで表示されます（いつでも書き出し・削除可）。ここでのショーケースの整理はルールベースの模擬であり、実際のサービスでは記録ごとに本人が確認して確定します。',
-    ecoSummary: '関連サイト · AIDODO',
+    ecoSummary: '関連サイト · AIDODO 8サイト',
     footLinksAria: 'フッターリンク'
   ,
     bizName: "KRSYS Inc.（韓国法人）· 代表取締役 イ・ヨンド",
@@ -548,7 +548,7 @@
 
     footProtoB: '这是界面原型。',
     footProto: '未登入时备忘与照片只存在这个浏览器；登入后会同步到帐号并跨装置显示（随时可汇出或删除）。这里 Showcase 的整理是基于规则的模拟，真实服务会让你逐条确认。',
-    ecoSummary: '相关站点 · AIDODO',
+    ecoSummary: '相关站点 · AIDODO 8个网站',
     footLinksAria: '页脚链接'
   ,
     bizName: "KRSYS Inc. · 代表理事 이영도(Youngdo Lee)",
@@ -2456,6 +2456,67 @@
   Object.keys(DYN_ADD3).forEach(function (l) {
     if (!DYN[l]) DYN[l] = {};
     Object.keys(DYN_ADD3[l]).forEach(function (k) { DYN[l][k] = DYN_ADD3[l][k]; });
+  });
+
+  /* 로그인 상태 표시 · 계정/개인정보 문의 경로 (T06·T26) */
+  var ADD4 = {
+    ko: {
+      stateGuest: '미로그인',
+      stateMember: '로그인됨',
+      drawerNote: '지금은 로그인하지 않은 상태입니다. 입력한 내용과 사진은 이 브라우저에만 저장되고, 로그인하면 내 계정에 동기화됩니다.',
+      drawerNoteMember: '지금은 로그인 상태입니다. 기록과 사진은 내 계정에 동기화되어 기기 간에 함께 보이고, 언제든 내보내거나 지울 수 있습니다.',
+      profContact: '계정 삭제·개인정보 문의: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a>',
+      footAccount: '내 계정',
+      footDelete: '계정·개인정보 삭제 문의',
+      bizDeleteLine: '계정·개인정보 삭제 문의 <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정(/account/)</a>'
+    },
+    en: {
+      stateGuest: 'Signed out',
+      stateMember: 'Signed in',
+      drawerNoteMember: 'You are signed in. Records and photos sync to your account and show on every device, and you can export or delete them any time.',
+      profContact: 'Delete account or personal data: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">My account</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a>',
+      footAccount: 'My account',
+      footDelete: 'Delete account or personal data',
+      bizDeleteLine: 'Delete account or personal data: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">My account (/account/)</a>'
+    },
+    vi: {
+      stateGuest: 'Chưa đăng nhập',
+      stateMember: 'Đã đăng nhập',
+      drawerNoteMember: 'Bạn đang đăng nhập. Ghi chép và ảnh được đồng bộ vào tài khoản và hiện trên mọi thiết bị; có thể xuất hoặc xóa bất cứ lúc nào.',
+      profContact: 'Xóa tài khoản · dữ liệu cá nhân: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">Tài khoản</a> · <a href="/privacy.html">Chính sách bảo mật</a> · <a href="/terms.html">Điều khoản</a>',
+      footAccount: 'Tài khoản',
+      footDelete: 'Xóa tài khoản · dữ liệu cá nhân',
+      bizDeleteLine: 'Xóa tài khoản · dữ liệu cá nhân: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">Tài khoản (/account/)</a>'
+    },
+    ja: {
+      stateGuest: '未ログイン',
+      stateMember: 'ログイン中',
+      drawerNoteMember: '現在ログイン中です。記録と写真はアカウントに同期され、端末をまたいで表示されます。いつでも書き出し・削除ができます。',
+      profContact: 'アカウント・個人情報の削除: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">アカウント</a> · <a href="/privacy.html">個人情報処理方針</a> · <a href="/terms.html">利用規約</a>',
+      footAccount: 'アカウント',
+      footDelete: 'アカウント・個人情報の削除',
+      bizDeleteLine: 'アカウント・個人情報の削除: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">アカウント(/account/)</a>'
+    },
+    zh: {
+      stateGuest: '未登入',
+      stateMember: '已登入',
+      drawerNoteMember: '你已登入。記錄與照片會同步到帳戶，跨裝置都看得到，随时可以汇出或删除。',
+      profContact: '帳戶·個人資料刪除：<a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">我的帳戶</a> · <a href="/privacy.html">個人資料處理方針</a> · <a href="/terms.html">使用條款</a>',
+      footAccount: '我的帳戶',
+      footDelete: '帳戶·個人資料刪除',
+      bizDeleteLine: '帳戶·個人資料刪除：<a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">我的帳戶(/account/)</a>'
+    }
+  };
+  Object.keys(ADD4).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(ADD4[l]).forEach(function (k) { DICT[l][k] = ADD4[l][k]; });
+  });
+  /* 런타임에서 t()로 쓰는 상태 문구는 DYN에도 넣는다(KO 포함). */
+  Object.keys(ADD4).forEach(function (l) {
+    if (!DYN[l]) DYN[l] = {};
+    ['stateGuest', 'stateMember', 'drawerNote', 'drawerNoteMember'].forEach(function (k) {
+      if (ADD4[l][k] !== undefined) DYN[l][k] = ADD4[l][k];
+    });
   });
 
   var LANGS = ['ko', 'en', 'vi', 'ja', 'zh'];

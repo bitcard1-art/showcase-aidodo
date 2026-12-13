@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261212n4">
+<link rel="stylesheet" href="assets/styles.css?v=20261213q1">
 
 <script type="application/ld+json">
 {
@@ -64,8 +64,8 @@
       "name": "주식회사 케이알시스",
       "alternateName": "KRSYS Inc.",
       "url": "https://www.krsys.net",
-      "email": "cs@krsys.net",
-      "telephone": "+82-1544-7668",
+      "email": "ydlee@krsys.net",
+      "telephone": "+82-2-1544-7668",
       "founder": {"@type": "Person", "name": "이영도", "jobTitle": "창업자이자 의장"}
     },
     {
@@ -191,7 +191,7 @@
     </span>
     <svg class="da-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 19V7.5A1.5 1.5 0 015.5 6H10"/></svg>
   </a>
-  <p class="drawer-note" data-i18n="drawerNote">입력한 내용과 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</p>
+  <p class="drawer-note" id="drawerNote" data-i18n="drawerNote">입력한 내용과 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</p>
 </aside>
 
 <main id="main">
@@ -275,6 +275,7 @@
     </p>
 
     <p class="sync-line" id="syncLine">
+      <span class="sync-chip" id="syncChip">미로그인</span>
       <i class="sync-dot" id="syncDot" aria-hidden="true"></i>
       <span id="syncTx" data-i18n="syncGuest">로그인하지 않았습니다 · 기록은 이 브라우저에만 저장됩니다</span>
       <button type="button" class="sync-btn" id="syncNow" data-i18n="syncNow">지금 동기화</button>
@@ -446,6 +447,7 @@
         <button type="button" id="dataExport" data-i18n="dataExport">내보내기</button>
         <button type="button" id="dataDeleteAll" data-i18n="dataDeleteAll">내 기록 전체 삭제</button>
       </div>
+      <p class="prof-contact" data-i18n="profContact">계정 삭제·개인정보 문의: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></p>
     </div>
 
     <form class="pform" id="profForm" autocomplete="off">
@@ -845,15 +847,20 @@
     <div class="foot-top">
       <span class="foot-brand">SHOWCASE <span>AIDODO</span></span>
       <nav class="foot-links" aria-label="푸터 링크" data-i18n-aria="footLinksAria">
+        <a href="privacy.html" data-i18n="bizPrivacy">개인정보처리방침</a>
+        <a href="terms.html" data-i18n="bizTerms">이용약관</a>
+        <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-i18n="footAccount">내 계정</a>
+        <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98" data-i18n="footDelete">계정·개인정보 삭제 문의</a>
         <a href="llms.txt">llms.txt</a>
         <a href="robots.txt">robots.txt</a>
-        <a href="mailto:cs@krsys.net">cs@krsys.net</a>
+        <a href="mailto:ydlee@krsys.net">ydlee@krsys.net</a>
+        <a href="https://panc.krsys.net/" target="_blank" rel="noopener">판크(PANC) 명함</a>
         <a href="https://www.krsys.net" target="_blank" rel="noopener">www.krsys.net</a>
       </nav>
     </div>
     <p class="foot-proto"><b data-i18n="footProtoB">화면 프로토타입입니다.</b> <span data-i18n="footProto">로그인하지 않으면 메모와 사진은 이 브라우저에만 저장되고, 로그인하면 내 계정에 동기화되어 기기 간에 함께 보입니다(언제든 내보내기·삭제 가능). 쇼케이스의 정리와 하루 일기는 지금 이 화면에서 규칙 기반으로 쓴 결과이며, 실제 서비스는 기록마다 본인이 확인해 확정합니다.</span></p>
     <details class="eco">
-      <summary data-i18n="ecoSummary">관련 사이트 · AIDODO 생태계</summary>
+      <summary data-i18n="ecoSummary">관련 사이트 · AIDODO 8개 사이트</summary>
       <div class="eco-grid">
         <a href="https://aidodo.kr/" target="_blank" rel="noopener">aidodo.kr</a>
         <a href="https://pro.aidodo.kr/" target="_blank" rel="noopener">pro.aidodo.kr</a>
@@ -862,16 +869,16 @@
         <a href="https://bpo.aidodo.kr/" target="_blank" rel="noopener">bpo.aidodo.kr</a>
         <a href="https://pay.aidodo.kr/" target="_blank" rel="noopener">pay.aidodo.kr</a>
         <a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener">kamf.aidodo.kr</a>
-        <a href="https://panc.krsys.net/" target="_blank" rel="noopener">panc.krsys.net</a>
       </div>
     </details>
-    <p class="foot-proto" style="border:0;background:transparent;padding:8px 0 0">© 2026 주식회사 케이알시스 · KRSYS Inc. · 1544-7668</p>
+    <p class="foot-proto" style="border:0;background:transparent;padding:8px 0 0">© 2026 주식회사 케이알시스 · KRSYS Inc. · 02-1544-7668</p>
     <!-- 사업자 정보 · 이용약관 · 개인정보처리방침 (AIDODO 공통) -->
     <div class="biz" id="biz-info" aria-label="사업자 정보">
       <p class="biz-name" data-i18n="bizName">주식회사 케이알시스 (KRSYS Inc.) · 대표이사 이영도</p>
       <p class="biz-line" data-i18n="bizReg">사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호</p>
       <p class="biz-line" data-i18n="bizAddr">경기도 광명시 하안로 60, B동 1008호 (소하동, 광명테크노파크)</p>
       <p class="biz-line"><span data-i18n="bizContact">대표전화 02-1544-7668 · 이메일 ydlee@krsys.net</span> · <a href="https://www.krsys.net" target="_blank" rel="noopener">www.krsys.net</a></p>
+      <p class="biz-line" data-i18n="bizDeleteLine">계정·개인정보 삭제 문의 <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정(/account/)</a></p>
       <p class="biz-links"><a href="/terms.html" data-i18n="bizTerms">이용약관</a><span class="sep" aria-hidden="true">·</span><a href="/privacy.html" data-i18n="bizPrivacy">개인정보처리방침</a><span class="sep" aria-hidden="true">·</span><a href="#biz-info" data-i18n="bizInfo">사업자 정보</a></p>
     </div>
   </div>
@@ -886,7 +893,31 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261212n4"></script>
-<script src="assets/app.js?v=20261212n4"></script>
+<script src="assets/i18n.js?v=20261213q1"></script>
+<script src="assets/app.js?v=20261213q1"></script>
+<script>
+/* 로그인 버튼 글자 라벨 — 좁은 화면(430px 이하)에서도 '로그인'을 유지한다 (T06) */
+(function () {
+  var host = document.getElementById('aidodoAccount');
+  if (!host) return;
+  var css = "@media (max-width:430px){:host([data-aidodo-site='showcase']) .aw-btn{padding:0 9px;gap:0;}" +
+    ":host([data-aidodo-site='showcase']) .aw-lbl{display:inline;font-size:12px;letter-spacing:0;}" +
+    ":host([data-aidodo-site='showcase']) .aw-ico{display:none;}}";
+  var tries = 0;
+  (function paint() {
+    var root = host.shadowRoot;
+    if (root && root.querySelector('.aw-root')) {
+      if (!root.querySelector('style[data-showcase-login-label]')) {
+        var st = document.createElement('style');
+        st.setAttribute('data-showcase-login-label', '1');
+        st.textContent = css;
+        root.appendChild(st);
+      }
+      return;
+    }
+    if (tries++ < 80) setTimeout(paint, 100);
+  })();
+})();
+</script>
 </body>
 </html>

@@ -12,8 +12,8 @@
 
 canonical: https://showcase.aidodo.kr/
 languages: ko (기본), en, vi, ja, zh — ?lang=ko|en|vi|ja|zh 또는 헤더의 KO/EN/VI/JA/ZH 버튼. 선택은 브라우저에 저장되고, 화면·정리 결과·하루 일기·달력·오류 문구·날짜 표기까지 모두 해당 언어로 표시됩니다.
-operator: 주식회사 케이알시스 (KRSYS Inc.) · cs@krsys.net · 1544-7668 · https://www.krsys.net
-last-updated: 2026-12-12
+operator: 주식회사 케이알시스 (KRSYS Inc.) · ydlee@krsys.net · 02-1544-7668 · https://www.krsys.net
+last-updated: 2026-12-13
 installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: standalone, 아이콘 192/512 + maskable, shortcuts(메모·돈·나중에·월간 일기·기초정보)
 
 ## 다섯 언어 (KO · EN · VI · JA · ZH)
@@ -30,10 +30,10 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 
 ## 화면 구조
 
-- `/#memo` (기본) — 메모 입력창 1개. 예시 칩 4개, 음성 입력(Web Speech API), 사진 1장. "쇼케이스에 남기기"를 누르면 ① **짧은 상황 글** ② **그날의 하루 일기**(기초정보·사진·태그를 함께 읽어 쓴 문단) ③ 항목별 정리(있었던 일·내가 한 것·왜·다음에 볼 것)가 카드로 나타납니다. 메모는 이 브라우저(localStorage)에 날짜별로 쌓입니다. 입력창 아래에는 **순환 배너**(기업 미션·생태계 혜택)가 있고, '기업 미션 등록 문의'로 b2b.aidodo.kr·aidodo.kr을 연결합니다.
+- `/#memo` (기본) — 메모 입력창 1개. 예시 칩 4개, 음성 입력(Web Speech API), 사진 1장. "쇼케이스에 남기기"를 누르면 ① **짧은 상황 글** ② **그날의 하루 일기**(기초정보·사진·태그를 함께 읽어 쓴 문단) ③ 항목별 정리(있었던 일·내가 한 것·왜·다음에 볼 것)가 카드로 나타납니다. 메모는 기본으로 이 브라우저(localStorage)에 날짜별로 쌓이고, 통합 회원으로 로그인하면 내 계정에 동기화되어 기기 간에 함께 보입니다(상단 상태 표시: 미로그인/로그인됨). 입력창 아래에는 **순환 배너**(기업 미션·생태계 혜택)가 있고, '기업 미션 등록 문의'로 b2b.aidodo.kr·aidodo.kr을 연결합니다.
 - `/#calendar` — 월간 일기. 달을 이동할 수 있고, 기록이 있는 날짜에 점과 요약이 표시됩니다. 날짜를 누르면 그날의 사진 썸네일·메모·쇼케이스가 쓴 하루 일기가 시간순으로 펼쳐집니다. 첫 방문자를 위해 **예시 4일치(5건)** 기록이 함께 들어 있고, 범례에서 끌 수 있습니다.
-- `/#profile` — 내 기초정보 · 학습자료. 종류(먹는 약/반려동물/식단/알레르기/일·관심사/기타), 제목, 내용, 파일 첨부(사진·텍스트는 이 브라우저에 저장)로 등록·수정·삭제합니다. 기초정보 → 메모·사진 → 하루 일기로 이어지는 흐름을 화면에 표시합니다.
-- `/#wallet` — 내 포인트 지갑 · 정산. 미션 '참여 표시'로 쌓이는 **체험 포인트(이 기기 localStorage)**, ① pro·kamf 크레딧 전환, ② 회원 가입·본인인증·계좌 연결 후 pay.aidodo.kr을 통한 건별 계좌 정산(건별 5만 원 이하 기타소득 원천징수 제외 기준 참고)을 안내합니다. 통합 회원은 https://cloud.aidodo.kr/account/ 에서 관리합니다.
+- `/#profile` — 내 기초정보 · 학습자료. 종류(먹는 약/반려동물/식단/알레르기/일·관심사/기타), 제목, 내용, 파일 첨부(비로그인 시 이 브라우저, 로그인 시 서버에 암호화 저장)로 등록·수정·삭제합니다. 기초정보 → 메모·사진 → 하루 일기로 이어지는 흐름을 화면에 표시합니다.
+- `/#wallet` — 내 포인트 지갑 · 정산. 미션 '참여 표시'로 쌓이는 **체험 포인트(비로그인 시 이 기기, 로그인 시 서버 원장)**, ① pro·kamf 크레딧 전환, ② 회원 가입·본인인증·계좌 연결 후 pay.aidodo.kr을 통한 건별 계좌 정산(건별 5만 원 이하 기타소득 원천징수 제외 기준 참고)을 안내합니다. 통합 회원은 https://cloud.aidodo.kr/account/ 에서 관리합니다.
 - `/#wearable` — AI 안경 · 스마트워치 · 헬스 앱. 지금 동작하는 것(음성·사진)과 **예정 연동**(안경·워치·헬스앱)을 구분해 표시하고, 자동 수집 → 기초정보 대조 → 하루 일기 → 자산 흐름을 설명합니다. 관심 등록은 이 브라우저에만 표시되는 데모입니다.
 - `/#money` — 메모가 돈이 되는 세 갈래와, 하지 않는 것(개인 판매·무동의 집계·가상 수익 금액 약속·효능 주장)의 선.
 - `/#later` — 10년 뒤 메모가 어떻게 쓰이는지(회고록·추억 앨범·판단 포트폴리오)와 시간축 예시(노르웨이 숲 고양이 '호두'와 10년).
@@ -106,7 +106,8 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 
 ## 문의
 
-- 서비스·제휴: cs@krsys.net
+- 서비스·제휴: ydlee@krsys.net · 02-1544-7668
+- 계정·개인정보 삭제 문의: ydlee@krsys.net · 내 계정 https://cloud.aidodo.kr/account/ (개인정보처리방침 /privacy.html · 이용약관 /terms.html)
 - 기업 미션 등록: https://b2b.aidodo.kr/ · https://aidodo.kr/
 - 통합 회원(SSO) 계정: https://cloud.aidodo.kr/account/
 - 글로벌 B2B 소싱·중개: https://b2b.aidodo.kr/
@@ -128,14 +129,14 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 
 showcase.aidodo.kr is a memo-first screen prototype by KRSYS Inc. The front screen is a single memo box: write one line, speak it, or attach one photo, and press "Leave it to Showcase". What appears is (1) a short situation note, (2) the day's diary written from the day's records, photos and the member's baseline, and (3) a field-by-field breakdown. Everything else sits behind the ☰ menu.
 
-- #memo — memo box, example chips, a rotating banner of corporate missions and ecosystem benefits, and a local list of my records (localStorage only).
+- #memo — memo box, example chips, a rotating banner of corporate missions and ecosystem benefits, and a local list of my records (localStorage by default; synced to the member account when signed in).
 - #calendar — monthly diary. Move between months, see dots and summaries on days with records, tap a date to unfold that day's photos, notes and day diary in time order. Five sample records on four days are included for a first visitor and can be turned off.
-- #profile — my baseline (medication, pets, diet, allergies, work and interests) with title, details and an optional attachment, stored in this browser; the screen shows how it flows into the day diary.
-- #wallet — my points wallet. A trial balance kept in this browser, plus the two routes: credit at pro/kamf, or cash to a linked bank account through pay.aidodo.kr after sign-up and identity verification (with the Korean note that other income of 50,000 won or less per case is not subject to withholding). The AIDODO member account lives at https://cloud.aidodo.kr/account/.
+- #profile — my baseline (medication, pets, diet, allergies, work and interests) with title, details and an optional attachment (this browser when signed out, encrypted on the server when signed in); the screen shows how it flows into the day diary.
+- #wallet — my points wallet. A trial balance kept in this browser when signed out and on the server ledger when signed in, plus the two routes: credit at pro/kamf, or cash to a linked bank account through pay.aidodo.kr after sign-up and identity verification (with the Korean note that other income of 50,000 won or less per case is not subject to withholding). The AIDODO member account lives at https://cloud.aidodo.kr/account/.
 - #wearable — AI glasses, smartwatch and health apps. Voice and photos work now; glasses, watch and health apps are explicitly marked as planned connections, with the automatic capture → baseline → day diary → asset flow explained.
 - #money — how memos become income through group data, lived experience matching, decision records, and per-case missions.
 - #later — what the memos become ten years on.
 
 Languages: the same screen is served in Korean, English, Vietnamese, Japanese and Simplified Chinese (?lang=ko|en|vi|ja|zh, or the header switch). The memo organiser keeps per-language keywords, tags, category labels, date formats and diary sentences, so a memo typed in Vietnamese, Japanese or Chinese is organised in that language.
 
-Honesty: this is a prototype. Memos, photos, baseline and points never leave the browser; the organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: cs@krsys.net
+Honesty: this is a prototype. Signed out, memos, photos, baseline and points stay in the browser; signed in, they are stored on the member account so they appear on every device (export or delete any time). The organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: ydlee@krsys.net · 02-1544-7668 · delete account or personal data: ydlee@krsys.net · https://cloud.aidodo.kr/account/
