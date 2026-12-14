@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261214memo3">
+<link rel="stylesheet" href="assets/styles.css?v=20261214ai1">
 
 <script type="application/ld+json">
 {
@@ -126,6 +126,16 @@
   </div>
   <nav class="drawer-nav" aria-labelledby="drawerTitle">
     <p class="drawer-lbl" data-i18n="drawerGroupRecord">기록</p>
+
+    <!-- AI 비서(피클) 연결 — 서랍에서 바로 여는 연결 시트 -->
+    <button type="button" class="dnav is-ai" id="aiAssistantBtn" data-ai-open="1" aria-haspopup="dialog" aria-controls="aiAssistantModal">
+      <span class="dnav-ic" aria-hidden="true">🥒</span>
+      <span class="dnav-tx">
+        <b data-i18n="drawerAi">AI 비서 연결하기</b>
+        <span data-i18n="drawerAiSub">피클 등 내 AI 비서와 대화한 중요 메모를 자동으로 쇼케이스에 기록하고 동기화합니다</span>
+      </span>
+      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
 
     <button type="button" class="dnav" data-view="calendar">
       <span class="dnav-ic" aria-hidden="true">📅</span>
@@ -953,10 +963,77 @@
   <div class="dm-sheet" id="dmSheet" role="dialog" aria-modal="true" tabindex="-1"></div>
 </div>
 
+<!-- AI 비서(피클) 연결 — 주인공은 피클, 나머지 AI는 작은 글씨로 -->
+<div class="day-modal" id="aiAssistantModal" hidden>
+  <div class="dm-backdrop" data-aia-close="1"></div>
+  <div class="dm-sheet aia-sheet" id="aiaSheet" role="dialog" aria-modal="true" aria-labelledby="aiaTitle" tabindex="-1">
+    <div class="aia-head">
+      <span class="aia-kicker" data-i18n="aiaKicker">AI 비서 연결</span>
+      <b class="aia-title" id="aiaTitle" data-i18n="aiaTitle">내 AI 비서와 쇼케이스 연결</b>
+      <button type="button" class="aia-x" id="aiaClose" aria-label="닫기" data-i18n-aria="aiaCloseAria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <section class="aia-hero">
+      <div class="aia-top">
+        <span class="aia-av" aria-hidden="true">🥒</span>
+        <span class="aia-name">
+          <b>피클 <span>Pickle</span></b>
+          <span data-i18n="aiaPkDesc">대화에서 “쇼케이스에 저장해 줘” 한마디면 피클이 내 계정에 바로 기록합니다.</span>
+        </span>
+        <span class="aia-badge" data-i18n="aiaBadge">기본 연동</span>
+      </div>
+
+      <p class="aia-state" id="aiaState" data-state="off"><i class="aia-dot" aria-hidden="true"></i><span id="aiaStateTx">연결 확인 중</span></p>
+      <p class="aia-acct" id="aiaAcct"></p>
+
+      <b class="aia-ex-h" data-i18n="aiaExH">이렇게 말해 보세요</b>
+      <div class="aia-ex">
+        <button type="button" class="aia-chip" data-aia-ex="1"><span aria-hidden="true">💬</span><span data-i18n="aiaEx1">“오늘 회의 내용 쇼케이스에 저장해 줘”</span></button>
+        <button type="button" class="aia-chip" data-aia-ex="2"><span aria-hidden="true">💬</span><span data-i18n="aiaEx2">“쇼케이스 중요 메모(핀) 요약해 줘”</span></button>
+        <button type="button" class="aia-chip" data-aia-ex="3"><span aria-hidden="true">💬</span><span data-i18n="aiaEx3">“쇼케이스에 남긴 할 일 목록 보여줘”</span></button>
+      </div>
+
+      <button type="button" class="aia-test" id="aiaTest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        <span data-i18n="aiaTestBtn">피클 연동 테스트 · 메모 1건 기록</span>
+      </button>
+      <p class="aia-hint" data-i18n="aiaTestHint">누르면 테스트 메모가 1건 기록됩니다. 필요 없으면 목록에서 지우면 됩니다.</p>
+
+      <div class="aia-res" id="aiaResult" hidden></div>
+    </section>
+
+    <section class="aia-others">
+      <p class="aia-others-h"><b data-i18n="aiaOthersH">함께 쓰는 AI</b><span class="aia-others-list">Meta Muse · ChatGPT · Claude · Gemini</span></p>
+      <p class="aia-others-note" data-i18n="aiaOthersNote">같은 방식으로 연결합니다 — MCP 주소, 위임 토큰(dt_) 한 줄, 또는 아래 CLI 한 줄.</p>
+      <details class="aia-more">
+        <summary data-i18n="aiaGuide">연결 방법 보기 · MCP · 위임 토큰 · CLI</summary>
+        <div class="aia-row">
+          <span class="aia-row-h" data-i18n="aiaMcpH">MCP 서버</span>
+          <code class="aia-code">https://api.aidodo.kr/mcp</code>
+          <button type="button" class="aia-copy" data-aia-copy="https://api.aidodo.kr/mcp" data-i18n="aiaCopy">복사</button>
+        </div>
+        <div class="aia-row">
+          <span class="aia-row-h" data-i18n="aiaTokenH">위임 토큰 (dt_)</span>
+          <code class="aia-code">Authorization: Bearer dt_…</code>
+          <button type="button" class="aia-copy" data-aia-copy="Authorization: Bearer dt_" data-i18n="aiaCopy">복사</button>
+        </div>
+        <div class="aia-row">
+          <span class="aia-row-h" data-i18n="aiaCliH">CLI 한 줄</span>
+          <code class="aia-code">/workspace/scripts/showcase-memo add "메모 내용"</code>
+          <button type="button" class="aia-copy" data-aia-copy='/workspace/scripts/showcase-memo add "메모 내용"' data-i18n="aiaCopy">복사</button>
+        </div>
+        <p class="aia-note" data-i18n="aiaGuideNote">dt_ 토큰은 내 AIDODO 계정에서 발급합니다. 내 컴퓨터에서 도는 AI(클로드 코드·제미나이 CLI 등)는 CLI 한 줄로 바로 기록합니다.</p>
+      </details>
+    </section>
+  </div>
+</div>
+
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261214memo3"></script>
+<script src="assets/i18n.js?v=20261214ai1"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261214memo3"></script>
+<script src="assets/app.js?v=20261214ai1"></script>
 <script>
 /* 로그인 버튼 글자 라벨 — 좁은 화면(430px 이하)에서도 '로그인'을 유지한다 (T06) */
 (function () {

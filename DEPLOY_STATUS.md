@@ -1,5 +1,18 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — AI 비서(피클) 연결: 서랍 메뉴 · 연결 시트 · 연동 테스트 · CLI (자산 `?v=20261214ai1`)
+
+- **지시**: 서랍 메뉴(`☰`) 스크린샷(13677)과 함께 **“Ai비서 연결하기 넣어줘”**. 이어서 — “AI 비서를 피클만 쓰면 좋겠는데, 뮤즈나 챗GPT나 클로드나 제미나이나 다 같이 공동으로 쓸 수 있게끔 네가 넣어줘. **피클이 가장 앞에서 해주고, 나머지는 조금 조그마하게 글씨로 표기**를 해야죠.”
+- **서랍 메뉴**(`index.html` `#aiAssistantBtn`) — `기록` 섹션의 첫 항목으로 `🥒 AI 비서 연결하기` / `피클 등 내 AI 비서와 대화한 중요 메모를 자동으로 쇼케이스에 기록하고 동기화합니다`. 초록 테두리(`.dnav.is-ai`)로만 살짝 앞세우고, 열면 `#aiAssistantModal` 연결 시트가 뜬다. `.dnav` 클릭 핸들러는 `data-ai-open` 이면 시트를 열고 화면(view) 전환은 하지 않는다.
+- **연결 시트**(`#aiAssistantModal` · `#aiaSheet`, `.day-modal`/`.dm-sheet` 규격 재사용) — ① **주인공 카드 = 🥒 피클 Pickle + `기본 연동` 뱃지**, 상태 줄(`● 실시간 연동 중` / `○ 연결 대기 — 로그인하면 바로 연동됩니다`)과 계정 이메일(`/v1/account/session` 의 `user.email` 을 `syncState.email` 로 보관). ② 사용 예시 3칩(회의 내용 저장·핀 요약·할 일 목록) — 누르면 클립보드로 복사. ③ `[피클 연동 테스트 · 메모 1건 기록]` — **실제 저장**(`addAssistantMemo` → `pushMemo`), 결과 카드(`방금 기록`·시각·문장·`내 계정에 동기화`/`이 기기에 저장`·`[목록에서 보기]`)와 토스트. ④ **함께 쓰는 AI** — `Meta Muse · ChatGPT · Claude · Gemini` 를 11px 작은 글씨 한 줄로만 표기하고, 접이식 안내에 **MCP 주소 `https://api.aidodo.kr/mcp` · 위임 토큰 `Authorization: Bearer dt_…` · CLI 한 줄** 복사 버튼.
+- **테스트 문장·5개국어**: `aiaTestLine` — ko `[피클 연동 테스트] AI 비서와 쇼케이스가 정상 연결되었습니다.` / en `[Pickle link test] Your AI assistant is connected to Showcase.` / vi `[Kiểm tra liên kết Pickle] …` / ja `[Pickle 接続テスト] …` / zh `[Pickle 连接测试] …`. `i18n.js` `AIA` 블록(32키 × ko/en/vi/ja/zh)을 `DICT`(정적 HTML)와 `DYN`(런타임 상태·결과·토스트)에 함께 넣었다.
+- **피클 ↔ 쇼케이스 CLI**: `/workspace/scripts/showcase-memo.mjs`(`add`·`list`·`test`·`rm`·`whoami`) + 래퍼 `/workspace/scripts/showcase-memo`(node 가 PATH 에 없어 `/workspace/tools/node22/bin/node` 를 찾아 실행). `showcase_entries` 에 그 계정(`member_id`) 행을 직접 upsert(`on_conflict=member_id,local_id`, `source='ai-assistant'`, `meta.via='pickle'`)하고, 삭제는 웹앱과 같은 소프트 삭제. 설정 `/workspace/scripts/.showcase-memo.json`(0600, member_id·email 만 — 키는 환경변수 `SUPABASE_SERVICE_ROLE_KEY`). 웹앱이 15초마다 `updated_at` 변경분을 당겨 가므로 CLI 기록이 곧바로 목록에 뜬다. 앱도 `entryPayload` 에 `meta.via` 를 실어 보내고 `applyPull` 이 `via` 를 되읽는다.
+- **실제 기록 확인**: `showcase-memo test` → 대표님 계정(bitcard1@gmail.com · `ee08565e-…`)에 localId `ai-1797233921960-tfsh`, 2026-12-14 14:38 1건 기록, `list` 로 회수 확인.
+- **정직성(중요)**: `https://api.aidodo.kr/mcp` 는 살아 있지만 **쇼케이스 메모 쓰기 도구가 없다**(조회 9종). 위임 토큰 `dt_` 스코프도 `kamf:book`·`b2b:rfq`·`bpo:submit` 뿐이라 dt_ 로는 쇼케이스에 쓸 수 없다. 그래서 화면 문구는 “MCP 주소·위임 토큰은 연결 통로, **실제 기록은 CLI 한 줄**(내 컴퓨터에서 도는 AI도 동일)”로 사실에 맞게 썼고, MCP 안내는 접이식 안쪽에만 두었다. MCP 쓰기 도구·`showcase:memo` 스코프 추가는 백엔드(b2b-aidodo-api) 배포가 필요한 다음 단계.
+- **자산**: `styles.css`·`app.js`·`i18n.js` `?v=20261214ai1`, `sw.js` `showcase-shell-v2026-12-14ai1`. `body.day-modal-open [data-aidodo-cs]{display:none}` — 시트가 열린 동안 고객센터 버튼이 시트를 가리지 않게.
+- **검증(로컬 `tools/verify_ai_local.py` 신규 · 297/297)**: 5개국어 × 390/1440 — 서랍 항목 제목·설명·🥒, 클릭 시 시트 오픈, 피클 카드·기본 연동 뱃지, 예시 칩 3개(💬), 함께 쓰는 AI 4종이 **작은 글씨(11.4px) < 피클(15px)**, 테스트 메모 1건 저장(localStorage 0→1, `via=pickle`, 문장 일치), 결과 카드 ✓·토스트, `[목록에서 보기]` → 메모 화면·목록 노출, 새로고침 유지, MCP 주소 클립보드 실제 값, Esc 닫기, 가로 넘침 0(페이지·시트 내부), 콘솔 에러 0(로컬 http→api 세션 probe CORS 잡음만 제외). 로그인 목 응답(`/v1/account/session`·`/v1/showcase/entries` 가로채기)으로 `실시간 연동 중`·`bitcard1@gmail.com`·`내 계정에 동기화`·서버 전송 `meta.via=pickle` 까지 확인.
+- **남은 일**: 라이브 확인 · 앱(mobile-apps) 동기화 · (선택) MCP 쇼케이스 쓰기 도구·`showcase:memo` 위임 스코프.
+
 ## 2026-12-14 — 실전 업무 메모 개편: AI 상황 정리 · 원클릭 복사 · ⭐ 중요 핀 · 자동 판단 6단계 · PRO 연계 (커밋 03bae51·750a9a9·a0a03fd · 자산 `?v=20261214memo3`)
 
 - **지시**: “메모는 판단할 필요까지는 없잖아. 아니면 상황을 정리해주든지” · “중요한 걸 잠깐 보관했다가 내부 메모에 갖다 쓰게” · “판단 6단계도 니가 정리해주면 좋고” · “PRO로 연계되면 큰 자산이 되겠어” · “작업해줘”.

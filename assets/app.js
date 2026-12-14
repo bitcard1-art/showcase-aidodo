@@ -130,7 +130,7 @@
   var SYNC_KEY = 'showcase.sync.v1';
   var TOMB_KEY = 'showcase.tomb.v1';
 
-  var syncState = { memberId: null, status: 'guest', busy: false, lastAt: 0, error: '', serverWallet: null };
+  var syncState = { memberId: null, status: 'guest', busy: false, lastAt: 0, error: '', serverWallet: null, email: '' };
   /* 세션 확인이 끝났는지 — 확인 전(status 'guest' 초기값)에 쓴 기록을 큐에 담아 두기 위한 구분 */
   var sessionKnown = false;
   var syncStore = { cursor: {}, migrated: {}, queue: [], company: '' };
@@ -214,7 +214,12 @@
       photoFileId: m.photoFileId || null,
       source: 'showcase',
       /* 핀은 켤 때도 풀 때도 실어야 다른 기기가 풀린 것도 따른다 */
-      meta: Object.assign({ pinned: m.pinned ? 1 : 0 }, m.photoDropped ? { photoDropped: 1 } : {})
+      meta: (function () {
+        var meta = Object.assign({ pinned: m.pinned ? 1 : 0 }, m.photoDropped ? { photoDropped: 1 } : {});
+        /* 어느 AI 비서가 남긴 기록인지 — 피클이 쓴 메모는 마지막 기기에서도 'via: pickle' 로 남는다 */
+        if (m.via) meta.via = String(m.via).slice(0, 24);
+        return meta;
+      })()
     };
   }
   function profilePayload(p) {
@@ -374,7 +379,7 @@
       for (var i = 0; i < memos.length; i++) { if (String(memos[i].id) === String(row.localId)) { cur = memos[i]; break; } }
       if (!cur) {
         if (isTomb(row.localId)) return;
-        memos.push({ id: row.localId, ts: ts, text: row.text || '', photo: null, photoFileId: row.photoFileId || null, kind: row.kind, pinned: row.meta && row.meta.pinned ? 1 : 0, updatedAt: serverAt, fromServer: 1 });
+        memos.push({ id: row.localId, ts: ts, text: row.text || '', photo: null, photoFileId: row.photoFileId || null, kind: row.kind, pinned: row.meta && row.meta.pinned ? 1 : 0, via: row.meta && row.meta.via ? row.meta.via : '', updatedAt: serverAt, fromServer: 1 });
         changed = true;
       } else if (serverAt > (cur.updatedAt || cur.ts)) {
         cur.text = row.text || '';
@@ -383,6 +388,7 @@
         cur.kind = row.kind || 'memo';
         /* 다른 기기에서 핀을 켜고 껐으면 그 상태를 따른다 — 서버가 모르면 이 기기 값을 지킨다 */
         if (row.meta && Object.prototype.hasOwnProperty.call(row.meta, 'pinned')) cur.pinned = row.meta.pinned ? 1 : 0;
+        if (row.meta && row.meta.via) cur.via = row.meta.via;
         cur.updatedAt = serverAt;
         changed = true;
       } else if (row.photoFileId && !cur.photoFileId) {
@@ -608,6 +614,7 @@
         syncState.status = 'guest';
         syncState.memberId = null;
         syncState.userName = '';
+        syncState.email = '';
         syncState.serverWallet = null;
         sessionKnown = true;
         /* 세션 확인 전에 쓴 기록은 진짜 미로그인일 때 이 기기에만 남긴다. */
@@ -615,10 +622,12 @@
         syncing = false;
         refreshSyncBar();
         renderWallet();
+        renderAssistant();
         return null;
       }
       syncState.status = 'member';
       syncState.memberId = s.user && s.user.id ? s.user.id : 'member';
+      syncState.email = (s.user && s.user.email) || '';
       syncState.error = '';
       sessionKnown = true;
       syncBar(t('syncing'), 'sync');
@@ -634,12 +643,15 @@
           renderProfile();
           renderWallet();
           applyProLinks();
+          renderAssistant();
         });
     }).catch(function () {
       syncing = false;
       syncState.status = 'guest';
       syncState.userName = '';
+      syncState.email = '';
       refreshSyncBar();
+      renderAssistant();
     });
   }
 
@@ -2672,6 +2684,115 @@
     document.body.classList.remove('drawer-open');
   }
 
+  /* ═══════════ AI 비서(피클) 연결 ═══════════
+     서랍 ☰ → 「AI 비서 연결하기」가 여는 연결 시트.
+     주인공은 피클 하나(큰 카드), 다른 AI(메타 뮤즈·ChatGPT·Claude·Gemini)는 작은 글씨 한 줄.
+     · 연동 상태는 지금 로그인 세션에서 읽는다(● 실시간 연동 중 / ○ 로그인 유도).
+     · 「피클 연동 테스트」는 메모 1건을 실제로 기록한다 — 저장 경로는 보통 메모와 같다. */
+  var aiaEl = $('#aiAssistantModal');
+  var aiaSheet = $('#aiaSheet');
+  var aiaBtn = $('#aiAssistantBtn');
+  var aiaCloseBtn = $('#aiaClose');
+  var aiaTestBtn = $('#aiaTest');
+  var aiaLast = null;
+
+  function aiaClock(ts) {
+    var d = new Date(ts);
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function renderAssistantResult() {
+    var box = $('#aiaResult');
+    if (!box) return;
+    if (!aiaLast) { box.hidden = true; box.innerHTML = ''; return; }
+    var synced = aiaLast.synced === 1;
+    box.hidden = false;
+    box.innerHTML = '' +
+      '<div class="aia-res-head"><span aria-hidden="true">✓</span><span>' + esc(t('aiaResultH')) + '</span>' +
+        '<time datetime="' + esc(new Date(aiaLast.ts).toISOString()) + '">' + esc(aiaClock(aiaLast.ts)) + '</time></div>' +
+      '<p class="aia-res-tx">' + esc(String(aiaLast.text || '')) + '</p>' +
+      '<p class="aia-res-sync" data-state="' + (synced ? 'on' : 'off') + '">' + esc(t(synced ? 'aiaSavedSync' : 'aiaSavedLocal')) + '</p>' +
+      '<button type="button" class="aia-res-go" data-aia-go="1">' + esc(t('aiaSee')) + ' →</button>';
+  }
+
+  function renderAssistant() {
+    if (!aiaEl) return;
+    var st = $('#aiaState');
+    var stx = $('#aiaStateTx');
+    var acct = $('#aiaAcct');
+    var member = isMember();
+    if (st) st.setAttribute('data-state', member ? 'on' : 'off');
+    if (stx) stx.textContent = t(member ? 'aiaOn' : 'aiaOff');
+    if (acct) {
+      if (member && syncState.email) {
+        acct.textContent = t('aiaAcctMember', { email: syncState.email });
+      } else if (member) {
+        acct.textContent = t('aiaSavedSync');
+      } else {
+        acct.innerHTML = '<span>' + esc(t('aiaAcctGuest')) + '</span> <a class="aia-login" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">' + esc(t('aiaLogin')) + '</a>';
+      }
+    }
+    renderAssistantResult();
+  }
+
+  function openAssistant() {
+    if (!aiaEl) return;
+    closeDrawer();
+    renderAssistant();
+    if (!aiaEl.hidden) { if (aiaTestBtn) { try { aiaTestBtn.focus(); } catch (e) {} } return; }
+    aiaEl.hidden = false;
+    document.body.classList.add('day-modal-open');
+    void aiaEl.offsetWidth;
+    aiaEl.classList.add('is-on');
+    var first = aiaCloseBtn || aiaTestBtn || aiaSheet;
+    if (first) { try { first.focus({ preventScroll: true }); } catch (e) { try { first.focus(); } catch (e2) {} } }
+  }
+
+  function closeAssistant() {
+    if (!aiaEl || aiaEl.hidden) return;
+    aiaEl.classList.remove('is-on');
+    if (!dmEl || dmEl.hidden) document.body.classList.remove('day-modal-open');
+    setTimeout(function () {
+      aiaEl.hidden = true;
+      if (aiaBtn) { try { aiaBtn.focus({ preventScroll: true }); } catch (e) {} }
+    }, 180);
+    rememberAssistant();
+  }
+
+  /* 닫아도 방금 기록한 결과 카드는 남긴다 — 다시 열면 그대로 보인다. */
+  function rememberAssistant() {
+    if (aiaLast && aiaLast.synced === undefined) aiaLast.synced = 0;
+  }
+
+  /* 테스트 메모 1건 — 메모 화면과 같은 저장 경로(로쳌 + 계정 업로드). */
+  function addAssistantMemo(text) {
+    var body = String(text || '').trim() || t('aiaTestLine');
+    var rec = { id: uid(), ts: Date.now(), text: body, photo: null, updatedAt: Date.now(), via: 'pickle', synced: 0 };
+    memos.unshift(rec);
+    memos = memos.slice(0, MAX);
+    saveMemos();
+    lastRecord = rec;
+    aiaLast = rec;
+    renderList();
+    renderMyNote();
+    renderPromo();
+    renderAssistantResult();
+    refreshSyncBar();
+    if (isMember()) {
+      pushMemo(rec).then(function (ok) {
+        rec.synced = ok ? 1 : 0;
+        renderAssistantResult();
+        toast(t(ok ? 'aiaTestToast' : 'aiaGuestToast'));
+        renderList();
+        refreshSyncBar();
+      });
+    } else {
+      if (!sessionKnown) queueOp({ op: 'memo', id: String(rec.id) }, true);
+      toast(t('aiaGuestToast'));
+    }
+    return rec;
+  }
+
   /* ─────────── memo input ─────────── */
   function grow() {
     memoEl.style.height = 'auto';
@@ -3998,7 +4119,10 @@
       b.addEventListener('click', function () { setView(b.dataset.view); });
     });
     $$('.dnav').forEach(function (b) {
-      b.addEventListener('click', function () { setView(b.dataset.view); });
+      b.addEventListener('click', function () {
+        if (b.hasAttribute('data-ai-open')) { openAssistant(); return; }
+        setView(b.dataset.view);
+      });
     });
     var brand = $('.brand');
     if (brand) {
@@ -4017,13 +4141,48 @@
     });
     drawerClose.addEventListener('click', closeDrawer);
     scrimEl.addEventListener('click', closeDrawer);
+
+    /* AI 비서(피클) 연결 시트 */
+    if (aiaEl) {
+      aiaEl.addEventListener('click', function (e) {
+        if (e.target === aiaEl || (e.target.classList && e.target.classList.contains('dm-backdrop'))) closeAssistant();
+      });
+    }
+    if (aiaCloseBtn) aiaCloseBtn.addEventListener('click', closeAssistant);
+    if (aiaTestBtn) aiaTestBtn.addEventListener('click', function () { addAssistantMemo(t('aiaTestLine')); });
+    $$('[data-aia-ex]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var line = String(b.textContent || '').replace(/^\s*💬\s*/, '').replace(/[“”"]/g, '').trim();
+        if (!line) return;
+        copyText(line).then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
+      });
+    });
+    $$('[data-aia-copy]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        copyText(b.getAttribute('data-aia-copy') || '').then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
+      });
+    });
+    var aiaRes = $('#aiaResult');
+    if (aiaRes) {
+      aiaRes.addEventListener('click', function (e) {
+        var go = e.target.closest ? e.target.closest('[data-aia-go]') : null;
+        if (!go) return;
+        closeAssistant();
+        setView('memo');
+        var row = lastRecord && $('#memoList [data-id="' + lastRecord.id + '"]');
+        if (row) {
+          var top = row.getBoundingClientRect().top + window.pageYOffset - 96;
+          window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
+        }
+      });
+    }
     if (dmEl) {
       dmEl.addEventListener('click', function (e) {
         if (e.target === dmEl || (e.target.classList && e.target.classList.contains('dm-backdrop'))) closeDayModal();
       });
     }
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeDayModal(); closeDrawer(); closePromoDetail(); }
+      if (e.key === 'Escape') { closeAssistant(); closeDayModal(); closeDrawer(); closePromoDetail(); }
     });
 
     memoEl.addEventListener('input', grow);
@@ -4208,6 +4367,7 @@
       if (lastRecord) renderResult(lastRecord);
       if (calState.sel || $('#view-calendar').classList.contains('is-on')) renderCal();
       if (kamfIn && $('#kamfDone') && !$('#kamfDone').hidden) $('#kamfDoneTx').textContent = t('kamfSaved');
+      renderAssistant();
       if (photoData) photoName.textContent = t('photoReady');
       profileFileChip();
       /* the save button switches label in edit mode; re-apply it after a language change */
