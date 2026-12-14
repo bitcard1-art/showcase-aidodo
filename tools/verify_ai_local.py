@@ -58,6 +58,11 @@ TEST_JSON = [
     {"id": "srv-1", "localId": "qa-1", "kind": "memo", "day": "2026-12-14", "ts": "2026-12-14T06:00:00.000Z",
      "text": "이미 계정에 있던 메모", "photoFileId": None, "source": "showcase", "meta": {}, "deletedAt": None,
      "createdAt": "2026-12-14T06:00:00.000Z", "updatedAt": "2026-12-14T06:00:00.000Z"},
+    # CLI(피클)가 계정에 남긴 기록 — 서버가 그대로 내려 주는 모양(source=ai-assistant, meta.via=pickle)
+    {"id": "srv-2", "localId": "ai-cli-qa-1", "kind": "memo", "day": "2026-12-14", "ts": "2026-12-14T06:30:00.000Z",
+     "text": "CLI로 남긴 피클 기록", "photoFileId": None, "source": "ai-assistant",
+     "meta": {"via": "pickle", "agent": "pickle"}, "deletedAt": None,
+     "createdAt": "2026-12-14T06:30:00.000Z", "updatedAt": "2026-12-14T06:30:00.000Z"},
 ]
 
 
@@ -251,6 +256,10 @@ def run_member(browser):
     sent = posted[0].get("entries", [{}])[0] if posted else {}
     check(sent.get("meta", {}).get("via") == "pickle", f"[member] 서버로 via=pickle 전송 ({str(sent.get('meta'))[:60]})")
     check(str(sent.get("text", "")).startswith("[피클 연동 테스트]"), f"[member] 서버로 테스트 문장 전송")
+    listed = page.evaluate("() => document.querySelector('#memoList').innerText.includes('CLI로 남긴 피클 기록')")
+    check(listed, "[member] CLI(피클)가 계정에 남긴 기록이 목록에 당겨져 온다")
+    via = page.evaluate("() => (JSON.parse(localStorage.getItem('showcase.memos.v1')||'[]').find(m => m.id === 'ai-cli-qa-1') || {}).via || ''")
+    check(via == "pickle", f"[member] 당겨 온 기록의 via=pickle ({via!r})")
     check(overflow(page) == 0, "[member] 390 가로 넘침 0")
     page.screenshot(path=f"{OUT}/c-member-390.png")
     page.close()

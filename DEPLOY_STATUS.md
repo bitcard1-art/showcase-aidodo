@@ -11,7 +11,9 @@
 - **정직성(중요)**: `https://api.aidodo.kr/mcp` 는 살아 있지만 **쇼케이스 메모 쓰기 도구가 없다**(조회 9종). 위임 토큰 `dt_` 스코프도 `kamf:book`·`b2b:rfq`·`bpo:submit` 뿐이라 dt_ 로는 쇼케이스에 쓸 수 없다. 그래서 화면 문구는 “MCP 주소·위임 토큰은 연결 통로, **실제 기록은 CLI 한 줄**(내 컴퓨터에서 도는 AI도 동일)”로 사실에 맞게 썼고, MCP 안내는 접이식 안쪽에만 두었다. MCP 쓰기 도구·`showcase:memo` 스코프 추가는 백엔드(b2b-aidodo-api) 배포가 필요한 다음 단계.
 - **자산**: `styles.css`·`app.js`·`i18n.js` `?v=20261214ai1`, `sw.js` `showcase-shell-v2026-12-14ai1`. `body.day-modal-open [data-aidodo-cs]{display:none}` — 시트가 열린 동안 고객센터 버튼이 시트를 가리지 않게.
 - **검증(로컬 `tools/verify_ai_local.py` 신규 · 297/297)**: 5개국어 × 390/1440 — 서랍 항목 제목·설명·🥒, 클릭 시 시트 오픈, 피클 카드·기본 연동 뱃지, 예시 칩 3개(💬), 함께 쓰는 AI 4종이 **작은 글씨(11.4px) < 피클(15px)**, 테스트 메모 1건 저장(localStorage 0→1, `via=pickle`, 문장 일치), 결과 카드 ✓·토스트, `[목록에서 보기]` → 메모 화면·목록 노출, 새로고침 유지, MCP 주소 클립보드 실제 값, Esc 닫기, 가로 넘침 0(페이지·시트 내부), 콘솔 에러 0(로컬 http→api 세션 probe CORS 잡음만 제외). 로그인 목 응답(`/v1/account/session`·`/v1/showcase/entries` 가로채기)으로 `실시간 연동 중`·`bitcard1@gmail.com`·`내 계정에 동기화`·서버 전송 `meta.via=pickle` 까지 확인.
-- **남은 일**: 라이브 확인 · 앱(mobile-apps) 동기화 · (선택) MCP 쇼케이스 쓰기 도구·`showcase:memo` 위임 스코프.
+- **검증(라이브 `BASE=https://showcase.aidodo.kr/` 같은 도구 · 299/299)**: 커밋 `0934af0` 푸시 후 라이브 `index.html` 이 `?v=20261214ai1`(styles·app·i18n 3곳)·`aiAssistantBtn` 을 가리킴(curl). 5개국어 × 390/1440 전 항목 통과 + 로그인 목 응답에서 **CLI(피클)가 계정에 남긴 기록(`source=ai-assistant`, `meta.via=pickle`)이 목록으로 당겨져 오는 것**까지 확인. 라이브 캡처 `screenshots/ai-assistant-2026-12-14/live-{drawer,panel,test,guide}-{ko,en,vi,ja,zh}-{390,1440}.png`.
+- **앱(APK)**: `work/mobile-apps/showcase` 에서 `node ../scripts/sync-web.mjs`(webCommit `0934af0` · 22 files · 0.8 MB, `verify.mjs` all checks passed) — `www/index.html` 이 `?v=20261214ai1`, `www/sw.js` 캐시 `showcase-shell-v2026-12-14ai1`. 동기화 기록은 mobile-apps `docs/sync-log.md`(커밋 `05d1bf1`). APK 재빌드는 지시대로 하지 않았다 → 반영에는 Actions `Android — APK / AAB` 재빌드·설치 필요.
+- **남은 일**: (선택) MCP 쇼케이스 쓰기 도구·`showcase:memo` 위임 스코프 — 백엔드(b2b-aidodo-api) 배포 필요.
 
 ## 2026-12-14 — 실전 업무 메모 개편: AI 상황 정리 · 원클릭 복사 · ⭐ 중요 핀 · 자동 판단 6단계 · PRO 연계 (커밋 03bae51·750a9a9·a0a03fd · 자산 `?v=20261214memo3`)
 
