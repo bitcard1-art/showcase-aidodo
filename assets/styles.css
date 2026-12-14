@@ -357,6 +357,109 @@ main{display:block}
 .jai em{font-style:normal;font-size:11px;color:#A9B0AD}
 .jai[data-ai="on"] b{color:var(--green-deep)}
 
+/* ── 실전 메모 — AI 상황 정리 · 복사 · 핀 · 접이식 판단 6단계 ── */
+.sumcard{
+  border:1px solid var(--green-line);border-radius:16px;
+  background:linear-gradient(180deg,#F7FCFA,#FFFDFA);
+  padding:15px 16px 14px;margin:0 0 14px;
+}
+.sum-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.sum-kicker{
+  font:700 9.5px/1 var(--mono);letter-spacing:.09em;color:var(--green-deep);
+  background:#E8F4F0;border-radius:5px;padding:4px 5px;
+}
+.sum-head b{font-size:14px;font-weight:730;color:var(--green-deep);letter-spacing:.01em}
+.sum-rows{display:flex;flex-direction:column;gap:9px;margin:0}
+.sum-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:start}
+.sum-row dt{font-size:11.5px;font-weight:720;color:var(--muted);letter-spacing:.02em;padding-top:3px}
+.sum-row dd{margin:0;font-size:14.5px;line-height:1.66;color:var(--ink);overflow-wrap:anywhere}
+.sum-row.is-next dd{color:var(--green-deep);font-weight:620}
+.sum-row.is-next dt{color:#8A641F}
+.sum-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.sbtn{
+  display:inline-flex;align-items:center;gap:5px;min-height:38px;
+  border:1px solid var(--line);border-radius:10px;padding:8px 13px;
+  font-size:12.5px;font-weight:650;color:var(--ink-2);background:#fff;
+}
+.sbtn:hover{border-color:var(--green-line);color:var(--green-deep)}
+.sbtn.is-main{background:var(--green);border-color:var(--green);color:#fff}
+.sbtn.is-main:hover{background:var(--green-deep);color:#fff}
+.sbtn.is-pin{margin-left:auto;background:#FFFCF4;border-color:#EADFC8;color:#8A641F}
+.sbtn.is-pin.is-on{background:#FDF3DC;border-color:#E3CB93;color:#7A5410;font-weight:720}
+.sumcard .jai{margin:10px 0 0}
+
+/* 접이식 — 판단 6단계 · PPR 자산 (기본은 접힘) */
+.jfold{margin:0 0 14px}
+.jfold-btn{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  border:1px dashed var(--line);border-radius:13px;padding:11px 13px;
+  background:#FCFBF7;transition:border-color .16s,background .16s;
+}
+.jfold-btn:hover{border-color:var(--green-line);background:#F7FCFA}
+.jfold-ico{flex:0 0 auto;font-size:14px;line-height:1}
+.jfold-btn b{font-size:12.5px;font-weight:700;color:var(--green-deep);letter-spacing:.01em}
+.jfold-btn i{flex:1;min-width:0;font-style:normal;font-size:11px;color:#9BA5A1;overflow-wrap:anywhere}
+.jfold-chev{flex:0 0 auto;color:#9BA5A1;transition:transform .18s}
+.jfold.is-open .jfold-btn{border-style:solid;border-color:var(--green-line);background:#F7FCFA;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.jfold.is-open .jfold-chev{transform:rotate(180deg)}
+.jfold-body{border:1px solid var(--green-line);border-top:0;border-radius:0 0 13px 13px;padding:14px 13px 13px;background:#fff}
+.jfold-body[hidden]{display:none}
+
+/* 자동으로 채운 PPR 초안 */
+.pprd{border:1px solid #EADFC8;background:linear-gradient(180deg,#FDF9F0,#FFFDF8);border-radius:13px;padding:12px 13px;margin:0 0 14px}
+.pprd-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.pprd-head b{font-size:11.5px;font-weight:730;color:#8A641F;letter-spacing:.02em}
+.pprd-head span{font-size:10.5px;font-weight:700;color:#8A641F;background:#F6EBD5;border-radius:999px;padding:2px 7px}
+.pprd-rule{font-size:13.5px;line-height:1.62;color:var(--ink-2);overflow-wrap:anywhere}
+.pprd-go{margin-top:9px;font-size:12px;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.pprd-go:hover{color:var(--green-deep)}
+
+/* 🚀 PRO 분신에 자산으로 연결 */
+.probox{display:flex;flex-direction:column;gap:6px;margin:0}
+.pro-cta{
+  display:flex;align-items:center;gap:8px;min-height:46px;
+  background:var(--green);color:#fff;border-radius:12px;padding:11px 14px;
+  font-size:13.5px;font-weight:680;
+}
+.pro-cta:hover{background:var(--green-deep)}
+.pro-cta b{flex:1;min-width:0;font-weight:inherit;overflow-wrap:anywhere}
+.pro-cta svg{flex:0 0 auto}
+.pro-ico{flex:0 0 auto;font-size:14px;line-height:1}
+.pro-hint{font-size:11px;color:#9BA5A1;line-height:1.5;padding:0 2px;overflow-wrap:anywhere}
+
+/* 내 메모 — 전체 / ⭐ 중요 메모 */
+.mine-filters{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0 2px}
+.mfilter{
+  display:inline-flex;align-items:center;gap:5px;min-height:32px;
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  font-size:12px;font-weight:650;color:var(--muted);background:#fff;
+}
+.mfilter:hover{border-color:var(--green-line);color:var(--green-deep)}
+.mfilter.is-on{background:var(--green-soft);border-color:var(--green-line);color:var(--green-deep)}
+.mfilter-star{font-size:11px;color:#C9A54F;line-height:1}
+.mfilter.is-on .mfilter-star{color:#A6792B}
+.mfilter em{font-style:normal;font-size:11px;font-weight:700;color:var(--green-deep)}
+.mpin{color:#C9A54F;font-size:11px;line-height:1}
+.mlist li.is-pinned .mtext{color:var(--ink)}
+.mcopy,.mpinbtn{font-size:11.5px;color:#6F7B77;text-decoration:underline;text-underline-offset:3px}
+.mcopy:hover,.mpinbtn:hover{color:var(--green-deep)}
+.mpinbtn.is-on{color:#A6792B;font-weight:700}
+.mlist-empty{font-size:12.5px;color:#A2ABA8;padding:16px 2px;border-bottom:1px solid var(--line-soft)}
+
+@media (max-width:430px){
+  .sumcard{padding:13px 13px 12px}
+  .sum-row{grid-template-columns:54px minmax(0,1fr);gap:8px}
+  .sum-row dd{font-size:14px}
+  .sbtn{flex:1 1 auto;justify-content:center;padding:9px 10px}
+  .sbtn.is-pin{margin-left:0;flex:1 1 100%}
+  .jfold-btn i{display:none}
+  .jfold-btn b{font-size:12px;line-height:1.45}
+  .jfold-body{padding:12px 11px 11px}
+  .jfold-body .jgrid{grid-template-columns:minmax(0,1fr)}
+  .jfold-body .jaw-form{flex-wrap:wrap}
+  .jfold-body .jaw-form button{width:100%}
+}
+
 /* ── 내 PPR 규칙 ── */
 .ppr{margin-top:28px}
 .ppr-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}

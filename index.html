@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261214layout">
+<link rel="stylesheet" href="assets/styles.css?v=20261214memo">
 
 <script type="application/ld+json">
 {
@@ -315,6 +315,14 @@
         <b id="mineTitle" data-i18n="mineTitle">내 메모</b>
         <span id="mineCount"></span>
         <button type="button" class="mine-clear" id="mineClear" hidden data-i18n="mineClear">전부 지우기</button>
+      </div>
+      <div class="mine-filters" id="mineFilters" role="group" aria-label="메모 고르기" data-i18n-aria="mineFilterAria" hidden>
+        <button type="button" class="mfilter is-on" data-filter="all" aria-pressed="true" data-i18n="filterAll">전체</button>
+        <button type="button" class="mfilter" data-filter="pin" aria-pressed="false">
+          <span class="mfilter-star" aria-hidden="true">★</span>
+          <span data-i18n="filterPin">중요 메모</span>
+          <em id="pinCount"></em>
+        </button>
       </div>
       <ul class="mlist" id="memoList"></ul>
       <p class="mine-empty" id="mineEmpty" data-i18n="mineEmpty">아직 없습니다. 한 줄이면 충분합니다.</p>
@@ -946,9 +954,9 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261214ime"></script>
+<script src="assets/i18n.js?v=20261214memo"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261214ime"></script>
+<script src="assets/app.js?v=20261214memo"></script>
 <script>
 /* 로그인 버튼 글자 라벨 — 좁은 화면(430px 이하)에서도 '로그인'을 유지한다 (T06) */
 (function () {

@@ -89,6 +89,14 @@ def make_card(page, ex=2):
     page.click("#goBtn")
     page.wait_for_selector(".jcard", timeout=8000)
     page.wait_for_timeout(400)
+    open_fold(page)
+
+
+def open_fold(page):
+    """판단 6단계는 기본 접힘 — 입력창을 쓰려면 먼저 펼친다."""
+    if page.locator("[data-jfold]").count() and page.get_attribute("[data-jfold]", "aria-expanded") != "true":
+        page.click("[data-jfold]")
+        page.wait_for_timeout(250)
 
 
 def wait_analyze(held, n=1, timeout=4000):

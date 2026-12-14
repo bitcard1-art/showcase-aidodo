@@ -53,6 +53,11 @@
   var recorder = null;
   var toastTimer = null;
   var drawerOpen = false;
+  /* 내 메모 목록 — 전체 / ⭐ 중요만, 그리고 펼쳐 둔 목록 항목 */
+  var listFilter = 'all';
+  var openRows = {};
+  /* 펼쳐 둔 판단 6단계 접이식 — 다시 그려져도 같은 기록이면 펼친 채로 둔다 */
+  var foldRec = '';
 
   function lang() { return (window.I18N && I18N.lang) || 'ko'; }
   function t(k, v) { return window.I18N ? I18N.t(k, v) : k; }
@@ -208,7 +213,7 @@
       text: String(m.text || '').trim() || t('photoOnlyShort'),
       photoFileId: m.photoFileId || null,
       source: 'showcase',
-      meta: m.photoDropped ? { photoDropped: 1 } : {}
+      meta: Object.assign({}, m.photoDropped ? { photoDropped: 1 } : {}, m.pinned ? { pinned: 1 } : {})
     };
   }
   function profilePayload(p) {
@@ -247,7 +252,14 @@
     if (!isMember()) return Promise.resolve(false);
     return apiCall('/v1/showcase/entries/' + encodeURIComponent(String(m.id)), {
       method: 'PATCH',
-      body: { text: String(m.text || '').trim() || t('photoOnlyShort'), kind: m.kind === 'diary' ? 'diary' : 'memo', ts: new Date(m.ts).toISOString(), day: dayOfTs(m.ts), photoFileId: m.photoFileId || null }
+      body: {
+        text: String(m.text || '').trim() || t('photoOnlyShort'),
+        kind: m.kind === 'diary' ? 'diary' : 'memo',
+        ts: new Date(m.ts).toISOString(),
+        day: dayOfTs(m.ts),
+        photoFileId: m.photoFileId || null,
+        meta: Object.assign({}, m.photoDropped ? { photoDropped: 1 } : {}, m.pinned ? { pinned: 1 } : {})
+      }
     }).then(function (r) { if (!r.ok) queueOp({ op: 'memo', id: String(m.id) }); return r.ok; });
   }
   function deleteMemoServer(id) {
@@ -361,13 +373,15 @@
       for (var i = 0; i < memos.length; i++) { if (String(memos[i].id) === String(row.localId)) { cur = memos[i]; break; } }
       if (!cur) {
         if (isTomb(row.localId)) return;
-        memos.push({ id: row.localId, ts: ts, text: row.text || '', photo: null, photoFileId: row.photoFileId || null, kind: row.kind, updatedAt: serverAt, fromServer: 1 });
+        memos.push({ id: row.localId, ts: ts, text: row.text || '', photo: null, photoFileId: row.photoFileId || null, kind: row.kind, pinned: row.meta && row.meta.pinned ? 1 : 0, updatedAt: serverAt, fromServer: 1 });
         changed = true;
       } else if (serverAt > (cur.updatedAt || cur.ts)) {
         cur.text = row.text || '';
         cur.ts = ts;
         cur.photoFileId = row.photoFileId || null;
         cur.kind = row.kind || 'memo';
+        /* 다른 기기에서 핀을 켜고 껐으면 그 상태를 따른다 — 서버가 모르면 이 기기 값을 지킨다 */
+        if (row.meta && Object.prototype.hasOwnProperty.call(row.meta, 'pinned')) cur.pinned = row.meta.pinned ? 1 : 0;
         cur.updatedAt = serverAt;
         changed = true;
       } else if (row.photoFileId && !cur.photoFileId) {
@@ -1206,7 +1220,7 @@
   /* 문장에서 읽는 신호 — 다섯 언어 */
   var JCUE = {
     out: /다행|좋았|좋겠|나았|나아|나은|괜찮|만족|후회|아쉬|잘 됐|잘됐|성공|줄었|줄어서|늘었|떨어졌|올랐|후기|리뷰|평가가|매출은|결과적|덕분|효과|도움이|웃었|기뻤|glad|better|improved|worked out|happy|satisf|regret|review|turned out|helped|mừng|tốt hơn|đỡ hơn|vui|hài lòng|tiếc|đánh giá|kết quả|giúp|よかっ|良かっ|減っ|増え|結果|満足|後悔|レビュー|評価|助か|うれし|好评|满意|后悔|评价|结果|减少|增加|好转/i,
-    basis: /왜냐|때문|라서|기 때문|덕분에|바람에|까닭|이유는|기준은|because|since|that’s why|reason|vì |do đó|lý do|から|ので|だから|理由|因为|所以|原因/i,
+    basis: /왜냐|때문|라서|해서|기 때문|덕분에|바람에|까닭|이유는|기준은|because|since|that’s why|reason|vì |do đó|lý do|から|ので|だから|理由|因为|所以|原因/i,
     prob: /부족|모자|남았는데|남지 않|밀렸|미뤘|미루|연기|안 좋|나빠|비싸|비싼|비용|병원비|힘들|아팠|아프|통증|실수|클레임|문제|걱정|고민|바빠|못 했|못했|실패|거절|인상|한정|부담|어려|short|ran out|low on|postpon|delay|expensive|cost|pain|hurt|worse|struggl|too much|not enough|problem|worried|difficult|thiếu|hết|hoãn|đắt|đau|tệ|khó|vấn đề|lo lắng|不足|残り|延ば|延期|高|痛|悪化|大変|難し|問題|心配|増え|足り|推迟|延期|贵|疼|痛|难|问题|担心|涨|不够/i,
     loss: /매출|판매|수익|이익|손해|매상|sales|revenue|profit|doanh thu|lợi nhuận|売上|利益|销售|销售额|营业额|营收|收入|利润/i,
     sacrifice: /줄었|줄어|떨어|포기|대신|양보|줄이고|미안|손해|drop|fell|gave up|instead|lower|giảm|thay vì|chịu|減|代わり|減ら|减少|下降|放弃|换成|让/i,
@@ -1388,14 +1402,28 @@
       if (typeof v === 'string') return v.split(/[,·\/]/).map(function (x) { return clip(x, 40); }).filter(Boolean).slice(0, 4);
       return [];
     }
+    /* 할 일·후속 — 역량 이름보다 길 수 있어 문장으로 따로 받는다 */
+    function nxt(v) {
+      if (Array.isArray(v)) {
+        return v.map(function (x) {
+          if (typeof x === 'string') return clip(x, 120);
+          if (x && typeof x === 'object') return clip(x.text || x.task || x.title || x.name || '', 120);
+          return '';
+        }).filter(Boolean).slice(0, 3);
+      }
+      if (typeof v === 'string') return clip(v, 120) ? [clip(v, 120)] : [];
+      return [];
+    }
     var ppr = d.ppr_candidate || d.pprCandidate || d.ppr;
     var q = d.question || d.follow_up_question || d.followup || d.additional_question;
     var out = {
       situation: s(d.situation || d.situation_text),
+      summary: s(d.summary || d.core_summary || d.one_line || d.summary_line),
       core_problem: s(d.core_problem || d.problem),
       chosen_action: s(d.chosen_action || d.action),
       decision_rule: s(d.decision_rule || d.rule),
       outcome: s(d.outcome || d.result),
+      next: nxt(d.next || d.next_steps || d.todos || d.todo || d.action_items || d.follow_up),
       competencies: arr(d.competencies || d.competency_candidates),
       ppr: (ppr && typeof ppr === 'object') ? {
         trigger: s(ppr.trigger || ppr.situation),
@@ -1417,6 +1445,8 @@
       if (ai[k]) out[k] = ai[k];
     });
     if (ai.competencies && ai.competencies.length) out.competencies = ai.competencies;
+    if (ai.summary) out.summary = ai.summary;
+    if (ai.next && ai.next.length) out.next = ai.next;
     var ppr = {};
     var base = loc.ppr || {};
     var got = ai.ppr || {};
@@ -1794,6 +1824,125 @@
       '<em>' + esc(t('jaiNote')) + '</em></p>';
   }
 
+  /* ─────────── 실전 메모 — AI 상황 정리 · 원클릭 복사 · 중요 핀 ───────────
+     메모는 판단할 필요까지는 없다. 기본은 상황 / 핵심 / 할 일 세 줄이고,
+     판단 6단계와 PPR 초안은 AI가 채워 접어 두었다가 원할 때만 펼친다. */
+
+  /* 할 일·후속 문장 골라내기 — 아직 하지 않은 일만.
+     “확인했다” 같은 지난 일은 빼고 “확인은 오후에” 같은 남은 일만 남긴다. */
+  var TODO_RE = /(해야|하여야|예정|할 ?것|하기로|확인은|확인할|확인 필요|예약 확인|정리할|보낼|보내야|연락|전화|물어볼|전달|준비|체크|마감|까지|내일|모레|다음 ?주|이번 ?주|오후에|저녁에|아침에|나중에|need to|have to|should|must|will |plan to|remind|todo|to-do|phải|cần|sẽ|ngày mai|tuần sau|予定|必要|つもり|明日|来週|までに|準備|需要|明天|下周|准备|待办)/i;
+  var TODO_PAST = /(했|했다|하였|었|았다|됐|였다|봤다|갔다|왔다)/;
+
+  function todoOf(text) {
+    var out = [];
+    sentences(text).forEach(function (s) {
+      if (out.length >= 3) return;
+      if (!TODO_RE.test(s)) return;
+      if (TODO_PAST.test(s) && !/(해야|예정|할 ?것|하기로)/.test(s)) return;
+      out.push(clip(String(s).replace(/[.。!?！？]+$/, ''), 90));
+    });
+    return out;
+  }
+
+  /* 상황 · 핵심 · 할 일 — AI가 준 문장이 있으면 그것을, 없으면 쓴 문장에서 그대로 읽는다. */
+  function sumOf(rec, d, an, c) {
+    var w = fmtWhen(rec.ts, lang());
+    var isAi = an && an.source === 'ai';
+    var text = String(rec.text || '').trim();
+    var situation;
+    if (isAi && d.situation) {
+      situation = d.situation;
+    } else {
+      var refs = (composeSituation(rec).refs || []).slice(0, 3);
+      situation = t('sumWhen', { when: w.date + ' ' + w.clock }) + (refs.length ? ' · ' + refs.join(' · ') : '');
+    }
+    var summary = '';
+    if (isAi && d.summary) summary = d.summary;
+    if (!summary) summary = clip(sentences(text).slice(0, 2).join(sp()), 180) || t('photoOnlyShort');
+
+    var next = '';
+    if (isAi && d.next && d.next.length) next = d.next.join(' · ');
+    if (!next) {
+      var todo = todoOf(text);
+      if (todo.length) next = todo.join(' · ');
+    }
+    return { situation: situation, summary: summary, next: clip(next, 180) };
+  }
+
+  function sumPlain(s) {
+    var lines = [t('sumTitle')];
+    lines.push('· ' + t('sumSituation') + ': ' + s.situation);
+    lines.push('· ' + t('sumSummary') + ': ' + s.summary);
+    if (s.next) lines.push('· ' + t('sumNext') + ': ' + s.next);
+    lines.push('— showcase.aidodo.kr');
+    return lines.join('\n');
+  }
+
+  function sumHTML(rec, d, an, c) {
+    var s = sumOf(rec, d, an, c);
+    var pinned = Boolean(rec.pinned);
+    return '<section class="sumcard" aria-label="' + esc(t('sumTitle')) + '">' +
+      '<div class="sum-head">' +
+        '<span class="sum-kicker" aria-hidden="true">' + esc(t('sumKicker')) + '</span>' +
+        '<b>' + esc(t('sumTitle')) + '</b>' +
+      '</div>' +
+      '<dl class="sum-rows">' +
+        '<div class="sum-row"><dt>' + esc(t('sumSituation')) + '</dt><dd>' + esc(s.situation) + '</dd></div>' +
+        '<div class="sum-row"><dt>' + esc(t('sumSummary')) + '</dt><dd>' + esc(s.summary) + '</dd></div>' +
+        (s.next ? '<div class="sum-row is-next"><dt>' + esc(t('sumNext')) + '</dt><dd>' + esc(s.next) + '</dd></div>' : '') +
+      '</dl>' +
+      '<div class="sum-acts">' +
+        '<button type="button" class="sbtn is-main" data-copy="sum">' + esc(t('copySum')) + '</button>' +
+        '<button type="button" class="sbtn" data-copy="raw">' + esc(t('copyRaw')) + '</button>' +
+        '<button type="button" class="sbtn is-pin' + (pinned ? ' is-on' : '') + '" data-pin aria-pressed="' + (pinned ? 'true' : 'false') + '">' + esc(pinned ? t('pinOn') : t('pinOff')) + '</button>' +
+      '</div>' +
+      aiLineHTML(an) +
+    '</section>';
+  }
+
+  /* 자동으로 채운 PPR 초안 — 펼치면 바로 보이고, [PPR로 확정] 한 번으로 규칙이 된다. */
+  function pprDraftHTML(rec, d) {
+    var saved = pprOf(rec.id);
+    var pp = d.ppr || {};
+    var trigger = pp.trigger || clip(d.situation || '', 90) || '';
+    var action = pp.action || clip(d.chosen_action || '', 90) || '';
+    var basis = saved ? saved.answer : (d.hasBasis ? String(d.decision_rule || '') : '');
+    return '<div class="pprd">' +
+      '<div class="pprd-head"><b>' + esc(t('pprDraftTitle')) + '</b><span>' + esc(t('pprDraftAuto')) + '</span></div>' +
+      '<p class="pprd-rule">' + esc(t('jpRuleLine', { t: trigger || t('pprDraftNone'), a: action || t('pprDraftNone'), b: basis || t('jcPprPending') })) + '</p>' +
+      (saved ? '' : '<button type="button" class="pprd-go" data-ppr-confirm="1">' + esc(t('pprConfirm')) + '</button>') +
+    '</div>';
+  }
+
+  function proBoxHTML() {
+    return '<div class="probox">' +
+      '<a class="pro-cta" data-pro-link href="' + esc(PRO_BASE) + '" target="_blank" rel="noopener">' +
+        '<span class="pro-ico" aria-hidden="true">🚀</span>' +
+        '<b>' + esc(t('proAssetCta')) + '</b>' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' +
+      '</a>' +
+      '<span class="pro-hint">' + esc(t('proAssetHint', { cases: memos.length, ppr: ppr.length })) + '</span>' +
+    '</div>';
+  }
+
+  function foldHTML(rec, d) {
+    var open = String(foldRec) === String(rec.id);
+    return '<div class="jfold' + (open ? ' is-open' : '') + '">' +
+      '<button type="button" class="jfold-btn" data-jfold aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="jFoldBody">' +
+        '<span class="jfold-ico" aria-hidden="true">🧠</span>' +
+        '<b>' + esc(t('foldTitle')) + '</b>' +
+        '<i>' + esc(t('foldSub')) + '</i>' +
+        '<svg class="jfold-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="jfold-body" id="jFoldBody"' + (open ? '' : ' hidden') + '>' +
+        '<ol class="jgrid">' + judgeCells(d, pprOf(rec.id)) + '</ol>' +
+        pprDraftHTML(rec, d) +
+        answerHTML(rec, d) +
+        proBoxHTML() +
+      '</div>' +
+    '</div>';
+  }
+
   function resultHTML(rec) {
     var c = classify(rec.text || '', rec.ts, lang());
     var when = fmtWhen(rec.ts, lang());
@@ -1823,9 +1972,8 @@
             '<span class="is-gold">' + esc(c.period) + '</span>' +
             '<span>' + esc(t('timelineAxis')) + ' · ' + esc(c.ymd) + '</span>' +
           '</div>' +
-          '<ol class="jgrid">' + judgeCells(d, pprOf(rec.id)) + '</ol>' +
-          aiLineHTML(an) +
-          answerHTML(rec, d) +
+          sumHTML(rec, d, an, c) +
+          foldHTML(rec, d) +
           dayCardHTML(day, dayThumbs(recs)) +
           '<div class="rtags jtags">' + tags + '</div>' +
         '</div>' +
@@ -1874,22 +2022,22 @@
     var lHead = $('.rcard-head', liveCard), nHead = $('.rcard-head', newCard);
     if (lHead && nHead) lHead.innerHTML = nHead.innerHTML;
 
-    ['rmeta', 'jgrid', 'rtags'].forEach(function (cls) {
+    ['rmeta', 'rtags'].forEach(function (cls) {
       var l = $('.' + cls, lBody), n = $('.' + cls, nBody);
       if (l && n) l.innerHTML = n.innerHTML;
     });
 
-    /* 분석 출처 한 줄(.jai) — 카드에 따라 있거나 없다 */
-    var lAi = $('.jai', lBody), nAi = $('.jai', nBody);
-    if (lAi && nAi) {
-      lAi.innerHTML = nAi.innerHTML;
-      if (nAi.hasAttribute('data-ai')) lAi.setAttribute('data-ai', nAi.getAttribute('data-ai'));
-      else lAi.removeAttribute('data-ai');
-    } else if (lAi && !nAi) {
-      lBody.removeChild(lAi);
-    } else if (!lAi && nAi) {
-      lBody.insertBefore(nAi, liveJaw);
-    }
+    /* 상황 정리 카드(입력창 없음) — 통째로 갈아 끼운다. 복사·핀 버튼은 위임 리스너가 받는다. */
+    var lSum = $('.sumcard', lBody), nSum = $('.sumcard', nBody);
+    if (lSum && nSum) lBody.replaceChild(nSum, lSum);
+
+    /* 접이식 판단 6단계 — 접힘 상태(.jfold-body hidden)는 그대로 두고 안쪽만 갱신한다. */
+    var lGrid = $('.jgrid', lBody), nGrid = $('.jgrid', nBody);
+    if (lGrid && nGrid) lGrid.innerHTML = nGrid.innerHTML;
+    var lDraft = $('.pprd', lBody), nDraft = $('.pprd', nBody);
+    if (lDraft && nDraft) lDraft.innerHTML = nDraft.innerHTML;
+    var lPro = $('.probox', lBody), nPro = $('.probox', nBody);
+    if (lPro && nPro) lPro.innerHTML = nPro.innerHTML;
 
     /* 하루 일기(.rday)와 사진 줄(.rthumbs) — 입력창 뒤에 붙는다 */
     ['.rday', '.rthumbs'].forEach(function (sel) {
@@ -1915,7 +2063,8 @@
   }
 
   function renderResult(rec) {
-    if (!rec) { resultEl.hidden = true; resultEl.innerHTML = ''; resultRecId = ''; jawPendingRec = null; return; }
+    if (!rec) { resultEl.hidden = true; resultEl.innerHTML = ''; resultRecId = ''; jawPendingRec = null; foldRec = ''; return; }
+    if (String(foldRec) && String(foldRec) !== String(rec.id)) foldRec = '';
     resultEl.hidden = false;
     var sameRec = resultRecId && String(resultRecId) === String(rec.id);
     /* AI 분석이 늦게 도착하거나 다른 기기의 기록이 내려와도, 답을 쓰는 중에는
@@ -1935,6 +2084,7 @@
     bindGo(resultEl);
     bindJaw(rec);
     resultRecId = String(rec.id);
+    applyProLinks();
   }
 
   function bindJaw(rec) {
@@ -2003,8 +2153,131 @@
     });
   }
 
+  /* ─────────── 복사 · 핀 · 접이식 판단 6단계 ─────────── */
+  /* 클립보드 — https 가 아니거나 권한이 없어도 복사되게 textarea 폴백을 둔다. */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copyText(text) {
+    text = String(text || '');
+    if (!text.trim()) return Promise.resolve(false);
+    var nav = typeof navigator !== 'undefined' ? navigator : null;
+    if (nav && nav.clipboard && nav.clipboard.writeText && window.isSecureContext) {
+      return nav.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function copyFromCard(kind) {
+    var rec = null;
+    for (var i = 0; i < memos.length; i++) { if (String(memos[i].id) === String(resultRecId)) { rec = memos[i]; break; } }
+    if (!rec) rec = lastRecord;
+    if (!rec) return;
+    var an = analysisFor(rec);
+    var d = (an && an.data) || localAnalysis(rec.text || '', rec.ts, lang());
+    var text = kind === 'raw'
+      ? String(rec.text || '')
+      : sumPlain(sumOf(rec, d, an, classify(rec.text || '', rec.ts, lang())));
+    if (!text.trim()) { toast(t('copyEmpty')); return; }
+    copyText(text).then(function (ok) {
+      toast(ok ? (kind === 'raw' ? t('copiedRaw') : t('copiedSum')) : t('copyFail'));
+    });
+  }
+
+  /* ⭐ 중요 보관 — 목록 최상단 정렬·필터와 계정 동기화(meta.pinned)에 같이 반영한다. */
+  function togglePin(id) {
+    var m = null;
+    for (var i = 0; i < memos.length; i++) { if (String(memos[i].id) === String(id)) { m = memos[i]; break; } }
+    if (!m) return;
+    m.pinned = m.pinned ? 0 : 1;
+    m.updatedAt = Date.now();
+    saveMemos();
+    renderList();
+    refreshSyncBar();
+    if (isMember()) patchMemo(m).then(function (ok) { if (!ok) queueOp({ op: 'memo', id: String(m.id) }); });
+    /* 같은 기록의 결과 카드가 떠 있으면 핀 버튼만 제자리에서 바꿔 준다(카드 다시 그리지 않음) */
+    var btn = $('[data-pin]', resultEl);
+    if (btn && String(resultRecId) === String(m.id)) {
+      btn.classList.toggle('is-on', Boolean(m.pinned));
+      btn.setAttribute('aria-pressed', m.pinned ? 'true' : 'false');
+      btn.textContent = m.pinned ? t('pinOn') : t('pinOff');
+    }
+    toast(m.pinned ? t('pinToast') : t('unpinToast'));
+  }
+
+  function toggleFold(btn) {
+    var fold = btn.closest ? btn.closest('.jfold') : null;
+    if (!fold) return;
+    var body = $('.jfold-body', fold);
+    var nowOpen = body ? body.hidden : !fold.classList.contains('is-open');
+    if (body) body.hidden = !nowOpen;
+    fold.classList.toggle('is-open', nowOpen);
+    btn.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+    foldRec = nowOpen ? String(resultRecId) : '';
+  }
+
+  /* AI가 채워 둔 PPR 초안을 그대로 규칙으로 — 쓴 사람이 기준을 적지 않았으면 지어내지 않고 묻는다. */
+  function confirmPprDraft() {
+    var rec = jawRecNow || lastRecord;
+    if (!rec) return;
+    var input = $('#jawInput', resultEl);
+    var typed = input ? String(input.value || '').trim() : '';
+    var an = analysisFor(rec);
+    var d = (an && an.data) || localAnalysis(rec.text || '', rec.ts, lang());
+    var basis = typed || (d.hasBasis ? String(d.decision_rule || '').trim() : '');
+    if (!basis) {
+      toast(t('pprNeedBasis'));
+      if (input) { try { input.focus(); } catch (e) {} }
+      return;
+    }
+    savePprRule(rec, basis);
+  }
+
+  /* 결과 카드 안의 버튼은 카드가 다시 그려져도 살아 있게 위임으로 받는다. */
+  function bindResultActions() {
+    if (!resultEl || resultEl.__acts) return;
+    resultEl.__acts = true;
+    resultEl.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-copy],[data-pin],[data-jfold],[data-ppr-confirm]') : null;
+      if (!el || !resultEl.contains(el)) return;
+      if (el.hasAttribute('data-copy')) { e.preventDefault(); copyFromCard(el.getAttribute('data-copy')); return; }
+      if (el.hasAttribute('data-pin')) { e.preventDefault(); togglePin(resultRecId); return; }
+      if (el.hasAttribute('data-jfold')) { e.preventDefault(); toggleFold(el); return; }
+      if (el.hasAttribute('data-ppr-confirm')) { e.preventDefault(); confirmPprDraft(); }
+    });
+  }
+
+  function renderMineFilters(pinCount) {
+    var box = $('#mineFilters');
+    if (!box) return;
+    box.hidden = memos.length === 0;
+    $$('.mfilter', box).forEach(function (b) {
+      var on = String(b.dataset.filter) === listFilter;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var cnt = $('#pinCount', box);
+    if (cnt) cnt.textContent = pinCount ? String(pinCount) : '';
+  }
+
   function renderList() {
     applyProLinks();
+    var pinCount = memos.filter(function (m) { return m.pinned; }).length;
     emptyEl.hidden = memos.length > 0;
     clearBtn.hidden = memos.length < 2;
     if (memos.length) {
@@ -2013,46 +2286,72 @@
     } else {
       countEl.textContent = '';
     }
+    renderMineFilters(pinCount);
 
-    listEl.innerHTML = memos.map(function (m) {
+    /* ⭐ 중요 메모가 목록 최상단 — 나머지는 최신순 */
+    var rows = memos.slice().sort(function (a, b) {
+      var pa = a.pinned ? 1 : 0, pb = b.pinned ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      return b.ts - a.ts;
+    });
+    if (listFilter === 'pin') rows = rows.filter(function (m) { return Boolean(m.pinned); });
+
+    listEl.innerHTML = rows.length ? rows.map(function (m) {
       var c = classify(m.text || '', m.ts, lang());
       var w = fmtWhen(m.ts, lang());
       var meta = [c.cat, c.period].concat(c.tags.slice(0, 2));
       var src = photoOf(m);
       var thumb = src ? '<span class="mthumb"><img src="' + esc(src) + '" alt=""></span>' : '';
       var body = m.text ? esc(m.text) : esc(t('photoOnlyShort'));
+      var open = Boolean(openRows[String(m.id)]);
       return '' +
-        '<li data-id="' + esc(m.id) + '">' +
-          '<button type="button" class="mrow" aria-expanded="false">' +
-            '<span class="mwhen">' + esc(w.ymd.slice(5)) + '<br>' + esc(w.clock) + '</span>' +
+        '<li data-id="' + esc(m.id) + '"' + (m.pinned ? ' class="is-pinned"' : '') + '>' +
+          '<button type="button" class="mrow" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+            '<span class="mwhen">' + (m.pinned ? '<span class="mpin" aria-label="' + esc(t('pinOnShort')) + '">★</span> ' : '') + esc(w.ymd.slice(5)) + '<br>' + esc(w.clock) + '</span>' +
             thumb +
             '<span class="mbody">' +
               '<span class="mtext">' + body + '</span>' +
               '<span class="mmeta">' + meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' +
             '</span>' +
           '</button>' +
-          '<div class="mexp" hidden>' +
+          '<div class="mexp"' + (open ? '' : ' hidden') + '>' +
             c.fields.map(function (f) {
               return '<div class="rrow"><span class="rl">' + esc(t(f.k)) + '</span><p class="rv">' + esc(f.v) + '</p></div>';
             }).join('') +
             '<div class="rtags">' + c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
             '<div class="mact-row">' +
+              '<button type="button" class="mcopy" data-copy-id="' + esc(m.id) + '">' + esc(t('copyShort')) + '</button>' +
+              '<button type="button" class="mpinbtn' + (m.pinned ? ' is-on' : '') + '" data-pin-id="' + esc(m.id) + '" aria-pressed="' + (m.pinned ? 'true' : 'false') + '">' + esc(m.pinned ? t('pinOnShort') : t('pinOffShort')) + '</button>' +
               '<button type="button" class="medit">' + esc(t('editMemo')) + '</button>' +
               '<button type="button" class="mdel">' + esc(t('delMemo')) + '</button>' +
               (m.fromServer || m.photoFileId ? '<span class="msync">' + esc(t('memoSynced')) + '</span>' : '') +
             '</div>' +
           '</div>' +
         '</li>';
-    }).join('');
+    }).join('') : (listFilter === 'pin' ? '<li class="mlist-empty">' + esc(t('pinEmpty')) + '</li>' : '');
 
     $$('.mrow', listEl).forEach(function (btn) {
       btn.addEventListener('click', function () {
         var li = btn.closest('li');
+        var id = String(li.dataset.id);
         var exp = $('.mexp', li);
+        if (!exp) return;
         var open = exp.hidden;
         exp.hidden = !open;
+        if (open) openRows[id] = 1; else delete openRows[id];
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
+    });
+    $$('.mcopy', listEl).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = String(btn.dataset.copyId);
+        var m = memos.filter(function (x) { return String(x.id) === id; })[0];
+        if (!m) return;
+        copyText(String(m.text || '')).then(function (ok) { toast(ok ? t('copiedRaw') : t('copyFail')); });
+      });
+    });
+    $$('.mpinbtn', listEl).forEach(function (btn) {
+      btn.addEventListener('click', function () { togglePin(btn.dataset.pinId); });
     });
     $$('.medit', listEl).forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -2084,6 +2383,7 @@
         saveMemos();
         deleteMemoServer(id);
         if (String(editingMemoId) === id) cancelMemoEdit();
+        delete openRows[id];
         if (lastRecord && String(lastRecord.id) === id) { lastRecord = null; renderResult(null); }
         renderList();
         renderMyNote();
@@ -3620,6 +3920,18 @@
     renderWear();
     renderWallet();
     refreshSyncBar();
+    bindResultActions();
+
+    /* 내 메모 — 전체 / ⭐ 중요 메모 */
+    var mineFilters = $('#mineFilters');
+    if (mineFilters) {
+      mineFilters.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-filter]') : null;
+        if (!b) return;
+        listFilter = b.getAttribute('data-filter') === 'pin' ? 'pin' : 'all';
+        renderList();
+      });
+    }
 
     /* 통합 로그인 상태 — 공통 위젯(aidodo:account)과 직접 확인 둘 다 받아 둔다. */
     document.addEventListener('aidodo:account', function (ev) {

@@ -2529,7 +2529,7 @@
      {t}·{a}·{b})까지 언어마다 여기에 둔다. */
   var DYN_ADD5 = {
     ko: {
-      judgeWho: 'AI 판단 카드',
+      judgeWho: 'AI 메모 정리',
       judgeSrcAi: 'AI 분석 · Gemini',
       judgeSrcLocal: '브라우저 분석 · 전송 없음',
       jcSituation: '발생 상황', jcProblem: '핵심 문제', jcAction: '선택한 행동',
@@ -2591,7 +2591,7 @@
       }
     },
     en: {
-      judgeWho: 'AI judgment card',
+      judgeWho: 'AI memo note',
       judgeSrcAi: 'AI analysis · Gemini',
       judgeSrcLocal: 'On-device analysis · nothing sent',
       jcSituation: 'What happened', jcProblem: 'Core problem', jcAction: 'What I chose to do',
@@ -2653,7 +2653,7 @@
       }
     },
     vi: {
-      judgeWho: 'Thẻ đánh giá AI',
+      judgeWho: 'Ghi chú AI',
       judgeSrcAi: 'Phân tích AI · Gemini',
       judgeSrcLocal: 'Phân tích trong trình duyệt · không gửi đi',
       jcSituation: 'Chuyện đã xảy ra', jcProblem: 'Vấn đề cốt lõi', jcAction: 'Việc tôi đã chọn làm',
@@ -2715,7 +2715,7 @@
       }
     },
     ja: {
-      judgeWho: 'AI判断カード',
+      judgeWho: 'AIメモ整理',
       judgeSrcAi: 'AI分析 · Gemini',
       judgeSrcLocal: 'ブラウザ内分析 · 送信なし',
       jcSituation: '起きたこと', jcProblem: '核心の問題', jcAction: '選んだ行動',
@@ -2777,7 +2777,7 @@
       }
     },
     zh: {
-      judgeWho: 'AI 判断卡',
+      judgeWho: 'AI 备忘整理',
       judgeSrcAi: 'AI 分析 · Gemini',
       judgeSrcLocal: '浏览器内分析 · 不发送',
       jcSituation: '发生的情况', jcProblem: '核心问题', jcAction: '选择的行动',
@@ -3193,6 +3193,188 @@
     Object.keys(DYN_ADD8[l]).forEach(function (k) {
       DYN[l][k] = DYN_ADD8[l][k];
       DICT[l][k] = DYN_ADD8[l][k];
+    });
+  });
+
+  /* 실전 업무 메모 — AI 상황 정리 · 원클릭 복사 · 중요 핀 · 접이식 판단 6단계 · PRO 연계 */
+  var DYN_ADD9 = {
+    ko: {
+      sumKicker: 'AI NOTE',
+      sumTitle: 'AI 상황 정리',
+      sumSituation: '상황',
+      sumSummary: '핵심 내용',
+      sumNext: '할 일',
+      sumWhen: '{when}에 남긴 메모',
+      copySum: '정리본 복사',
+      copyRaw: '원문 복사',
+      copyShort: '복사',
+      copiedSum: '정리본을 복사했습니다 — 메일·메신저에 붙여넣으세요',
+      copiedRaw: '원문을 복사했습니다',
+      copyFail: '복사하지 못했습니다 — 길게 눌러 선택해 주세요',
+      copyEmpty: '복사할 내용이 없습니다',
+      pinOff: '⭐ 중요 보관',
+      pinOn: '★ 중요 보관됨',
+      pinOffShort: '★ 보관',
+      pinOnShort: '★ 중요',
+      pinToast: '중요 메모로 보관했습니다 — 목록 맨 위에 모입니다',
+      unpinToast: '중요 보관을 풀었습니다',
+      pinEmpty: '중요 보관한 메모가 없습니다. 메모를 펼쳐 ★ 보관을 눌러 보세요.',
+      filterAll: '전체',
+      filterPin: '중요 메모',
+      mineFilterAria: '메모 고르기',
+      foldTitle: 'AI 판단 6단계 · PPR 자산 보기',
+      foldSub: '자동으로 채운 초안 — 원할 때만 펼쳐 보세요',
+      pprDraftTitle: 'PPR 초안',
+      pprDraftAuto: 'AI 자동 완성',
+      pprDraftNone: '(아직 없음)',
+      pprConfirm: 'PPR로 확정',
+      pprNeedBasis: '메모에 기준이 드러나지 않았습니다 — 아래에 한 줄로 적어 주세요.',
+      proAssetCta: 'PRO 분신에 자산으로 연결',
+      proAssetHint: '쌓인 판단 사례 {cases}건 · PPR 규칙 {ppr}개가 pro.aidodo.kr 분신으로 이어집니다'
+    },
+    en: {
+      sumKicker: 'AI NOTE',
+      sumTitle: 'AI situation summary',
+      sumSituation: 'Situation',
+      sumSummary: 'Key points',
+      sumNext: 'To do',
+      sumWhen: 'Memo left {when}',
+      copySum: 'Copy summary',
+      copyRaw: 'Copy original',
+      copyShort: 'Copy',
+      copiedSum: 'Summary copied — paste it into mail or chat',
+      copiedRaw: 'Original copied',
+      copyFail: 'Could not copy — press and hold to select it',
+      copyEmpty: 'Nothing to copy',
+      pinOff: '⭐ Keep',
+      pinOn: '★ Kept',
+      pinOffShort: '★ Keep',
+      pinOnShort: '★ Kept',
+      pinToast: 'Kept — it sits at the top of your list',
+      unpinToast: 'No longer kept',
+      pinEmpty: 'No kept memos yet. Open a memo and press ★ Keep.',
+      filterAll: 'All',
+      filterPin: 'Kept',
+      mineFilterAria: 'Choose memos',
+      foldTitle: 'AI 6-step judgement · PPR asset',
+      foldSub: 'Filled in for you — open only when you want',
+      pprDraftTitle: 'PPR draft',
+      pprDraftAuto: 'auto-filled',
+      pprDraftNone: '(not yet)',
+      pprConfirm: 'Confirm as PPR',
+      pprNeedBasis: 'The memo does not show the basis — add one line below.',
+      proAssetCta: 'Connect to my PRO persona as an asset',
+      proAssetHint: '{cases} judgement cases · {ppr} PPR rules flow into your pro.aidodo.kr persona'
+    },
+    vi: {
+      sumKicker: 'AI NOTE',
+      sumTitle: 'AI tóm tắt tình huống',
+      sumSituation: 'Tình huống',
+      sumSummary: 'Nội dung chính',
+      sumNext: 'Việc cần làm',
+      sumWhen: 'Ghi chú lúc {when}',
+      copySum: 'Sao chép bản tóm tắt',
+      copyRaw: 'Sao chép bản gốc',
+      copyShort: 'Sao chép',
+      copiedSum: 'Đã sao chép bản tóm tắt — dán vào mail hoặc chat',
+      copiedRaw: 'Đã sao chép bản gốc',
+      copyFail: 'Không sao chép được — hãy nhấn giữ để chọn',
+      copyEmpty: 'Không có nội dung để sao chép',
+      pinOff: '⭐ Lưu quan trọng',
+      pinOn: '★ Đã lưu',
+      pinOffShort: '★ Lưu',
+      pinOnShort: '★ Quan trọng',
+      pinToast: 'Đã lưu vào mục quan trọng — nằm đầu danh sách',
+      unpinToast: 'Đã bỏ lưu quan trọng',
+      pinEmpty: 'Chưa có ghi chú quan trọng. Mở một ghi chú và nhấn ★ Lưu.',
+      filterAll: 'Tất cả',
+      filterPin: 'Quan trọng',
+      mineFilterAria: 'Chọn ghi chú',
+      foldTitle: '6 bước phán đoán AI · tài sản PPR',
+      foldSub: 'Đã điền sẵn — chỉ mở khi cần',
+      pprDraftTitle: 'Bản nháp PPR',
+      pprDraftAuto: 'AI điền sẵn',
+      pprDraftNone: '(chưa có)',
+      pprConfirm: 'Chốt thành PPR',
+      pprNeedBasis: 'Ghi chú chưa nêu căn cứ — hãy thêm một dòng bên dưới.',
+      proAssetCta: 'Kết nối vào bản sao PRO như một tài sản',
+      proAssetHint: '{cases} ca phán đoán · {ppr} quy tắc PPR sẽ chảy vào bản sao pro.aidodo.kr của bạn'
+    },
+    ja: {
+      sumKicker: 'AI NOTE',
+      sumTitle: 'AI状況の整理',
+      sumSituation: '状況',
+      sumSummary: '要点',
+      sumNext: 'やること',
+      sumWhen: '{when}に残したメモ',
+      copySum: '整理版をコピー',
+      copyRaw: '原文をコピー',
+      copyShort: 'コピー',
+      copiedSum: '整理版をコピーしました — メールやチャットに貼り付けできます',
+      copiedRaw: '原文をコピーしました',
+      copyFail: 'コピーできませんでした — 長押しで選択してください',
+      copyEmpty: 'コピーする内容がありません',
+      pinOff: '⭐ 重要保存',
+      pinOn: '★ 保存済み',
+      pinOffShort: '★ 保存',
+      pinOnShort: '★ 重要',
+      pinToast: '重要メモに保存しました — 一覧の先頭に並びます',
+      unpinToast: '重要保存を解除しました',
+      pinEmpty: '重要保存したメモはありません。メモを開いて ★ 保存を押してください。',
+      filterAll: 'すべて',
+      filterPin: '重要メモ',
+      mineFilterAria: 'メモを選ぶ',
+      foldTitle: 'AI判断6段階 · PPR資産を見る',
+      foldSub: '自動で埋めた草案 — 必要なときだけ開いてください',
+      pprDraftTitle: 'PPR草案',
+      pprDraftAuto: 'AI自動補完',
+      pprDraftNone: '（まだなし）',
+      pprConfirm: 'PPRで確定',
+      pprNeedBasis: 'メモに基準が書かれていません — 下に一行で書いてください。',
+      proAssetCta: 'PROの分身に資産としてつなぐ',
+      proAssetHint: '判断事例{cases}件 · PPRルール{ppr}個が pro.aidodo.kr の分身につながります'
+    },
+    zh: {
+      sumKicker: 'AI NOTE',
+      sumTitle: 'AI 情况整理',
+      sumSituation: '情况',
+      sumSummary: '要点',
+      sumNext: '待办',
+      sumWhen: '{when}留下的备忘',
+      copySum: '复制整理版',
+      copyRaw: '复制原文',
+      copyShort: '复制',
+      copiedSum: '已复制整理版 — 可粘贴到邮件或聊天',
+      copiedRaw: '已复制原文',
+      copyFail: '复制失败 — 请长按选择',
+      copyEmpty: '没有可复制的内容',
+      pinOff: '⭐ 重要保存',
+      pinOn: '★ 已保存',
+      pinOffShort: '★ 保存',
+      pinOnShort: '★ 重要',
+      pinToast: '已保存为重要备忘 — 排在列表最前面',
+      unpinToast: '已取消重要保存',
+      pinEmpty: '还没有重要备忘。展开一条备忘，按 ★ 保存。',
+      filterAll: '全部',
+      filterPin: '重要备忘',
+      mineFilterAria: '选择备忘',
+      foldTitle: 'AI 判断六步 · PPR 资产',
+      foldSub: '已自动填好 — 需要时再展开',
+      pprDraftTitle: 'PPR 草稿',
+      pprDraftAuto: 'AI 自动补全',
+      pprDraftNone: '（还没有）',
+      pprConfirm: '确认为 PPR',
+      pprNeedBasis: '备忘里没有写出依据 — 请在下面写一行。',
+      proAssetCta: '连接为 PRO 分身的资产',
+      proAssetHint: '{cases} 个判断案例 · {ppr} 条 PPR 规则会进入你的 pro.aidodo.kr 分身'
+    }
+  };
+  Object.keys(DYN_ADD9).forEach(function (l) {
+    if (!DYN[l]) DYN[l] = {};
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(DYN_ADD9[l]).forEach(function (k) {
+      DYN[l][k] = DYN_ADD9[l][k];
+      DICT[l][k] = DYN_ADD9[l][k];
     });
   });
 

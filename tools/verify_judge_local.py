@@ -107,6 +107,13 @@ def cells(page):
     return page.eval_on_selector_all(".jcell", "els => els.map(e => e.innerText.replace(/\\n/g,' '))")
 
 
+def open_fold(page):
+    """판단 6단계는 기본 접힘 — 6칸·추가 질문을 읽거나 입력하려면 먼저 펼친다."""
+    if page.locator("[data-jfold]").count() and page.get_attribute("[data-jfold]", "aria-expanded") != "true":
+        page.click("[data-jfold]")
+        page.wait_for_timeout(250)
+
+
 def run_example(page, ex):
     page.evaluate("() => localStorage.removeItem('showcase.memos.v1')")
     page.reload(wait_until="load")
@@ -115,6 +122,7 @@ def run_example(page, ex):
     page.click("#goBtn")
     page.wait_for_selector(".jcard", timeout=8000)
     page.wait_for_timeout(450)
+    open_fold(page)
 
 
 LANGS = ("ko", "en", "vi", "ja", "zh")
@@ -329,6 +337,7 @@ with sync_playwright() as p:
     page.click("#goBtn")
     page.wait_for_selector(".jcard")
     page.wait_for_timeout(500)
+    open_fold(page)
     page.fill("#jawInput", "약속이 먼저")
     page.click("#jawGo")
     page.wait_for_timeout(500)

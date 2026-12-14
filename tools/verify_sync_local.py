@@ -158,6 +158,13 @@ def wait_count(page, n, timeout=3000):
         return False
 
 
+def open_fold(page):
+    """판단 6단계는 기본 접힘 — 입력창을 쓰려면 먼저 펼친다."""
+    if page.locator("[data-jfold]").count() and page.get_attribute("[data-jfold]", "aria-expanded") != "true":
+        page.click("[data-jfold]")
+        page.wait_for_timeout(250)
+
+
 def overflow(page):
     return page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
 
@@ -189,7 +196,7 @@ with sync_playwright() as p:
     check(dt < 400, "A · 저장 → 목록 표시 %dms (640ms 지연 없음)" % dt)
     check(page.locator("#result .rthinking").count() == 0, "A · 대기 애니메이션(.rthinking) 없음")
     check(page.locator("#result .jcell").count() >= 6, "A · 저장 직후 6칸 카드 표시 (%d칸)" % page.locator("#result .jcell").count())
-    check(page.inner_text("#result").find("01") >= 0, "A · 카드 첫 칸(01) 즉시 표시")
+    check(page.eval_on_selector(".jgrid", "e => e.textContent").find("01") >= 0, "A · 카드 첫 칸(01) 즉시 표시(접힌 6칸에 이미 채워짐)")
     check("1" in page.inner_text("#mineCount"), "A · 건수 1 반영 (%r)" % page.inner_text("#mineCount"))
     check(m.posts("/v1/showcase/entries") == [], "A · 미로그인은 서버로 보내지 않음")
     check(overflow(page) == 0, "A · 1440 가로 넘침 0 (%d)" % overflow(page))
@@ -314,6 +321,8 @@ with sync_playwright() as p:
     page.wait_for_selector("#syncChip[data-state='member']", timeout=5000)
     page.fill("#memoText", "오후 3시에 원두가 2잔 남았는데 단체 예약 6명이 있었다. 예약 몫을 먼저 뗐다.")
     page.click("#goBtn")
+    page.wait_for_selector(".jcard", timeout=4000)
+    open_fold(page)
     page.wait_for_selector("#jawInput", timeout=2000)
     page.click("#jawInput")
     page.type("#jawInput", "약속이 먼저라고 봤다", delay=15)
@@ -341,6 +350,8 @@ with sync_playwright() as p:
     page.wait_for_selector("#syncChip[data-state='member']", timeout=5000)
     page.fill("#memoText", "오후 3시에 원두가 2잔 남았는데 단체 예약 6명이 있었다. 예약 몫을 먼저 뗐다.")
     page.click("#goBtn")
+    page.wait_for_selector(".jcard", timeout=4000)
+    open_fold(page)
     page.wait_for_selector("#jawInput", timeout=2000)
     page.fill("#jawInput", "매출보다 예약한 손님과의 약속이 먼저였다")
     dt = page.evaluate("""() => new Promise(res => {
