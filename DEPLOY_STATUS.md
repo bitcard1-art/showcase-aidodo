@@ -1,5 +1,15 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — 안드로이드 3종 APK 크롬 직접 다운로드 페이지 `/apk/` (커밋 c0ee03f)
+
+- **목적**: 폰에서 채팅으로 받은 APK가 삼성 내 파일/다운로드 폴더에 보이지 않아 설치를 못 하던 문제 → 크롬에서 눌러 바로 내려받는 전용 페이지.
+- **파일**: `apk/index.html` + `apk/AIDODO-showcase-1.0.0-debug.apk`(8,112,904B) · `apk/AIDODO-kamf-1.0.0-debug.apk`(11,956,638B) · `apk/AIDODO-pro-1.0.0-debug.apk`(22,689,177B). 원본은 `downloads/aidodo-apk-20261214/`.
+- **화면**: 모바일 390px 기준 카드 3장 — SHOWCASE 7.7MB · KAMF 11.4MB · PRO 21.6MB, 각 `download` 속성 링크(56px 버튼), `noindex,nofollow`, 디버그 빌드 고지, “출처를 알 수 없는 앱 허용”·Play 프로텍트 [무시하고 설치]·삼성 내 파일 대신 크롬 다운로드 목록 안내 4단계, 인앱 브라우저에서 열렸을 때 크롬으로 열기 안내, SHA-256 3개. 자체 CSS(공통 자산 미변경 → 캐시 버전 올릴 필요 없음).
+- **배포 경로**: 이 저장소는 **GitHub Pages(main / root)** 로 서빙된다(Cloudflare Pages 아님, `server: GitHub.com`). `git push origin main` → `/apk/` 는 404 였다가 약 50초 뒤 200.
+- **검증**: 로컬 `tools/verify_apk_local.py` **45/45** (index·3 APK HEAD 200·Content-Length 일치, 390/1440 버튼 3개·`download` 속성·탭 높이 56px·문구·가로 넘침 0·콘솔 에러 0), 라이브 `tools/verify_apk_live.py` **13/13** (`/apk` → `/apk/` 200, noindex, 390/1440 렌더, **실제 클릭 다운로드** `AIDODO-showcase-1.0.0-debug.apk` 8,112,904B). `curl` GET: 3개 모두 **200 · `application/vnd.android.package-archive` · Content-Length 정확 · SHA-256 원본 일치**.
+- **참고**: `sw.js` 는 navigate 요청을 network-first 로 처리하므로 `/apk/` 도 항상 네트워크에서 받는다(오프라인 셸 키 `/` 에 마지막 navigate 응답이 덮어써지는 기존 동작은 그대로).
+- **스크린샷**: `screenshots/apk-2026-12-14/apk-390.png` · `apk-1440.png` · `live-apk-390.png` · `live-apk-1440.png`.
+
 ## 2026-12-13 — 첫 화면 「공개 판단 사례」 피드 6건 · 「오늘의 내 판단 리포트」 (커밋 c81cc37·d737f95 · 자산 f1)
 
 - **공개 판단 사례 피드**: 메모 입력창 바로 아래 `#feed` — 로그인·입력 없이 읽는 카드 **6건**(창업·매장 2 / 직장·이직 1 / 계약·협상 1 / 소비·생활 1 / 가족·주거 1). 카드마다 **상황 · 내 기준 · 포기한 것 · 고른 선택(강조) · 이유 · 추천 대상** 6칸. 데이터는 새 자산 `assets/cases.js`(`window.SHOWCASE_CASES`)에 ko/en/vi/ja/zh 5개국어로 분리.
