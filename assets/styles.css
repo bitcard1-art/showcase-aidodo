@@ -1491,3 +1491,78 @@ html[data-lang="zh"] .fc-dl{grid-template-columns:60px minmax(0,1fr)}
   .rep-line{font-size:13.4px}
   .rep-go{width:100%;justify-content:center}
 }
+
+/* ═══════════════════════════════════════════════════════════
+   2026-12-14 · 폰 가독성(≤640px) · 터치 44~48px · 앱 안전영역
+   · 앱(안드로이드 WebView)에서 상태바·내비게이션바가 헤더·푸터·서랍을 덮지 않도록
+     env(safe-area-inset-*) 을 반영한다. (네이티브 여백과 함께 이중 안전장치, 0px 이면 무영향)
+   ═══════════════════════════════════════════════════════════ */
+
+/* 푸터 사업자 정보 — 한 덩어리, 줄바꿈만 반응형 */
+.foot-biz{margin-top:10px;font-size:11.5px;line-height:1.75;color:var(--muted);word-break:keep-all}
+.foot-biz a{text-decoration:underline;text-underline-offset:2px}
+.foot-biz a:hover{color:var(--green)}
+
+/* 앱 안전영역 */
+.hdr{padding-top:env(safe-area-inset-top,0px)}
+main{padding-bottom:env(safe-area-inset-bottom,0px)}
+.foot{padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.dm-sheet{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+
+@media (max-width:640px){
+  /* 1) 본문·보조 문구를 1~2px 키운다 */
+  body{font-size:16.5px}
+  .mtext{font-size:15.5px}
+  .mwhen{font-size:12.5px}
+  .mmeta span{font-size:12.5px}
+  .mine{margin-top:34px}
+  .mine-head b{font-size:15px}
+  .mine-head span,.mine-empty{font-size:13.5px}
+  .mine-clear,.mdel,.medit{font-size:12.5px}
+  .mlist .mrow{padding:15px 2px}
+  .ex{font-size:13px;padding:7px 12px}
+  .go{font-size:15px;min-height:52px}
+  .sync-line{font-size:12.5px;padding:8px 12px}
+  .sync-chip{font-size:11px}
+  .sync-btn{font-size:12.5px}
+  .page-note{font-size:12.5px}
+  .ppr-hint,.ppr-empty{font-size:13.5px}
+  .foot-top{font-size:13px}
+  .foot-biz{font-size:12.5px}
+  .foot-links{gap:4px 16px}
+  .foot-links a{display:inline-flex;align-items:center;min-height:40px}
+
+  /* 2) 상단 헤더(메뉴·언어·로그인) 터치 영역 48px 이상 */
+  .hdr-in{padding:8px 14px;gap:8px}
+  .menu-btn{width:48px;height:48px;border-radius:14px}
+  .menu-btn svg{width:22px;height:22px}
+  .brand-name{font-size:15px}
+  .hdr-right{gap:8px}
+  .lang-dd{height:46px;min-width:52px;padding:0 10px;gap:6px}
+  .lang-dd-ic{width:16px;height:16px}
+  .lang-dd-code{font-size:12.5px}
+
+  /* 3) 서랍(☰) 메뉴 — 손가락으로 누르기 쉽게 큼직하게 */
+  .drawer{width:min(90vw,380px);padding-left:12px;padding-right:12px}
+  .drawer-head{padding:6px 6px 12px}
+  .drawer-head b{font-size:18px}
+  .drawer-x{width:46px;height:46px;border-radius:12px}
+  .drawer-x svg{width:20px;height:20px}
+  .drawer-lbl{font-size:11.5px;padding:16px 8px 6px}
+  .dnav{min-height:60px;padding:12px 10px;gap:12px}
+  .dnav-ic{width:38px;height:38px;font-size:17px;border-radius:11px}
+  .dnav-tx b{font-size:15px}
+  .dnav-tx span{font-size:12.5px}
+  .dnav.is-small{padding:11px 10px}
+  .dnav.is-small .dnav-ic{width:34px;height:34px;font-size:15px}
+  .dnav.is-small .dnav-tx b{font-size:14.5px}
+  .drawer-note{font-size:12px;padding-top:14px}
+  .drawer-acct{min-height:64px;padding:12px}
+}
+
+/* 앱 챗봇 버튼이 서랍(☰) 항목을 가리지 않게 — 서랍이 열려 있는 동안만 숨긴다 */
+body:has(.side-drawer.is-open) [data-aidodo-cs],
+body:has(.drawer.is-open) [data-aidodo-cs],
+body:has(.site-drawer.on) [data-aidodo-cs]{display:none!important}

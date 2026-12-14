@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261213lang">
+<link rel="stylesheet" href="assets/styles.css?v=20261214layout">
 
 <script type="application/ld+json">
 {
@@ -98,12 +98,6 @@
       <span class="brand-name">SHOWCASE</span>
       <span class="brand-sub">AIDODO</span>
     </a>
-    <nav class="tabs" role="tablist" aria-label="메뉴" data-i18n-aria="navAria">
-      <button type="button" class="tab is-on" role="tab" aria-selected="true" data-view="memo" data-i18n="navMemo">메모하기</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-view="cases" data-i18n="navCases">무엇을 골랐나</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-view="money" data-i18n="navMoney">어떻게 돈이 되나?</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-view="later" data-i18n="navLater">나중에 어떻게 쓰나?</button>
-    </nav>
     <div class="hdr-right">
       <label class="lang-dd" title="언어 선택 · Language">
         <svg class="lang-dd-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.2 2.3 3.3 5.1 3.3 8.2s-1.1 5.9-3.3 8.2c-2.2-2.3-3.3-5.1-3.3-8.2s1.1-5.9 3.3-8.2Z"/></svg>
@@ -192,6 +186,26 @@
       <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
   </nav>
+  <p class="drawer-lbl" data-i18n="drawerGroupMore">오늘</p>
+
+  <button type="button" class="dnav" data-view="digest">
+    <span class="dnav-ic" aria-hidden="true">🗂️</span>
+    <span class="dnav-tx">
+      <b data-i18n="reportTitle">오늘의 내 판단 리포트</b>
+      <span data-i18n="drawerDigestSub">남긴 메모에서 반복되는 기준과 내 PPR 규칙을 모아 봅니다</span>
+    </span>
+    <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+
+  <button type="button" class="dnav" data-view="benefits">
+    <span class="dnav-ic" aria-hidden="true">🎁</span>
+    <span class="dnav-tx">
+      <b data-i18n="promoTitle">오늘의 연결 · 혜택</b>
+      <span data-i18n="drawerBenefitsSub">내 기록과 맞는 미션 · 연결된 서비스</span>
+    </span>
+    <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+
   <a class="drawer-acct" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-aidodo-drawer-link>
     <span class="da-ic" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0114.4 0"/></svg>
@@ -210,7 +224,6 @@
 <!-- ═══════════════ 1 · 메모 ═══════════════ -->
 <section class="view is-on" data-view="memo" id="view-memo">
   <div class="wrap">
-    <p class="proto-top" data-i18n="protoTop"><b>화면 프로토타입입니다.</b> 지금 보시는 정리·일기·판단 기록은 이 화면에서 규칙 기반으로 만든 결과이고, 정식 서비스는 기록마다 본인이 확인해 확정합니다. 로그인하지 않으면 메모와 사진은 이 브라우저에만 저장됩니다.</p>
     <!-- 필수 3종(생년월일·지역·성별) 미입력 — 기업 매칭 전 선입력 안내 -->
     <section class="req-gate" id="memoGate" hidden>
       <span class="rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5M12 17h.01"/><path d="M10.3 3.9L2.6 17.4A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3.1L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span>
@@ -218,14 +231,6 @@
       <a class="rg-cta" href="#profile" data-i18n="gateCta">3가지 채우고 매칭 받기 →</a>
     </section>
 
-    <div class="hero-line">
-      <p class="kicker" data-i18n="memoKicker">MEMO FIRST</p>
-      <h1 data-i18n="memoH1">나는 메모만 한다.<br>뒤에서 일하는 건 <em>쇼케이스</em>가 한다.</h1>
-      <p class="lead" data-i18n="memoLead">무엇을 봤고, 무엇을 했고, 왜 그랬는지. 한 줄이면 됩니다.<br><b>사진 한 장, 말 한마디면 하루 일기까지 쇼케이스가 씁니다.</b></p>
-      <button type="button" class="hero-jump" id="heroJump" data-go-view="cases">
-        <span data-i18n="heroJump">예시 판단 사례 6건 먼저 읽기 →</span>
-      </button>
-    </div>
 
     <!-- KAMF → 오늘 일기 · kamf.aidodo.kr에서 매장 방문·리뷰를 남긴 뒤 넘어온 기록 (?from=kamf&store=&summary=) -->
     <section class="kamf-in" id="kamfIn" hidden>
@@ -284,10 +289,6 @@
       <input type="file" id="photoInput" accept="image/*" hidden>
     </form>
 
-    <p class="memo-note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8.4 10.5V8a3.6 3.6 0 017.2 0v2.5"/></svg>
-      <span id="memoNoteTx" data-i18n="memoNote">입력한 내용은 서버로 보내지 않습니다 · 이 브라우저에만 저장됩니다</span>
-    </p>
 
     <p class="sync-line" id="syncLine">
       <span class="sync-chip" id="syncChip">미로그인</span>
@@ -305,12 +306,60 @@
       <a class="vt-cta" href="#profile" data-i18n="valueTipCta">기초정보 채우기 →</a>
     </section>
 
-    <!-- ══ 공개 판단 사례 제목만 남기고 본문은 메뉴(cases)로 이동 ══ -->
-    <a class="feed-teaser" id="feedTeaser" href="#cases">
-      <span class="ft-title" data-i18n="feedTitle">무엇을 포기하고 <em>무엇을 골랐나</em></span>
-      <span class="ft-go" data-i18n="feedTeaserGo">6건 보기 →</span>
-    </a>
 
+
+    <div class="result" id="result" aria-live="polite" hidden></div>
+
+    <section class="mine" aria-labelledby="mineTitle">
+      <div class="mine-head">
+        <b id="mineTitle" data-i18n="mineTitle">내 메모</b>
+        <span id="mineCount"></span>
+        <button type="button" class="mine-clear" id="mineClear" hidden data-i18n="mineClear">전부 지우기</button>
+      </div>
+      <ul class="mlist" id="memoList"></ul>
+      <p class="mine-empty" id="mineEmpty" data-i18n="mineEmpty">아직 없습니다. 한 줄이면 충분합니다.</p>
+    </section>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════ 1c · 오늘의 정리 (햄버거 메뉴 ☰) ═══════════════ -->
+<section class="view" data-view="digest" id="view-digest">
+  <div class="wrap">
+    <!-- ══ 오늘의 내 판단 리포트 — 남긴 메모에서 반복되는 기준만 세어 1장으로 정리한다 ══ -->
+    <section class="report" id="report" aria-labelledby="repTitle">
+      <div class="rep-head">
+        <p class="kicker" data-i18n="reportKicker">TODAY’S REPORT</p>
+        <b id="repTitle" data-i18n="reportTitle">오늘의 내 판단 리포트</b>
+        <span class="rep-count" id="repCount"></span>
+      </div>
+      <div class="rep-card" id="repCard"></div>
+    </section>
+
+    <!-- AI 판단 카드의 질문에 답하면 그 기록의 PPR 규칙(판단 기준)으로 확정되어 여기에 쌓인다. -->
+    <section class="ppr" id="pprSection" aria-labelledby="pprTitleEl">
+      <div class="ppr-head">
+        <b id="pprTitleEl" data-i18n="pprTitle">내 PPR 규칙</b>
+        <span id="pprCount"></span>
+      </div>
+      <p class="ppr-hint" data-i18n="pprHint">PPR은 “이런 상황에서는 이렇게 판단한다”는 나만의 규칙입니다.</p>
+      <ul class="ppr-ul" id="pprList"></ul>
+      <p class="ppr-empty" id="pprEmpty" data-i18n="pprEmpty">아직 없습니다. 판단 카드의 질문에 한 줄 답하면 여기에 쌓입니다.</p>
+      <div class="ppr-pro" id="pprPro" hidden>
+        <a class="ppr-pro-cta" data-pro-link href="https://pro.aidodo.kr/" target="_blank" rel="noopener">
+          <span data-i18n="pprProCta">내 판단으로 PRO 초안 만들기</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </a>
+        <span class="ppr-pro-hint" id="pprProHint"></span>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ═══════════════ 1d · 오늘의 연결·혜택 (햄버거 메뉴 ☰) ═══════════════ -->
+<section class="view" data-view="benefits" id="view-benefits">
+  <div class="wrap">
     <section class="promo" id="promo" aria-labelledby="promoTitle" aria-roledescription="carousel">
       <div class="promo-head">
         <b id="promoTitle" data-i18n="promoTitle">오늘의 연결 · 혜택</b>
@@ -342,46 +391,6 @@
         <span aria-hidden="true">·</span>
         <a href="https://aidodo.kr/" target="_blank" rel="noopener">aidodo.kr</a>
       </p>
-    </section>
-
-    <div class="result" id="result" aria-live="polite" hidden></div>
-
-    <section class="mine" aria-labelledby="mineTitle">
-      <div class="mine-head">
-        <b id="mineTitle" data-i18n="mineTitle">내 메모</b>
-        <span id="mineCount"></span>
-        <button type="button" class="mine-clear" id="mineClear" hidden data-i18n="mineClear">전부 지우기</button>
-      </div>
-      <ul class="mlist" id="memoList"></ul>
-      <p class="mine-empty" id="mineEmpty" data-i18n="mineEmpty">아직 없습니다. 한 줄이면 충분합니다.</p>
-    </section>
-
-    <!-- ══ 오늘의 내 판단 리포트 — 남긴 메모에서 반복되는 기준만 세어 1장으로 정리한다 ══ -->
-    <section class="report" id="report" aria-labelledby="repTitle">
-      <div class="rep-head">
-        <p class="kicker" data-i18n="reportKicker">TODAY’S REPORT</p>
-        <b id="repTitle" data-i18n="reportTitle">오늘의 내 판단 리포트</b>
-        <span class="rep-count" id="repCount"></span>
-      </div>
-      <div class="rep-card" id="repCard"></div>
-    </section>
-
-    <!-- AI 판단 카드의 질문에 답하면 그 기록의 PPR 규칙(판단 기준)으로 확정되어 여기에 쌓인다. -->
-    <section class="ppr" id="pprSection" aria-labelledby="pprTitleEl">
-      <div class="ppr-head">
-        <b id="pprTitleEl" data-i18n="pprTitle">내 PPR 규칙</b>
-        <span id="pprCount"></span>
-      </div>
-      <p class="ppr-hint" data-i18n="pprHint">PPR은 “이런 상황에서는 이렇게 판단한다”는 나만의 규칙입니다.</p>
-      <ul class="ppr-ul" id="pprList"></ul>
-      <p class="ppr-empty" id="pprEmpty" data-i18n="pprEmpty">아직 없습니다. 판단 카드의 질문에 한 줄 답하면 여기에 쌓입니다.</p>
-      <div class="ppr-pro" id="pprPro" hidden>
-        <a class="ppr-pro-cta" data-pro-link href="https://pro.aidodo.kr/" target="_blank" rel="noopener">
-          <span data-i18n="pprProCta">내 판단으로 PRO 초안 만들기</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
-        </a>
-        <span class="ppr-pro-hint" id="pprProHint"></span>
-      </div>
     </section>
   </div>
 </section>
@@ -919,42 +928,12 @@
       <nav class="foot-links" aria-label="푸터 링크" data-i18n-aria="footLinksAria">
         <a href="privacy.html" data-i18n="bizPrivacy">개인정보처리방침</a>
         <a href="terms.html" data-i18n="bizTerms">이용약관</a>
+        <a href="https://cloud.aidodo.kr/account/delete/" target="_blank" rel="noopener" data-i18n="footDelete">계정·개인정보 삭제</a>
         <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-i18n="footAccount">내 계정</a>
-        <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98" data-i18n="footDelete">계정·개인정보 삭제 문의</a>
-        <a href="llms.txt">llms.txt</a>
-        <a href="robots.txt">robots.txt</a>
-        <a href="mailto:ydlee@krsys.net">문의 · ydlee@krsys.net</a>
-        <a href="tel:+82215447668">02-1544-7668</a>
-        <a href="https://panc.krsys.net/" target="_blank" rel="noopener">판크(PANC) 명함</a>
-        <a href="https://geo.aidodo.kr/" target="_blank" rel="noopener">geo.aidodo.kr · AI 검색 진단</a>
-        <a href="https://www.krsys.net" target="_blank" rel="noopener">www.krsys.net</a>
+        <a href="https://panc.krsys.net/" target="_blank" rel="noopener">판크(PANC)</a>
       </nav>
     </div>
-    <p class="foot-proto"><b data-i18n="footProtoB">화면 프로토타입입니다.</b> <span data-i18n="footProto">로그인하지 않으면 메모와 사진은 이 브라우저에만 저장되고, 로그인하면 내 계정에 동기화되어 기기 간에 함께 보입니다(언제든 내보내기·삭제 가능). 쇼케이스의 정리와 하루 일기는 지금 이 화면에서 규칙 기반으로 쓴 결과이며, 실제 서비스는 기록마다 본인이 확인해 확정합니다.</span></p>
-    <details class="eco">
-      <summary data-i18n="ecoSummary">관련 사이트 · AIDODO 10개 사이트</summary>
-      <div class="eco-grid">
-        <a href="https://aidodo.kr/" target="_blank" rel="noopener">aidodo.kr</a>
-        <a href="https://axc.aidodo.kr/" target="_blank" rel="noopener">axc.aidodo.kr</a>
-        <a href="https://pro.aidodo.kr/" target="_blank" rel="noopener">pro.aidodo.kr</a>
-        <a href="https://b2b.aidodo.kr/" target="_blank" rel="noopener">b2b.aidodo.kr</a>
-        <a href="https://cloud.aidodo.kr/" target="_blank" rel="noopener">cloud.aidodo.kr</a>
-        <a href="https://bpo.aidodo.kr/" target="_blank" rel="noopener">bpo.aidodo.kr</a>
-        <a href="https://pay.aidodo.kr/" target="_blank" rel="noopener">pay.aidodo.kr</a>
-        <a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener">kamf.aidodo.kr</a>
-        <a href="https://geo.aidodo.kr/" target="_blank" rel="noopener">geo.aidodo.kr</a>
-      </div>
-    </details>
-    <p class="foot-proto" style="border:0;background:transparent;padding:8px 0 0">© 2026 주식회사 케이알시스 · KRSYS Inc. · 02-1544-7668</p>
-    <!-- 사업자 정보 · 이용약관 · 개인정보처리방침 (AIDODO 공통) -->
-    <div class="biz" id="biz-info" aria-label="사업자 정보">
-      <p class="biz-name" data-i18n="bizName">주식회사 케이알시스 (KRSYS Inc.) · 대표이사 이영도</p>
-      <p class="biz-line" data-i18n="bizReg">사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호</p>
-      <p class="biz-line" data-i18n="bizAddr">경기도 광명시 하안로 60, B동 1008호 (소하동, 광명테크노파크)</p>
-      <p class="biz-line"><span data-i18n="bizContact">대표전화 02-1544-7668 · 이메일 ydlee@krsys.net</span> · <a href="https://www.krsys.net" target="_blank" rel="noopener">www.krsys.net</a></p>
-      <p class="biz-line" data-i18n="bizDeleteLine">계정·개인정보 삭제 문의 <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정(/account/)</a></p>
-      <p class="biz-links"><a href="/terms.html" data-i18n="bizTerms">이용약관</a><span class="sep" aria-hidden="true">·</span><a href="/privacy.html" data-i18n="bizPrivacy">개인정보처리방침</a><span class="sep" aria-hidden="true">·</span><a href="#biz-info" data-i18n="bizInfo">사업자 정보</a></p>
-    </div>
+    <p class="foot-biz">주식회사 케이알시스 (KRSYS Inc.) · 대표 이영도 · 사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호 · 경기도 광명시 하안로 60, B동 1008호 · 02-1544-7668 · <a href="mailto:ydlee@krsys.net">ydlee@krsys.net</a> · © 2026 KRSYS Inc.</p>
   </div>
 </footer>
 
@@ -969,14 +948,15 @@
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
 <script src="assets/i18n.js?v=20261213lang"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261213lang"></script>
+<script src="assets/app.js?v=20261214layout"></script>
 <script>
 /* 로그인 버튼 글자 라벨 — 좁은 화면(430px 이하)에서도 '로그인'을 유지한다 (T06) */
 (function () {
   var host = document.getElementById('aidodoAccount');
   if (!host) return;
-  var css = "@media (max-width:430px){:host([data-aidodo-site='showcase']) .aw-btn{padding:0 9px;gap:0;}" +
-    ":host([data-aidodo-site='showcase']) .aw-lbl{display:inline;font-size:12px;letter-spacing:0;}" +
+  var css = ":host([data-aidodo-site='showcase']) .aw-btn{min-height:46px;min-width:46px;}" +
+    "@media (max-width:430px){:host([data-aidodo-site='showcase']) .aw-btn{padding:0 9px;gap:0;}" +
+    ":host([data-aidodo-site='showcase']) .aw-lbl{display:inline;font-size:13px;letter-spacing:0;}" +
     ":host([data-aidodo-site='showcase']) .aw-ico{display:none;}}";
   var tries = 0;
   (function paint() {
