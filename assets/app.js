@@ -1849,17 +1849,18 @@
     var w = fmtWhen(rec.ts, lang());
     var isAi = an && an.source === 'ai';
     var text = String(rec.text || '').trim();
-    var situation;
-    if (isAi && d.situation) {
-      situation = d.situation;
-    } else {
-      var refs = (composeSituation(rec).refs || []).slice(0, 3);
-      situation = t('sumWhen', { when: w.date + ' ' + w.clock }) + (refs.length ? ' · ' + refs.join(' · ') : '');
-    }
     var summary = '';
     if (isAi && d.summary) summary = d.summary;
     if (!summary) summary = clip(sentences(text).slice(0, 2).join(sp()), 180) || t('photoOnlyShort');
 
+    var refs = (composeSituation(rec).refs || []).slice(0, 3);
+    var timeLine = t('sumWhen', { when: w.date + ' ' + w.clock }) + (refs.length ? ' · ' + refs.join(' · ') : '');
+    var situation = timeLine;
+    if (isAi && d.situation) {
+      /* AI 가 상황에 핵심 문장을 그대로 되풀이하면 같은 말을 두 번 보이지 않는다 */
+      var cut = String(d.situation).slice(0, 24);
+      if (!cut || String(summary).indexOf(cut) !== 0) situation = d.situation;
+    }
     var next = '';
     if (isAi && d.next && d.next.length) next = d.next.join(' · ');
     if (!next) {
