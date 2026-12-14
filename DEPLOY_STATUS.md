@@ -1,5 +1,20 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — 저장 즉시 반영 · 자동 동기화(탭 복귀·15초·탭 간) · 음성 전사 폴백 (커밋 5046cf3 · 자산 `?v=20261214sync`)
+
+- **제보**: ① 글을 써도 목록에 바로 안 뜨고 한참 뒤에야 보임 ② 기기·창 간 동기화 안 됨 ③ 마이크로 입력이 안 됨 ④ 판단 6단계·추가 질문 입력도 몇 초 늦고 입력이 끊김.
+- **즉시 반영**: `submitMemo()` 의 인위적 `setTimeout(..., 640)` 을 없애고, 저장 즉시 `memos.unshift` → `saveMemos()` → `renderList()` → `renderMyNote()` → `renderResult(rec)` 를 실행한다. 6칸 카드는 로컬 분석으로 그 자리에서 뜨고, Gemini 분석은 뒤에서 돌다가 도착하면 `renderResult` 로 카드·출처 칩만 갱신한다(로컬 실측 29~133ms).
+- **세션 확인 전 기록**: 세션 probe 결과를 `sessionKnown` 으로 구분한다. 확인 전에 쓴 메모·PPR 답은 `queueOp(..., hold)` 로 큐에 담아 **로그인으로 확인되는 즉시**(`startSync` → `flushQueue`) 서버로 올라가고, **진짜 미로그인으로 확인되면** `dropHeldOps()` 로 큐에서 빼 이 기기에만 남긴다.
+- **자동 동기화**: `visibilitychange`·`window.focus` 복귀 시 3초 쿨다운으로 `flushQueue()+pull(0)`, 탭이 보이는 동안 **15초마다** 가벼운 pull(회원만), 같은 브라우저의 다른 탭 저장은 `storage` 이벤트로 즉시 다시 읽어 렌더한다(메모·기초정보·PPR·지갑). `applyPull` 변경 시 상태줄(`refreshSyncBar`)·달력(`renderCal`, 달력 화면일 때)까지 갱신. `startSync` 의 `syncing` 잠금은 20초가 지나면 풀리게 해 끊긴 요청이 동기화를 영구히 막지 않게 했다.
+- **판단 6단계·추가 질문 입력**: `renderResult()` 가 같은 기록을 다시 그릴 때 `#jawInput` 에 포커스가 있으면 **기존 폼 노드를 그대로 옮겨** 입력값·커서·모바일 키보드가 유지되게 했다(AI 응답이 1.4초 뒤 도착해도 포커스·커서 3→3 유지 확인). PPR 답 저장은 즉시 `renderPprList()`·`renderResult()`·`renderReport()` 에 반영하고 `pushPpr()` 를 바로 호출하며, 다른 기기에서 온 PPR 규칙도 `applyPull` 에서 즉시 목록·카드에 반영한다.
+- **음성 입력 폴백**: `SpeechRecognition` 이 없거나 이 기기에서 실패(`not-allowed`·`network`·`audio-capture` 등)하면 `MediaRecorder` 로 녹음(최대 60초, `#voiceBtn.is-rec`) → `FileReader` data URL → `POST ${API}/v1/showcase/transcribe` `{ audio, lang }` → `{ ok, text }` 의 `text` 를 메모창에 이어 붙인다. `text` 가 비면 `voiceNoSpeech`, 실패(400/413/429/5xx)면 `voiceFail`, 마이크 권한 거부(`NotAllowedError`)면 `voiceMicDenied`, `getUserMedia`/`MediaRecorder` 자체가 없을 때만 `voiceUnsupported`. 문구는 5개국어(`i18n.js` `DYN_ADD7` — `voiceRec`·`voiceTranscribing`·`voiceFail`·`voiceMicDenied`·`voiceDone`).
+- **자산**: `app.js`·`i18n.js` `?v=20261214sync`, `sw.js` `showcase-shell-v2026-12-14sync`(SHELL 도 같은 쿼리로 정리).
+- **검증(로컬 `tools/verify_sync_local.py` 신규 · 45/45)**: 저장→목록 43ms(미로그인)/29ms(회원), `.rthinking` 없음, 6칸 즉시, 회원 저장 직후 POST·본문 일치, 세션 확인 전 저장→확인 직후 전송·큐 비움, 게스트 확인 시 큐 제거·로컬 유지, 두 탭 storage 즉시 반영, focus 복귀 21ms 반영·연속 focus 요청 0(3초 쿨다운), 15초 주기 pull 14.2초 반영, AI 1.4초 지연에도 `#jawInput` 포커스/값/커서 유지·카드 AI 갱신, PPR 답 저장 2ms 반영·`meta.ppr` 전송, 다른 기기 PPR pull 반영, SR 없이 녹음→전사→메모 반영(`data:audio/webm` · `lang`), 마이크 없음 안내, 390·1440 넘침 0·콘솔 에러 0.
+- **검증(라이브 `tools/verify_sync_live.py` 신규 · 27/27)**: 배포 index 가 `?v=20261214sync` 를 가리키고 `sw.js` 캐시가 `showcase-shell-v2026-12-14sync`, 실서버 저장→목록 **40ms**, 6칸 카드·대기 애니메이션 없음, 두 탭(390) 즉시 반영, 회원(모의) 저장 직후 POST·focus 복귀 반영, AI 지연에도 입력창 유지, **실서버 `POST /v1/showcase/transcribe` 200**(`model: gemini-2.5-flash`, `bytes: 15550`, `text: "안녕."` — 합성음 입력), 390 넘침 0.
+- **회귀**: `tools/verify_judge_local.py` **210/210**(PPR 목록이 ☰ '오늘의 정리'(#digest) 화면으로 옮겨진 12-14 레이아웃에 맞춰 삭제·PRO 구간에서 그 화면으로 이동하는 2줄만 보정). `tools/verify_feed_local.py` 는 **12-14 레이아웃 변경 전부터** 실패한다(사례 칩이 #cases 화면으로 이동 — HEAD 24f8d77 에서도 같은 `line 130` 에서 실패, 이번 변경과 무관) → 피드 테스트는 화면 이동을 반영해 갱신 필요.
+- **앱(APK) 준비**: `work/mobile-apps/showcase` 에서 `node ../scripts/sync-web.mjs` 실행 → `www/assets/app.js`·`www/sw.js` 가 웹 소스와 동일(webCommit 5046cf3, version.json 기록). 설치된 앱은 번들된 옛 www 를 쓰므로 **APK 재빌드·설치가 필요**(mobile-apps 저장소 Actions `Android — APK / AAB` 를 `app=showcase` 로 실행).
+- **스크린샷**: `screenshots/sync-2026-12-14/live-immediate-1440.png` · `live-two-tabs-390.png` · `live-focus-sync-1440.png` · `live-ai-render-1440.png` · `live-voice-1440.png` · `local-ai-render-1440.png` · `local-sync-390.png`.
+
 ## 2026-12-14 — 안드로이드 3종 APK 크롬 직접 다운로드 페이지 `/apk/` (커밋 c0ee03f)
 
 - **목적**: 폰에서 채팅으로 받은 APK가 삼성 내 파일/다운로드 폴더에 보이지 않아 설치를 못 하던 문제 → 크롬에서 눌러 바로 내려받는 전용 페이지.
