@@ -1,6 +1,6 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
-## 2026-12-14 — 오늘의 내 판단 리포트 v2: 💎 판단 자산 가치 · 미래 가치 시뮬레이션 · 성장 궤적 · ① 실제 결정 ② 체크 할 일 ③ PRO 학습 반영 (커밋 `54e4d53` · 자산 `?v=20261214rep1`)
+## 2026-12-14 — 오늘의 내 판단 리포트 v2: 💎 판단 자산 가치 · 미래 가치 시뮬레이션 · 성장 궤적 · ① 실제 결정 ② 체크 할 일 ③ PRO 학습 반영 (커밋 `54e4d53`·`501693c` · 자산 `?v=20261214rep2`)
 
 - **지시**: 「오늘의 내 판단 리포트」 화면(13703)을 보내며 **“여기에서 뭘 얻지? 뭘 얻는 게 있어야 하는데.”** + 추가 지시 3건 — ① 기업 가치 분석처럼 **내 판단이 가치가 되는 수치**(추정 의사결정 가치·시간 절감) ② **“이대로 가면 미래의 가치가 어느 정도다”**(6개월·1년) ③ **“지금 내가 성장하고 있다는 걸 보여 주는”** 성장 지표.
 - **선행 확인 — `6건` vs 서버 `8건`은 누락이 아니었다**: `bitcard1@gmail.com` 계정(`ee08565e-…`)의 `showcase_entries` 살아 있는 행 **8건 = 메모 6 + PPR 규칙 2**(`ppr-1797218287070-f84j`·`ppr-1797139285383-01o1`). PPR 규칙 행은 `applyPull` 에서 메모가 아니라 PPR 목록으로 들어가고, 옛 리포트 머리글은 **메모만** 세어 `6건`으로 적었다(그래서 화면 어디에도 8이라는 숫자가 없었다). 피클이 남긴 `⭐ 500원 크레딧`·`⭐ GEO 1·2차`·`[피클 연동 테스트]` 3건은 **이미 그 6건 안에 있었다**. 중복 계정도 아니다 — Supabase Auth 사용자 2명 중 `a58a4315-…` 는 **다른 사람(dd523@naver.com)**, `bitcard1@gmail.com` 사용자는 `ee08565e-…` 하나뿐. → 프론트 필터 버그는 없고 **표기 문제**였으므로 머리글을 총계로 바꿨다.
@@ -14,10 +14,11 @@
 - **③ 내 PRO 분신에 학습 반영**: 확정 규칙 + 결정을 한 덩어리 글로 만들어 클립보드에 넣고 `pro.aidodo.kr/?from=showcase&cases=&ppr=&name=&field=&know=…&learn=1` 을 연다. **탭은 클릭 안에서 바로 연다**(복사를 기다렸다 `window.open` 하면 팝업 차단). 상태 줄 = `오늘 17:02 반영함 · 규칙 2건 · 결정 2건`, 다시 누르면 `다시 복사하고 PRO 열기`. PRO 쪽은 `know` 한 줄을 분신 노하우 칸에 채우고 “자동 동기화는 준비 중”이라고 이미 밝히고 있어, 여기서도 **복사→붙여넣기**까지만 사실대로 적었다(숨은 API 전송 없음).
 - **기존 빈도 통계**: `한 줄 정리`(태그 몇 건) 섹션은 없애고 `자주 드러난 기준` 칩만 **참고** 항목으로 카드 아래로 내렸다(`.rep-sec.is-quiet`) — 대표님이 지적한 “얻는 게 없다”의 본체를 걷어낸 것.
 - **5개국어**: `i18n.js` `DYN_ADD6` 에 **rep* 60키 × ko/en/vi/ja/zh** 추가(DYN·DICT 동시 반영). 숫자·시간 표기(`{h}시간 {m}분`)와 `Lv.` 표기는 언어별로 맞췄다.
-- **자산**: `styles.css`·`i18n.js`·`app.js` `?v=20261214rep1`, `sw.js` `showcase-shell-v2026-12-14rep1`.
+- **결정 문장 다듬기**: `이영도 의장 확정: …` 같은 발화자 표지를 떼고, **첫 문장에서 끊어** 1~2줄로 읽히게 했다(`pro.aidodo.kr` 같은 점은 문장 끝으로 보지 않음). 표지가 없는 테스트 메모는 결정으로 세지 않는다.
+- **자산**: `styles.css`·`i18n.js`·`app.js` `?v=20261214rep2`, `sw.js` `showcase-shell-v2026-12-14rep2`.
 - **검증(로컬 `tools/verify_report_local.py` 신규 · 116/116)**: 실제 계정 8행을 목 응답으로 넣고 — 머리글 `8건 (기록 6 · 규칙 2 · 피클 3)`, 지수 `Lv.2 · 61점`(파이썬으로 같은 식 재계산 대조), `1시간 10분`·`규칙 2건`·`22%`, 6개월/1년 수치, 성장 배지, ① 실제 문장 2건/테스트 메모 제외, ② 체크 2개 토글→`완료 1/2`→새로고침 유지, ③ 클립보드에 확정 규칙·결정·꼬리말 + `pro.aidodo.kr?from=showcase&learn=1`, 5개국어 × 390/1440 **가로 넘침 0 · 콘솔 에러 0 · 번역 키 누출 0**, 새 메모 저장 시 리포트 즉시 갱신, 360px 넘침 0, 기록 0건 빈 상태 유지. 기존 회귀 — `verify_memo_local` 138 · `verify_sync_local` 45 · `verify_judge_local` 211 · `verify_ai_local` 299 통과.
 - **검증(라이브 `tools/verify_report_live.py` 신규 · 16/16)**: `https://showcase.aidodo.kr/?lang=ko#digest` 에서 배포 자산이 같은 리포트를 그림(390·1440), 게스트는 빈 상태 카드. 캡처 `screenshots/report-2026-12-14/{report-{ko,en,vi,ja,zh}-{390,1440},report-checked-390,report-pro-390,live-report-390,live-report-1440,live-report-guest-390}.png`.
-- **앱 번들**: `work/mobile-apps/showcase` 에서 `python3 ../scripts/sync_web_py.py`(webCommit `54e4d53` · 22 files · 0.8 MB) — `www/index.html` `?v=20261214rep1`, `www/sw.js` `showcase-shell-v2026-12-14rep1`, `www/version.json` webCommit `54e4d53`. APK 재빌드는 하지 않았다 → 앱에 반영하려면 Actions 재빌드·설치 필요.
+- **앱 번들**: `work/mobile-apps/showcase` 에서 `python3 ../scripts/sync_web_py.py`(webCommit `501693c` · 22 files · 0.8 MB) — `www/index.html` `?v=20261214rep2`, `www/sw.js` `showcase-shell-v2026-12-14rep2`, `www/version.json` webCommit `501693c`. APK 재빌드는 하지 않았다 → 앱에 반영하려면 Actions 재빌드·설치 필요.
 - **알려진 것(정직)**: `tools/verify_feed_local.py`·`verify_feed_live.py`·`verify_req3_local.py` 는 **이번 변경 전에도 실패**하던 오래된 도구다(피드·리포트가 `#cases`/`#digest` 화면으로 옮겨졌는데 메모 화면 기준으로 클릭, `.lang-btn` 셀렉터 소멸). 리포트 문구 단언만 새 구조(`2건 (기록 2`)로 맞춰 두었다.
 
 ## 2026-12-14 — 3종 앱 APK v1.0.4 교체: 삼성 키보드 한글 조합(captureInput=false) · 웹 자산 최신 반영 (커밋 `307793c` · build run 49252881193)
