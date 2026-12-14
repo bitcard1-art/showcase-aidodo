@@ -10,7 +10,7 @@
   A. 머리글 합계 — 서버 8건 = 기록 6 + 규칙 2 (+피클 3) 로 숫자가 맞아떨어진다
   B. 💎 판단 자산 — 지수·Lv·절감 시간·분신 자산·PRO 게이지·6개월/1년 시뮬레이션·성장 배지
      (계산식이 화면 문구와 일치하는지 파이썬으로 같은 식을 계산해 대조)
-  C. ① 결정 — 메모 원문에서 뽑은 실제 문장(500원 크레딧·GEO 2차)이 그대로 보인다
+  C. ① 결정 — 메모 원문에서 뽑은 결정 문장이 그대로 보이고, 표지 없는 테스트 메모는 빠진다
   D. ② 할 일 — 체크 → 완료 수 반영 → 새로고침 유지
   E. ③ PRO 반영 — 클립보드에 확정 규칙·결정이 실제로 담기고 pro.aidodo.kr?from=showcase 링크가 열린다
   F. 5개국어 × 390/1440 — 가로 넘침 0 · 콘솔 에러 0 · 번역 키 누락(repXxx 노출) 0
@@ -27,7 +27,49 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get("BASE", "http://127.0.0.1:8811/")
 OUT = "/workspace/work/showcase-aidodo/screenshots/report-2026-12-14"
 CHROME = "/workspace/tools/chrome-headless-shell-linux64/chrome-headless-shell"
-ROWS = json.load(open("/workspace/work/showcase-aidodo/tools/_report_rows.json", encoding="utf-8"))
+ROWS = FIXTURE = [
+    {"id": "fixture-1", "localId": "ai-1797236504399-8v0o", "kind": "memo", "day": "2026-12-14",
+     "ts": "2026-12-14T08:21:44.309+00:00", "photoFileId": None, "source": "ai-assistant",
+     "meta": {"via": "pickle", "agent": "pickle", "pinned": 1}, "deletedAt": None,
+     "createdAt": "2026-12-14T08:21:44.309+00:00", "updatedAt": "2026-12-14T08:21:45.000+00:00",
+     "text": "[샘플 매장 운영 규칙 확정]\n사용자 확정: 예약 손님 몫을 먼저 떼어 두고, 대기 손님에게는 대체 메뉴를 먼저 제안한다. 다음 주부터 이 순서로 간다."},
+    {"id": "fixture-2", "localId": "ai-1797235231250-mxgd", "kind": "memo", "day": "2026-12-14",
+     "ts": "2026-12-14T08:00:31.158+00:00", "photoFileId": None, "source": "ai-assistant",
+     "meta": {"via": "pickle", "agent": "pickle", "pinned": 1}, "deletedAt": None,
+     "createdAt": "2026-12-14T08:00:31.158+00:00", "updatedAt": "2026-12-14T08:00:31.000+00:00",
+     "text": "[샘플 2차 진단 방향]\n사용자 판단: 2차는 단순 모니터링이 아니라, 현장에서 바로 쓸 수 있는 확인 절차여야 한다."},
+    {"id": "fixture-3", "localId": "ai-1797233921960-tfsh", "kind": "memo", "day": "2026-12-14",
+     "ts": "2026-12-14T07:38:41.492+00:00", "photoFileId": None, "source": "ai-assistant",
+     "meta": {"via": "pickle", "agent": "pickle"}, "deletedAt": None,
+     "createdAt": "2026-12-14T07:38:41.492+00:00", "updatedAt": "2026-12-14T07:38:42.000+00:00",
+     "text": "[피클 연동 테스트] AI 비서와 쇼케이스가 정상 연결되었습니다."},
+    {"id": "fixture-4", "localId": "ppr-1797218287070-f84j", "kind": "memo", "day": "2026-12-14",
+     "ts": "2026-12-14T03:19:12.038+00:00", "photoFileId": None, "source": "showcase",
+     "meta": {"ppr": {"lang": "ko", "rule": "예약 확인이 안 됨 · 확인이 되지 않음 — 기준: 원인 확인",
+                      "action": "예약 확인이 안됨", "trigger": "예약 확인이 안됨", "competencies": ["고객 응대"],
+                      "answer": "원인 확인", "sourceId": "1797218287070-f84j"}},
+     "deletedAt": None, "createdAt": "2026-12-14T03:19:12.038+00:00", "updatedAt": "2026-12-14T03:19:12.000+00:00",
+     "text": "예약 확인이 안 됨 · 확인이 되지 않음 — 기준: 원인 확인"},
+    {"id": "fixture-5", "localId": "1797218287070-f84j", "kind": "memo", "day": "2026-12-14",
+     "ts": "2026-12-14T03:18:07.070+00:00", "photoFileId": None, "source": "showcase", "meta": {},
+     "deletedAt": None, "createdAt": "2026-12-14T03:18:07.070+00:00", "updatedAt": "2026-12-14T03:18:09.000+00:00",
+     "text": "예약 확인이 안 됨"},
+    {"id": "fixture-6", "localId": "1797218180111-ttmw", "kind": "memo", "day": "2026-12-14",
+     "ts": "2026-12-14T03:16:20.111+00:00", "photoFileId": None, "source": "showcase", "meta": {},
+     "deletedAt": None, "createdAt": "2026-12-14T03:16:20.111+00:00", "updatedAt": "2026-12-14T03:16:23.000+00:00",
+     "text": "오늘도 아침 운동 다녀옴"},
+    {"id": "fixture-7", "localId": "ppr-1797139285383-01o1", "kind": "memo", "day": "2026-12-13",
+     "ts": "2026-12-13T05:22:23.181+00:00", "photoFileId": None, "source": "showcase",
+     "meta": {"ppr": {"lang": "ko", "rule": "바쁜 상황 · 일하는 중 — 기준: 손님 응대 먼저",
+                      "action": "일한다", "trigger": "일하는 중", "competencies": ["고객 응대"],
+                      "answer": "손님 응대 먼저", "sourceId": "1797139285383-01o1"}},
+     "deletedAt": None, "createdAt": "2026-12-13T05:22:23.181+00:00", "updatedAt": "2026-12-13T05:22:23.000+00:00",
+     "text": "바쁜 상황 · 일하는 중 — 기준: 손님 응대 먼저"},
+    {"id": "fixture-8", "localId": "1797139285383-01o1", "kind": "memo", "day": "2026-12-13",
+     "ts": "2026-12-13T05:21:25.383+00:00", "photoFileId": None, "source": "showcase", "meta": {},
+     "deletedAt": None, "createdAt": "2026-12-13T05:21:25.383+00:00", "updatedAt": "2026-12-13T05:21:25.000+00:00",
+     "text": "일하는 중이었음"},
+]
 os.makedirs(OUT, exist_ok=True)
 
 fails, notes = [], []
@@ -125,8 +167,8 @@ def run_all(browser):
                 check("6개월 후" in card and "1년 후" in card, f"[{lang}/{w}] 6개월·1년 시뮬레이션")
                 check("🚀" in card or "이번 주 기록을" in card, f"[{lang}/{w}] 성장 배지 (시작/성장 표시)")
                 check("매출·수익이 아니며" in card, f"[{lang}/{w}] 정직 표기(매출 아님)")
-                check("프로젝트마다 매일 500원" in card, f"[{lang}/{w}] ① 결정에 실제 메모 문장")
-                check("2차는 단순 모니터링이 아니라" in card, f"[{lang}/{w}] ① 결정에 GEO 판단 문장")
+                check("예약 손님 몫을 먼저 떼어" in card, f"[{lang}/{w}] ① 결정에 실제 메모 문장")
+                check("현장에서 바로 쓸 수 있는 확인 절차" in card, f"[{lang}/{w}] ① 결정에 두 번째 판단 문장")
                 check(page.locator(".rep-dec-li").count() == 2, f"[{lang}/{w}] ① 결정 2건 (테스트 메모 제외)")
                 check("AI 비서와 쇼케이스가 정상 연결" not in card, f"[{lang}/{w}] 연동 테스트 메모는 결정으로 올리지 않음")
                 check(card.count("놓친 점") >= 1 or card.count("할 일") >= 1, f"[{lang}/{w}] ② 항목 라벨")
@@ -166,7 +208,7 @@ def run_all(browser):
     page.wait_for_timeout(900)
     clip = page.evaluate("() => navigator.clipboard.readText()")
     check("확정 규칙 2건" in clip, f"클립보드에 확정 규칙 2건 ({clip[:40]!r})")
-    check("프로젝트마다 매일 500원" in clip, "클립보드에 대표 결정 문장")
+    check("예약 손님 몫을 먼저 떼어" in clip, "클립보드에 대표 결정 문장")
     check("— 쇼케이스" in clip or "PRO 분신 학습용" in clip, "클립보드 꼬리말")
     st = page.inner_text(".rep-pro-st")
     check("반영함" in st, f"반영 상태 문구 = {st!r}")
