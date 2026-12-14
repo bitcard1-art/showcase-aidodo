@@ -6,10 +6,10 @@
     python3 tools/verify_judge_live.py
 
 확인 항목
-  A. 5개국어에서 6칸·질문·'브라우저 분석 · 전송 없음' 칩(미로그인 기본), analyze 요청 없음
+  A. 5개국어에서 6칸·질문·분석 출처 칩, 공개 AI 분석이 기본이라 analyze 요청이 나간다
   B. 1440·390 가로 넘침 0, 콘솔/페이지 에러 0
   C. 답변 → PPR 확정(이 기기) → 새로고침 유지 → 지우기
-  D. [AI로 분석] → 실제 POST api.aidodo.kr/v1/showcase/analyze → 'AI 분석 · Gemini' 칩과 6칸 갱신
+  D. 기본 AI 분석 → [브라우저에서만 분석]으로 끄면 로컬 칩, 다시 켜면 실제 POST → 'AI 분석 · Gemini' 칩과 6칸 갱신
 """
 import json
 import os
@@ -68,7 +68,7 @@ with sync_playwright() as p:
         q = page.inner_text("#jaw .jaw-q")
         check(len(q.strip()) > 8, "[%s] 추가 질문: %s" % (lang, q[:50]))
         check(page.inner_text("#pprTitleEl") == PPR_HEAD[lang], "[%s] PPR 목록 제목" % lang)
-        check(len(seen) == 0, "[%s] 미로그인 기본은 analyze 요청 없음 (%d)" % (lang, len(seen)))
+        check(len(seen) >= 1, "[%s] 미로그인도 analyze 요청(공개 분석 기본, %d)" % (lang, len(seen)))
         check(len(errs) == 0, "[%s] 콘솔 에러 0 (%s)" % (lang, errs[:2]))
         page.screenshot(path=os.path.join(OUT, "a-%s-1440.png" % lang))
         ctx.close()
@@ -112,20 +112,28 @@ with sync_playwright() as p:
     check(len(errs) == 0, "PPR 흐름 콘솔 에러 0 (%s)" % errs[:2])
     ctx.close()
 
-    # D · 미로그인 방문자가 [AI로 분석] → 실제 Gemini
+    # D · 기본 AI 분석 → 끄기(브라우저에서만) → 다시 켜기 → 실제 Gemini
     ctx, page, errs, seen = open_page(b, 1440, "ko")
     page.click("button.ex[data-ex='2']")
     page.click("#goBtn")
     page.wait_for_selector(".jcard")
-    page.wait_for_timeout(600)
-    before = cells(page)
+    page.wait_for_timeout(3500)
+    chip0 = page.inner_text(".jsrc")
+    check("AI" in chip0, "기본(미로그인)도 AI 칩 (%s)" % chip0)
+    check(len(seen) >= 1, "기본: analyze 실제 호출 (%d)" % len(seen))
+    ai_cells = cells(page)
+    page.click(".jai [data-ai-opt='0']")
+    page.wait_for_timeout(900)
+    chip_off = page.inner_text(".jsrc")
+    check("브라우저" in chip_off, "[브라우저에서만] → 로컬 칩 (%s)" % chip_off)
+    local_cells = cells(page)
     page.click(".jai [data-ai-opt='1']")
     page.wait_for_timeout(3500)
     after = cells(page)
     chip = page.inner_text(".jsrc")
-    check("AI" in chip, "AI 칩 (%s)" % chip)
-    check(len(seen) >= 1, "analyze 실제 호출 (%d)" % len(seen))
-    check(before != after, "AI 결과로 6칸이 갱신됨")
+    check("AI" in chip, "다시 켜면 AI 칩 (%s)" % chip)
+    check(len(seen) >= 2, "다시 켜면 analyze 실제 호출 (%d)" % len(seen))
+    check(local_cells != ai_cells or after != local_cells, "AI 결과로 6칸이 갱신됨")
     print("LIVE AI CHIP:", chip)
     print("LIVE AI CELLS:", json.dumps(after, ensure_ascii=False, indent=1)[:900])
     check(len(errs) == 0, "AI 흐름 콘솔 에러 0 (%s)" % errs[:2])

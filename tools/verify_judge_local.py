@@ -7,7 +7,7 @@
   LD_LIBRARY_PATH=/workspace/.tools/chromelibs/usr/lib/x86_64-linux-gnu python3 tools/verify_judge_local.py
 
 검증 항목
-  A. 미로그인 5개국어 × 예시 4종 — 6칸·질문 1개가 모두 채워지고, 분석 요청이 서버로 나가지 않는다
+  A. 미로그인 5개국어 × 예시 4종 — 6칸·질문 1개가 모두 채워지고, 공개 AI 분석이 기본으로 켜져 요청이 나간다(404 → 로컬 폴백)
   B. 390·1440 가로 넘침 0, 콘솔 에러 0
   C. 답변 → PPR 확정(로컬 저장)·새로고침 유지·다시 쓰기·삭제
   D. 회원 + analyze 200 — AI 칩, 6칸이 AI 문장으로, payload {text, lang, context}
@@ -125,7 +125,7 @@ with sync_playwright() as p:
 
     # ── A · 미로그인 5개국어 × 예시 4종 ────────────────────────────
     for lang in LANGS:
-        ctx, page, errs, seen = new_page(b, 1440, lang)
+        ctx, page, errs, seen = new_page(b, 1440, lang, analyze="404")
         labels = {}
         for ex in range(4):
             run_example(page, ex)
@@ -140,9 +140,9 @@ with sync_playwright() as p:
             if ex == 0:
                 check("전송 없음" in page.inner_text(".jsrc") or lang != "ko", "[%s] 미로그인 = 브라우저 분석 칩" % lang)
             labels[ex] = cs
-        # 미로그인은 analyze 요청이 나가면 안 된다
+        # 공개 AI 분석이 기본 — 미로그인도 analyze 를 시도한다(여기서는 404 → 브라우저 분석으로 폴백)
         analyze_calls = [r for r in seen if "/showcase/analyze" in r.url]
-        check(len(analyze_calls) == 0, "[%s] 미로그인 analyze 요청 0건 (%d건)" % (lang, len(analyze_calls)))
+        check(len(analyze_calls) >= 1, "[%s] 미로그인도 analyze 시도(%d건)" % (lang, len(analyze_calls)))
         check(page.inner_text("#pprTitleEl") == PPR_HEAD[lang], "[%s] PPR 목록 제목 번역: %s" % (lang, page.inner_text("#pprTitleEl")))
         check(len(errs) == 0, "[%s] 콘솔 에러 0 (%s)" % (lang, errs[:2]))
         page.screenshot(path=os.path.join(OUT, "a-%s-1440.png" % lang))
@@ -264,25 +264,27 @@ with sync_playwright() as p:
         page.screenshot(path=os.path.join(OUT, "e-fallback-%s.png" % kind))
         ctx.close()
 
-    # ── G · 미로그인 방문자가 직접 'AI로 분석' 을 켜고/끈다 ─────────
+    # ── G · 공개 AI 분석이 기본 — 미로그인 방문자가 끄고/다시 켠다 ──────
     ctx, page, errs, seen = new_page(b, 1440, "ko", member=False, analyze="200")
     page.click("button.ex[data-ex='2']")
     page.click("#goBtn")
     page.wait_for_selector(".jcard", timeout=8000)
-    page.wait_for_timeout(500)
-    check(page.locator(".jai [data-ai-opt='1']").count() == 1, "기본: 미로그인은 브라우저 분석")
-    check(not any("/showcase/analyze" in r.url for r in seen), "기본: analyze 요청 없음")
-    page.click(".jai [data-ai-opt='1']")
-    page.wait_for_timeout(1200)
-    check("AI" in page.inner_text(".jsrc"), "'AI로 분석' 후 AI 칩 (%s)" % page.inner_text(".jsrc"))
+    page.wait_for_timeout(900)
+    check(page.locator(".jai [data-ai-opt='0']").count() == 1, "기본: 미로그인도 AI 분석(끄는 버튼이 보인다)")
     calls = [r for r in seen if "/showcase/analyze" in r.url]
-    check(len(calls) >= 1, "'AI로 분석' 후 analyze 호출 (%d회)" % len(calls))
-    check(page.evaluate("localStorage.getItem('showcase.aiopt.v1')") == "true", "선택을 이 브라우저에 저장")
-    page.screenshot(path=os.path.join(OUT, "g-ai-opt-in-1440.png"))
+    check(len(calls) >= 1, "기본: analyze 요청 나감 (%d회)" % len(calls))
+    check("AI" in page.inner_text(".jsrc"), "기본: AI 칩 (%s)" % page.inner_text(".jsrc"))
     page.click(".jai [data-ai-opt='0']")
     page.wait_for_timeout(600)
-    check("브라우저" in page.inner_text(".jsrc"), "'브라우저에서만'으로 되돌림 (%s)" % page.inner_text(".jsrc"))
-    check(page.evaluate("localStorage.getItem('showcase.aiopt.v1')") == "false", "끈 선택도 저장")
+    check("브라우저" in page.inner_text(".jsrc"), "'브라우저에서만'으로 끔 (%s)" % page.inner_text(".jsrc"))
+    check(page.evaluate("localStorage.getItem('showcase.aiopt.v1')") == "false", "끈 선택을 이 브라우저에 저장")
+    page.screenshot(path=os.path.join(OUT, "g-ai-opt-out-1440.png"))
+    off_calls = len([r for r in seen if "/showcase/analyze" in r.url])
+    page.click(".jai [data-ai-opt='1']")
+    page.wait_for_timeout(1200)
+    check("AI" in page.inner_text(".jsrc"), "다시 켜면 AI 칩 (%s)" % page.inner_text(".jsrc"))
+    check(len([r for r in seen if "/showcase/analyze" in r.url]) > off_calls, "다시 켜면 analyze 호출")
+    check(page.evaluate("localStorage.getItem('showcase.aiopt.v1')") == "true", "켠 선택도 저장")
     check(len(errs) == 0, "AI 토글 콘솔 에러 0 (%s)" % errs[:2])
     ctx.close()
 

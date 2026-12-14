@@ -3129,6 +3129,73 @@
     });
   });
 
+  /* 메모 내용에 맞춘 추가 질문 · 주제 낱말 · 미로그인 안내 문구(공개 AI 분석이 기본이라 정확한 문장으로) */
+  var DYN_ADD8 = {
+    ko: {
+      qContext: '{ctx} — 이 판단에서 가장 중요하게 본 기준은 무엇이었나요?',
+      qContextAct: '“{act}” — 이렇게 정할 때 가장 중요하게 본 기준은 무엇이었나요?',
+      qContextSit: '“{sit}” 상황에서 가장 중요하게 본 기준은 무엇이었나요?',
+      ctxFamily: '가족·안부', ctxHealth: '건강·몸 상태', ctxPet: '반려동물 돌봄',
+      ctxCafe: '카페·식사', ctxBuy: '구매·결제', ctxTravel: '여행·이동',
+      ctxWork: '업무·회의', ctxMoney: '매출·수익', ctxRecord: '기록·정리', ctxPlan: '일정·준비',
+      memoNote: '입력한 내용은 이 브라우저에 저장됩니다 · 판단 카드 분석에만 쓰이고 계정에는 저장되지 않습니다',
+      drawerNote: '지금은 로그인하지 않은 상태입니다. 입력한 내용과 사진은 이 브라우저에 저장되고, 판단 카드 분석(AI)에만 쓰입니다. 로그인하면 내 계정에 동기화됩니다.',
+      wearHonest4: '지금 입력한 메모와 사진은 이 브라우저에 저장되고 판단 카드 분석에만 쓰입니다. 로그인하지 않으면 계정에 남지 않아 기기를 바꾸면 함께 넘어가지 않습니다.'
+    },
+    en: {
+      qContext: '{ctx} — what did you weigh most in that call?',
+      qContextAct: '“{act}” — what did you go by when you decided that?',
+      qContextSit: 'In “{sit}”, what did you weigh most?',
+      ctxFamily: 'family', ctxHealth: 'health', ctxPet: 'pet care',
+      ctxCafe: 'cafe & meals', ctxBuy: 'a purchase', ctxTravel: 'travel',
+      ctxWork: 'work & meetings', ctxMoney: 'sales & income', ctxRecord: 'records', ctxPlan: 'schedule & prep',
+      memoNote: 'What you type is saved in this browser · used only to analyse the card, not stored in your account',
+      drawerNote: 'You are not signed in. What you type and your photos are saved in this browser and used only for the card analysis (AI). Sign in to sync them to your account.',
+      wearHonest4: 'Notes and photos you enter now are saved in this browser and used only for the card analysis. Without signing in they stay off your account and do not follow you to another device.'
+    },
+    vi: {
+      qContext: '{ctx} — điều gì bạn cân nhắc nhất trong quyết định đó?',
+      qContextAct: '“{act}” — bạn dựa vào đâu khi quyết định như vậy?',
+      qContextSit: 'Trong tình huống “{sit}”, bạn cân nhắc điều gì nhất?',
+      ctxFamily: 'gia đình', ctxHealth: 'sức khỏe', ctxPet: 'chăm sóc thú nuôi',
+      ctxCafe: 'cà phê·ăn uống', ctxBuy: 'mua sắm·thanh toán', ctxTravel: 'đi lại·du lịch',
+      ctxWork: 'công việc·họp', ctxMoney: 'doanh thu', ctxRecord: 'ghi chép·sắp xếp', ctxPlan: 'lịch·chuẩn bị',
+      memoNote: 'Nội dung bạn nhập được lưu trong trình duyệt này · chỉ dùng để phân tích thẻ, không lưu vào tài khoản',
+      drawerNote: 'Bạn chưa đăng nhập. Nội dung và ảnh bạn nhập được lưu trong trình duyệt này và chỉ dùng để phân tích thẻ (AI). Đăng nhập để đồng bộ vào tài khoản.',
+      wearHonest4: 'Ghi chú và ảnh bạn nhập được lưu trong trình duyệt này và chỉ dùng để phân tích thẻ. Nếu không đăng nhập, chúng không vào tài khoản và không theo sang thiết bị khác.'
+    },
+    ja: {
+      qContext: '{ctx} — その判断で最も重視した基準は何でしたか。',
+      qContextAct: '「{act}」— そう決めるとき、何を基準にしましたか。',
+      qContextSit: '「{sit}」という状況で、何を最も重視しましたか。',
+      ctxFamily: '家族・安否', ctxHealth: '健康・体調', ctxPet: 'ペットの世話',
+      ctxCafe: 'カフェ・食事', ctxBuy: '買い物・支払い', ctxTravel: '移動・旅行',
+      ctxWork: '仕事・会議', ctxMoney: '売上・収益', ctxRecord: '記録・整理', ctxPlan: '予定・準備',
+      memoNote: '入力内容はこのブラウザに保存されます · カード分析にのみ使い、アカウントには保存しません',
+      drawerNote: '現在ログインしていません。入力内容と写真はこのブラウザに保存され、カード分析（AI）にのみ使います。ログインするとアカウントに同期されます。',
+      wearHonest4: 'いま入力したメモと写真はこのブラウザに保存され、カード分析にのみ使います。ログインしない場合アカウントには残らず、端末を変えると引き継がれません。'
+    },
+    zh: {
+      qContext: '{ctx} — 这次判断中您最看重的是什么？',
+      qContextAct: '“{act}” — 这样决定时，您依据的是什么？',
+      qContextSit: '在“{sit}”的情况下，您最看重的是什么？',
+      ctxFamily: '家人·问候', ctxHealth: '健康·身体', ctxPet: '宠物照顾',
+      ctxCafe: '咖啡·用餐', ctxBuy: '购买·付款', ctxTravel: '出行·旅行',
+      ctxWork: '工作·会议', ctxMoney: '销售·收入', ctxRecord: '记录·整理', ctxPlan: '日程·准备',
+      memoNote: '输入内容保存在这个浏览器里 · 只用于分析卡片，不保存到账户',
+      drawerNote: '目前未登入。输入内容和照片保存在这个浏览器里，只用于卡片分析（AI）。登入后会同步到你的账户。',
+      wearHonest4: '现在输入的备忘和照片保存在这个浏览器里，只用于卡片分析。不登入就不会留在账户里，换设备也不会带走。'
+    }
+  };
+  Object.keys(DYN_ADD8).forEach(function (l) {
+    if (!DYN[l]) DYN[l] = {};
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(DYN_ADD8[l]).forEach(function (k) {
+      DYN[l][k] = DYN_ADD8[l][k];
+      DICT[l][k] = DYN_ADD8[l][k];
+    });
+  });
+
   var LANGS = ['ko', 'en', 'vi', 'ja', 'zh'];
   var HTML_LANG = { ko: 'ko', en: 'en', vi: 'vi', ja: 'ja', zh: 'zh-CN' };
   var LOCALE = { ko: 'ko_KR', en: 'en_US', vi: 'vi_VN', ja: 'ja_JP', zh: 'zh_CN' };

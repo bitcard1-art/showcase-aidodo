@@ -1159,15 +1159,16 @@
   }
 
   /* ─────────── AI 판단 카드 · 6칸 + 추가 질문 1개 + PPR ───────────
-     · 로그인 상태: POST /v1/showcase/analyze (Gemini) 를 먼저 부르고, 404·401·5xx·시간 초과면
-       아래 로컬 분석기로 그대로 이어 간다(카드가 비거나 깨지지 않는다).
-     · 미로그인: 사이트가 약속한 대로 문장을 서버로 보내지 않고 로컬 분석기만 쓴다.
-       (백엔드가 공개 분석을 열면 window.AIDODO_ANALYZE_PUBLIC = true 로 켤 수 있다.)
+     · 공개 AI 분석은 기본으로 켜 둔다(AIDODO_ANALYZE_PUBLIC !== false): 비로그인·첫 설치 기기에서도
+       POST /v1/showcase/analyze (Gemini 2.5 Flash)를 먼저 불러, 메모 내용을 읽고 그 상황에 맞는
+       질문(follow_up_question)을 받는다. 404·401·5xx·시간 초과면 아래 로컬 분석기로 그대로
+       이어 간다(카드가 비거나 깨지지 않는다).
+     · window.AIDODO_ANALYZE_PUBLIC = false 로 두면 서버 호출 없이 로컬 분석기만 쓴다.
      · 카드의 질문 1개에 한 줄 답하면 그 기록의 PPR 규칙(판단 기준)으로 확정되어 저장된다. */
   var PPR_KEY = 'showcase.ppr.v1';
   var ANALYZE_PATH = '/v1/showcase/analyze';
   var ANALYZE_TIMEOUT = 7000;
-  var ANALYZE_PUBLIC = Boolean(window.AIDODO_ANALYZE_PUBLIC);
+  var ANALYZE_PUBLIC = window.AIDODO_ANALYZE_PUBLIC !== false;
   var AIOPT_KEY = 'showcase.aiopt.v1';
   var analysisCache = {};
   var analyzeDownUntil = 0;
@@ -1217,6 +1218,10 @@
     income: /돈|수입|벌|생계|money|income|earn|tiền|kiếm|お金|稼|钱|赚/i,
     effort: /그래도|계속|힘들|버티|꾸준|still|keep|continue|anyway|vẫn|cố gắng|tiếp tục|それでも|続け|頑張|还是|继续|坚持|不过|仍然/i,
     customer: /손님|고객|예약|응대|클레임|대기|customer|guest|client|booking|waiting|khách|đặt trước|đợi|お客|予約|待ち|顾客|客人|预约|排队/i,
+    /* 무엇에 대한 판단인지 — 질문을 메모 내용에 맞추기 위한 주제 낱말 */
+    cafe: /카페|커피|원두|라떼|아메리카노|음료|디저트|식사|점심|저녁|메뉴|음식|식당|배달|반찬|cafe|coffee|bean|latte|espresso|dessert|lunch|dinner|meal|food|restaurant|delivery|cà phê|đồ uống|ăn trưa|ăn tối|bữa ăn|nhà hàng|giao hàng|カフェ|コーヒー|珈琲|ラテ|ランチ|昼食|夕食|食事|メニュー|飲食|配達|咖啡|拿铁|午餐|晚餐|吃饭|餐厅|外卖/i,
+    buy: /구매|결제|주문|샀|사려|살까|장바구|가격 비교|구입|반품|환불|buy|purchase|order|ordered|paid|checkout|refund|mua|thanh toán|đặt hàng|trả lại|購入|買った|支払|注文|返品|买|购买|支付|下单|退货/i,
+    travel: /여행|이동|출장|비행|항공|숙소|호텔|택시|버스|지하철|공항|체크인|예약 변경|travel|trip|flight|hotel|stay|taxi|bus|subway|airport|check-in|du lịch|chuyến đi|máy bay|khách sạn|sân bay|旅行|移動|出張|飛行機|ホテル|空港|タクシー|旅游|出行|出差|航班|酒店|机场|出租/i,
     booked: /예약|booking|đặt trước|予約|预约|预订|预定/i,
     guest: /손님|고객|customer|guest|client|khách|お客|顾客|客人/i,
     mother: /엄마|어머니|mother|mom|mẹ|母|妈妈|母亲/i,
@@ -1244,6 +1249,21 @@
     if (JCUE.pet.test(text)) return t('jqTgtPet');
     if (JCUE.guest.test(text)) return t('jqTgtGuest');
     if (JCUE.family.test(text)) return t('jqTgtFamily');
+    return '';
+  }
+
+  /* 메모에 나온 낱말로 '무엇에 대한 판단인지'를 한 마디로 잡는다 — 질문을 내용에 맞추기 위해. */
+  function topicWord(text) {
+    if (JCUE.family.test(text)) return t('ctxFamily');
+    if (JCUE.health.test(text)) return t('ctxHealth');
+    if (JCUE.pet.test(text)) return t('ctxPet');
+    if (JCUE.cafe.test(text)) return t('ctxCafe');
+    if (JCUE.buy.test(text)) return t('ctxBuy');
+    if (JCUE.travel.test(text)) return t('ctxTravel');
+    if (JCUE.collab.test(text)) return t('ctxWork');
+    if (JCUE.loss.test(text) || JCUE.income.test(text)) return t('ctxMoney');
+    if (JCUE.record.test(text)) return t('ctxRecord');
+    if (JCUE.plan.test(text)) return t('ctxPlan');
     return '';
   }
 
@@ -1307,7 +1327,23 @@
       qid = 'effort';
       qtext = t('qEffort');
     } else {
-      qtext = t('qGeneric');
+      /* 어느 규칙에도 안 걸린 메모 — 기계적인 qGeneric 대신 메모에서 뽑은 주제·행동·상황으로 묻는다. */
+      var topic = topicWord(whole);
+      var actNone = t('jcActionNone');
+      var actPhrase = (act && act !== actNone) ? clip(String(act).replace(/[.。!?！？]+\s*$/, ''), 40) : '';
+      var sitPhrase = clip(String(sit || '').replace(/[.。!?！？]+\s*$/, ''), 46);
+      if (topic) {
+        qid = 'context';
+        qtext = t('qContext', { ctx: topic });
+      } else if (actPhrase) {
+        qid = 'context';
+        qtext = t('qContextAct', { act: actPhrase });
+      } else if (sitPhrase) {
+        qid = 'context';
+        qtext = t('qContextSit', { sit: sitPhrase });
+      } else {
+        qtext = t('qGeneric');
+      }
     }
 
     return {
@@ -1398,10 +1434,12 @@
   function canAnalyzeRemote() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
     if (Date.now() < analyzeDownUntil) return false;
+    /* 카드에서 '브라우저에서만 분석'을 골라 두었으면 서버로 보내지 않는다(공개 분석이 기본이어도). */
+    if (jget(AIOPT_KEY, null) === false) return false;
     return (ANALYZE_PUBLIC || isMember() || aiOptIn());
   }
 
-  /* 미로그인 기본은 '브라우저에서만' — 방문자가 직접 'AI로 분석'을 누를 때만 문장이 서버로 간다. */
+  /* 기본은 공개 AI 분석 — 카드에서 '브라우저에서만 분석'을 누르면 그 선택이 남는다. */
   function aiOptIn() { return jget(AIOPT_KEY, false) === true; }
 
   /* 한 번 실패한 분석 엔드포인트는 10분 쉬어 간다 — 기록마다 같은 실패를 반복하지 않는다. */
@@ -1801,31 +1839,121 @@
     resultEl.innerHTML = '<div class="rcard"><div class="rthinking"><i></i><i></i><i></i><span>' + esc(t('thinking')) + '</span></div></div>';
   }
 
-  function renderResult(rec) {
-    if (!rec) { resultEl.hidden = true; resultEl.innerHTML = ''; resultRecId = ''; return; }
-    /* AI 분석이 늦게 도착해 카드가 다시 그려질 때, 답을 쓰던 입력창(#jawInput)은
-       그대로 두고 6칸 카드·분석 출처만 바뀌게 한다 — 포커스·커서·키보드가 날아가지 않는다. */
-    var sameRec = resultRecId && String(resultRecId) === String(rec.id);
-    var oldForm = sameRec ? $('#jawForm', resultEl) : null;
+  /* 답을 쓰고 있는 입력창(#jawForm) — 포커스가 있거나 한글 조합 중이면 '쓰는 중'이다. */
+  var jawPendingRec = null;
+  var jawRecNow = null;
+
+  function jawBusy() {
+    var formEl = $('#jawForm', resultEl);
+    if (!formEl) return null;
     var ae = document.activeElement;
-    var keepForm = (oldForm && ae && oldForm.contains(ae)) ? oldForm : null;
+    if (ae && formEl.contains(ae)) return formEl;
+    var inp = $('#jawInput', resultEl);
+    if (inp && inp.__composing) return formEl;
+    return null;
+  }
+
+  /* 같은 기록의 카드를 다시 그릴 때, #jaw 노드는 DOM에서 떼지 않고
+     형제(6칸 카드·분석 출처·하루 일기·태그·문)만 제자리에서 갈아 끼운다.
+     노드를 떼었다 붙이면 안드로이드 키보드의 한글 조합이 끊기고 포커스·커서가 날아간다. */
+  function patchResultCard(rec) {
+    var liveCard = resultEl.firstElementChild;
+    if (!liveCard) return false;
+    var liveJaw = $('#jaw', liveCard);
+    if (!liveJaw) return false;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = resultHTML(rec);
+    var newCard = tmp.firstElementChild;
+    if (!newCard) return false;
+    var newJaw = $('#jaw', newCard);
+    /* 저장된 답 카드처럼 입력창이 사라지는 전환이면 제자리 갱신으로는 안 된다. */
+    if (!newJaw || !$('#jawForm', newJaw)) return false;
+    var lBody = $('.rcard-body', liveCard), nBody = $('.rcard-body', newCard);
+    if (!lBody || !nBody) return false;
+
+    var lHead = $('.rcard-head', liveCard), nHead = $('.rcard-head', newCard);
+    if (lHead && nHead) lHead.innerHTML = nHead.innerHTML;
+
+    ['rmeta', 'jgrid', 'rtags'].forEach(function (cls) {
+      var l = $('.' + cls, lBody), n = $('.' + cls, nBody);
+      if (l && n) l.innerHTML = n.innerHTML;
+    });
+
+    /* 분석 출처 한 줄(.jai) — 카드에 따라 있거나 없다 */
+    var lAi = $('.jai', lBody), nAi = $('.jai', nBody);
+    if (lAi && nAi) {
+      lAi.innerHTML = nAi.innerHTML;
+      if (nAi.hasAttribute('data-ai')) lAi.setAttribute('data-ai', nAi.getAttribute('data-ai'));
+      else lAi.removeAttribute('data-ai');
+    } else if (lAi && !nAi) {
+      lBody.removeChild(lAi);
+    } else if (!lAi && nAi) {
+      lBody.insertBefore(nAi, liveJaw);
+    }
+
+    /* 하루 일기(.rday)와 사진 줄(.rthumbs) — 입력창 뒤에 붙는다 */
+    ['.rday', '.rthumbs'].forEach(function (sel) {
+      var l = $(sel, lBody), n = $(sel, nBody);
+      if (l && n) lBody.replaceChild(n, l);
+      else if (!l && n) lBody.insertBefore(n, $('.rtags', lBody) || null);
+      else if (l && !n) lBody.removeChild(l);
+    });
+
+    var lDoor = $('.rdoor', liveCard), nDoor = $('.rdoor', newCard);
+    if (lDoor && nDoor) lDoor.innerHTML = nDoor.innerHTML;
+    var lFoot = $('.rfoot', liveCard), nFoot = $('.rfoot', newCard);
+    if (lFoot && nFoot) lFoot.innerHTML = nFoot.innerHTML;
+    return true;
+  }
+
+  /* 입력 중이라 미뤄 둔 카드 다시 그리기 — 조합이 끝나거나 포커스가 떠난 뒤 한 번 반영한다. */
+  function flushJawPending() {
+    var r = jawPendingRec;
+    jawPendingRec = null;
+    if (!r) return;
+    if (lastRecord) renderResult(lastRecord);
+  }
+
+  function renderResult(rec) {
+    if (!rec) { resultEl.hidden = true; resultEl.innerHTML = ''; resultRecId = ''; jawPendingRec = null; return; }
     resultEl.hidden = false;
+    var sameRec = resultRecId && String(resultRecId) === String(rec.id);
+    /* AI 분석이 늦게 도착하거나 다른 기기의 기록이 내려와도, 답을 쓰는 중에는
+       카드를 통째로 다시 그리지 않는다 — 입력창이 DOM에서 떨어지면 안드로이드 키보드의
+       한글 조합이 끊기고 커서가 처음으로 돌아간다. */
+    if (sameRec && jawBusy()) {
+      if (patchResultCard(rec)) {
+        bindGo(resultEl);
+        bindJaw(rec);
+        resultRecId = String(rec.id);
+        return;
+      }
+      var liveInput = $('#jawInput', resultEl);
+      if (liveInput && liveInput.__composing) { jawPendingRec = rec; return; }
+    }
     resultEl.innerHTML = resultHTML(rec);
     bindGo(resultEl);
     bindJaw(rec);
-    if (keepForm) {
-      var newForm = $('#jawForm', resultEl);
-      if (newForm && newForm.parentNode) newForm.parentNode.replaceChild(keepForm, newForm);
-    }
     resultRecId = String(rec.id);
   }
 
   function bindJaw(rec) {
+    jawRecNow = rec;
     var formEl = $('#jawForm', resultEl);
-    if (formEl) {
+    if (formEl && !formEl.__jawBound) {
+      formEl.__jawBound = true;
       var input = $('#jawInput', resultEl);
       if (input) {
         input.addEventListener('input', function () { jawDraft = input.value; });
+        input.addEventListener('compositionstart', function () { input.__composing = true; });
+        input.addEventListener('compositionend', function () {
+          input.__composing = false;
+          setTimeout(flushJawPending, 0);
+        });
+        input.addEventListener('blur', function () {
+          input.__composing = false;
+          setTimeout(flushJawPending, 0);
+        });
       }
       formEl.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1837,16 +1965,17 @@
           return;
         }
         if (err) err.hidden = true;
-        savePprRule(rec, v);
+        savePprRule(jawRecNow || rec, v);
       });
     }
     var edit = $('[data-ppr-edit]', resultEl);
-    if (edit) {
+    if (edit && !edit.__pprEditBound) {
+      edit.__pprEditBound = true;
       edit.addEventListener('click', function () {
-        var p = pprOf(rec.id);
+        var p = pprOf(jawRecNow.id);
         jawDraft = p ? p.answer : '';
-        editingPpr = String(rec.id);
-        renderResult(rec);
+        editingPpr = String(jawRecNow.id);
+        renderResult(jawRecNow);
         var inp = $('#jawInput', resultEl);
         if (inp) {
           inp.focus();
@@ -1855,13 +1984,15 @@
       });
     }
     $$('[data-ai-opt]', resultEl).forEach(function (btn) {
+      if (btn.__aiOptBound) return;
+      btn.__aiOptBound = true;
       btn.addEventListener('click', function () {
         var on = btn.dataset.aiOpt === '1';
         jset(AIOPT_KEY, on);
         analyzeDownUntil = 0;
-        delete analysisCache[String(rec.id)];
-        if (on) userAskedAi = String(rec.id);
-        renderResult(rec);
+        delete analysisCache[String(jawRecNow.id)];
+        if (on) userAskedAi = String(jawRecNow.id);
+        renderResult(jawRecNow);
       });
     });
   }
