@@ -1,21 +1,21 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
-## 2026-12-14 — 실전 업무 메모 개편: AI 상황 정리 · 원클릭 복사 · ⭐ 중요 핀 · 자동 판단 6단계 · PRO 연계 (커밋 03bae51·750a9a9 · 자산 `?v=20261214memo2`)
+## 2026-12-14 — 실전 업무 메모 개편: AI 상황 정리 · 원클릭 복사 · ⭐ 중요 핀 · 자동 판단 6단계 · PRO 연계 (커밋 03bae51·750a9a9·a0a03fd · 자산 `?v=20261214memo3`)
 
 - **지시**: “메모는 판단할 필요까지는 없잖아. 아니면 상황을 정리해주든지” · “중요한 걸 잠깐 보관했다가 내부 메모에 갖다 쓰게” · “판단 6단계도 니가 정리해주면 좋고” · “PRO로 연계되면 큰 자산이 되겠어” · “작업해줘”.
 - **첫 화면 = AI 상황 정리**: 결과 카드(`resultHTML`)의 중심을 취조형 추가 질문에서 **`sumHTML()`** 로 바꿨다 — **상황**(시간·기초정보 맥락) · **핵심 내용**(AI `summary` 또는 쓴 문장 1~2줄, 180자) · **할 일/후속**(AI `next` 배열 또는 문장에서 읽은 남은 일, 없으면 줄 자체를 숨김). 상황·핵심·할 일·정리본은 AI(Gemini)가 주고, 분석이 없거나 실패하면 브라우저 로컬 분석기가 같은 3줄을 만든다(`sumOf`). AI가 상황에 핵심 문장을 그대로 되풀이하면 시간 줄로 대체(중복 제거).
 - **원클릭 복사**: 정리 카드 바로 아래 `[정리본 복사]`·`[원문 복사]`, 목록 펼친 항목에 `[복사]`. `navigator.clipboard.writeText` + `textarea/execCommand` 폴백(`copyText`), 성공·실패 토스트 5개국어. 정리본은 `AI 상황 정리 / · 상황: … / · 핵심 내용: … / · 할 일: … / — showcase.aidodo.kr` 형태.
-- **⭐ 중요 보관(핀)**: 결과 카드·목록 항목에서 토글(`m.pinned`). 핀한 메모는 목록 최상단 정렬 + 상단 `⭐ 중요 메모` 필터 칩(건수 표시), 새로고침·재실행 후에도 유지. 서버에는 `POST /v1/showcase/entries`·`PATCH /v1/showcase/entries/:id` 의 `meta.pinned` 로 실려 계정 동기화되고, `applyPull` 이 다른 기기의 핀 상태를 따른다(서버가 모르면 이 기기 값 유지).
+- **⭐ 중요 보관(핀)**: 결과 카드·목록 항목에서 토글(`m.pinned`). 핀한 메모는 목록 최상단 정렬 + 상단 `⭐ 중요 메모` 필터 칩(건수 표시), 새로고침·재실행 후에도 유지. 서버에는 `POST /v1/showcase/entries`·`PATCH /v1/showcase/entries/:id` 의 `meta.pinned` 로 실려 계정 동기화되고(켤 때·풀 때 모두 실어 보내 다른 기기가 풀린 것도 따른다), `applyPull` 이 다른 기기의 핀 상태를 따른다(서버가 모르는 옛 행은 이 기기 값 유지).
 - **자동 판단 6단계 & PPR 자산(접이식)**: 사용자가 답하지 않아도 6칸과 PPR 초안을 AI/로컬 분석기가 채워 두고, 기본은 `[🧠 AI 판단 6단계 · PPR 자산 보기]` 로 접혀 있다(`foldHTML`, `foldRec` 로 같은 기록이면 펼친 상태 유지). 펼치면 6칸 + **자동 완성 PPR 초안** + `[PPR로 확정]`(메모에 기준이 있으면 한 번에 확정, 없으면 지어내지 않고 `pprNeedBasis` 로 한 줄 답을 청함) + 기존 `#jawInput` 질문·`[직접 수정]` 흐름 그대로.
 - **🚀 PRO 연계**: 접이식 하단에 `[🚀 PRO 분신에 자산으로 연결]` — 기존 `proHref()` 파라미터(`from=showcase&cases=&ppr=&name=&field=&know=`)를 그대로 써서 `pro.aidodo.kr` 분신·서랍 등록으로 이어진다.
 - **한글 조합 유지**: `patchResultCard` 는 접힘 상태(`.jfold-body[hidden]`)를 건드리지 않고 `.sumcard`·`.jgrid`·`.pprd`·`.probox` 안쪽만 갈아 끼운다. 복사·핀·접기 버튼은 `resultEl` 위임 리스너(`bindResultActions`)라 카드가 다시 그려져도 살아 있다. AI 분석이 늦게 도착해도 `#jawInput` 노드·값·커서·조합이 유지된다.
 - **5개국어**: `i18n.js` `DYN_ADD9`(45키 × ko/en/vi/ja/zh — 상황 정리·복사·핀·접이식·PPR 초안·PRO), 카드 머리 `judgeWho` 를 “AI 메모 정리 / AI memo note / Ghi chú AI / AIメモ整理 / AI 备忘整理” 로 바로잡았다.
 - **문서**: `llms.txt` 요약 1)·2)·2-1)·화면 구조·last-updated(2026-12-14) 갱신 — 첫 화면이 상황 정리 3줄과 복사·핀이고 판단 6단계는 접힌 선택 영역임을 명시.
-- **자산**: `styles.css`·`i18n.js`·`app.js` `?v=20261214memo2`, `sw.js` `showcase-shell-v2026-12-14memo2`(SHELL 동일 쿼리).
+- **자산**: `styles.css`·`i18n.js`·`app.js` `?v=20261214memo3`, `sw.js` `showcase-shell-v2026-12-14memo3`(SHELL 동일 쿼리). 12-14 사이 `memo`→`memo2`(상황 중복 제거·머리 라벨)→`memo3`(핀 상태 상시 전송)로 두 번 더 올렸다.
 - **검증(로컬 `tools/verify_memo_local.py` 신규 · 137/137)**: 5개국어 첫 화면 제목·상황/핵심 줄·복사/핀 버튼·기본 접힘 → 펼치면 6칸·PPR 초안·PRO 링크, 실제 클립보드 내용(정리본·원문·목록 항목), 할 일 줄 5개국어(지난 일만 있으면 숨김), 핀 정렬·필터·새로고침 유지·회원 `PATCH meta.pinned=1`, AI 지연 도착에도 `#jawInput` 노드 동일·값·포커스 유지(CDP `Input.imeSetComposition` 조합 → “매출”), AI 도착 후에도 펼침 유지, PPR 초안 확정(기준 있는 메모=1건·없는 메모=0건+안내), PRO 파라미터 `cases=2&ppr=1&know=…`, 390/1440 넘침 0·콘솔 에러 0.
-- **검증(라이브 `tools/verify_memo_live.py` 신규 · 15/15)**: 배포본 `?v=20261214memo2`·`showcase-shell-v2026-12-14memo2`, **실제 Gemini 분석**(출처 칩 `AI 분석 · Gemini`, 상황/핵심/할 일 3줄), 접힘→6칸·PPR 초안·PRO 링크, https 클립보드 복사, 핀 새로고침 유지, 390 넘침 0·콘솔 에러 0. `BASE=라이브` 로 `verify_memo_local.py` **137/137** 도 통과.
+- **검증(라이브 `tools/verify_memo_live.py` 신규 · 15/15)**: 배포본 `?v=20261214memo3`·`showcase-shell-v2026-12-14memo3`, **실제 Gemini 분석**(출처 칩 `AI 분석 · Gemini`, 상황/핵심/할 일 3줄), 접힘→6칸·PPR 초안·PRO 링크, https 클립보드 복사, 핀 새로고침 유지, 390 넘침 0·콘솔 에러 0. `BASE=라이브` 로 `verify_memo_local.py` **137/137** 도 통과.
 - **회귀**: `verify_judge_local.py` **211/211** · `verify_jaw_ime_local.py` **49/49** · `verify_sync_local.py` **45/45**. 세 도구는 판단 6단계가 기본 접힘이 된 만큼 `open_fold()` 헬퍼(카드의 `[data-jfold]` 를 눌러 펼침)를 넣어 갱신했고, `verify_sync_local.py` 의 “카드 첫 칸 즉시 표시”는 접힌 `.jgrid` 의 textContent 로 확인하도록 바꿨다(6칸은 저장 즉시 채워진다). `verify_day_modal.py` 72/74 — 실패 2건은 로컬 http→`api.aidodo.kr` 세션 probe CORS 로 알려진 로컬 전용. `verify_req3_local.py` 는 `.lang-btn[data-lang=…]` 셀렉터가 사라진 12-13 이전부터의 실패(HEAD `5c9b6ef` 에서 동일).
-- **앱(APK)**: `work/mobile-apps/showcase` 에서 `node ../scripts/sync-web.mjs`(webCommit `750a9a9` · 22 files · 0.8 MB, `verify.mjs` all checks passed) — `www/index.html` 이 `?v=20261214memo2`, `www/sw.js` 캐시 `showcase-shell-v2026-12-14memo2`. 동기화 기록은 mobile-apps `docs/sync-log.md`(커밋 `cc4cae0`). APK 재빌드는 지시대로 하지 않았다 → 반영에는 Actions `Android — APK / AAB` 재빌드·설치 필요.
+- **앱(APK)**: `work/mobile-apps/showcase` 에서 `node ../scripts/sync-web.mjs`(webCommit `a0a03fd` · 22 files · 0.8 MB, `verify.mjs` all checks passed) — `www/index.html` 이 `?v=20261214memo3`, `www/sw.js` 캐시 `showcase-shell-v2026-12-14memo3`. 동기화 기록은 mobile-apps `docs/sync-log.md`(커밋 `cc4cae0`). APK 재빌드는 지시대로 하지 않았다 → 반영에는 Actions `Android — APK / AAB` 재빌드·설치 필요.
 - **남은 일**: 대표님이 말한 **피클 ↔ 쇼케이스 실시간 메모 연동**(“피클하고 연동되면 좋겠다. 판크처럼”)은 이번 지시 범위(상황 정리·복사·핀·자동 판단 6단계·PRO 연계) 밖이라 넣지 않았다 — 다음 단계 후보.
 - **스크린샷**: `screenshots/memo-2026-12-14/` — `a-card-{ko,en,vi,ja,zh}-1440.png` · `b-copy-1440.png` · `d-pin-filter-1440.png` · `e-ai-open-390.png` · `f-390-closed.png` · `f-390-open.png` · `g-390.png` · `live-ai-390.png`.
 
