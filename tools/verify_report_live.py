@@ -35,6 +35,7 @@ with sync_playwright() as p:
     for w in (390, 1440):
         ctx = b.new_context(viewport={"width": w, "height": 900}, locale="ko-KR")
         page = ctx.new_page()
+        ctx.add_init_script("try{localStorage.setItem('showcase.sync.v1',JSON.stringify({cursor:{},migrated:{'ee08565e-69ae-49c4-b1d3-3e61cd73a618':'2026-12-14T00:00:00.000Z'},queue:[],company:''}))}catch(e){}")
         errs = []
         page.on("console", lambda m: errs.append(m.type + ": " + m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))

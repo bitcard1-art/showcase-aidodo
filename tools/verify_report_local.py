@@ -63,6 +63,8 @@ def new_page(browser, lang, width=390, empty=False, clipboard=True):
                               permissions=(["clipboard-read", "clipboard-write"] if clipboard else []),
                               locale="ko-KR")
     page = ctx.new_page()
+    # 이미 이관을 마친 계정 상태로 시작한다(안내 토스트가 화면을 가리지 않게).
+    ctx.add_init_script("try{localStorage.setItem('showcase.sync.v1',JSON.stringify({cursor:{},migrated:{'ee08565e-69ae-49c4-b1d3-3e61cd73a618':'2026-12-14T00:00:00.000Z'},queue:[],company:''}))}catch(e){}")
     errs = []
     page.on("console", lambda m: errs.append(m.type + ": " + m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))

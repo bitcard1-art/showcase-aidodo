@@ -2625,15 +2625,24 @@
     var h = repHeadline(text);
     var body = h.body;
     var out = '';
-    var tail = body.match(/(?:확정|결정|판단|결론|정리|방침|원칙|decided|decision|settled|resolved|quyết định|chốt|決定|結論|决定|结论|原则)\s*[:：]\s*([^]{4,200})$/i);
+    var tail = body.match(/(?:확정|결정|판단|결론|정리|방침|원칙|decided|decision|settled|resolved|quyết định|chốt|決定|結論|决定|结论|原则)\s*[:：]\s*([^]{4,400})$/i);
     if (tail) out = tail[1];
     if (!out) {
       var std = body.match(/기준\s*[:：]\s*([^]{2,140})$/);
       if (std) out = t('repRulePfx', { x: std[1].trim() });
     }
     /* 표지 없는 메모는 제목이 있어도 결정 동사가 있을 때만 결정으로 센다 — 테스트·잡담을 결정으로 올리지 않는다. */
-    if (!out && h.title && /확정|정했|정한다|결정|하기로|로 한다|로 간다|채택|판단|원칙|방침|decided|chose|decision|will go with|quyết|chốt|決め|決定|决定|选择|原则/i.test(body)) out = body;
+    if (!out && h.title && /확정|정했|정한다|결정|하기로|로 한다|로 간다|채택|판단|원칙|방침|decided|chose|decision|will go with|quyết|chốt|決め|決定|决定|选择|原则/i.test(body)) {
+      /* ‘이영도 의장 확정:’ 같은 발화자 표지는 결정 문장이 아니므로 떼고 보여 준다. */
+      out = body.replace(/^[^:：]{0,14}(확정|판단|결정)\s*[:：]\s*/, '');
+    }
     if (!out || out.length < 3) return null;
+    /* 첫 문장에서 끊어 읽기 좋게 — 마침표 뒤가 띄어쓰기/끝일 때만 문장 끝으로 본다(pro.aidodo.kr 같은 점은 넘긴다). */
+    for (var ci = 8; ci < out.length && ci < 130; ci++) {
+      var ch = out.charAt(ci);
+      if ('。！？!?'.indexOf(ch) > -1) { out = out.slice(0, ci + 1); break; }
+      if (ch === '.' && (ci + 1 >= out.length || /\s/.test(out.charAt(ci + 1)))) { out = out.slice(0, ci + 1); break; }
+    }
     return { title: h.title, line: clip(out, 110) };
   }
 
