@@ -13,7 +13,7 @@
   var JOIN_KEY = 'showcase.join.v1';
   var WALLET_KEY = 'showcase.wallet.v1';
   var MAX = 60;
-  var VIEWS = ['memo', 'cases', 'calendar', 'profile', 'wallet', 'wearable', 'money', 'later'];
+  var VIEWS = ['memo', 'digest', 'benefits', 'cases', 'calendar', 'profile', 'wallet', 'wearable', 'money', 'later'];
 
   var memoEl = $('#memoText');
   var form = $('#memoForm');
