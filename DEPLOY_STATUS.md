@@ -1,5 +1,20 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — 답 입력창 한글 조합 유지(입력 중 DOM 분리 금지) · 공개 AI 분석 기본 · 메모에 맞는 추가 질문 (커밋 579e5f4 · 자산 `?v=20261214ime`)
+
+- **제보**: 판단 6단계 아래 「AI 추가 질문」 입력창(`#jawInput`)에 한글을 치는 도중 글자가 끊기고 커서가 처음으로 돌아감. 대표님 지시 — “판단 6단계 질문을 그 내용에 맞게 물어봐야지, 엉뚱한 것들을 물어보니까.”
+- **원인(한글 조합)**: 직전 `renderResult()` 는 같은 기록을 다시 그릴 때도 `resultEl.innerHTML = resultHTML(rec)` 로 카드를 통째로 다시 그린 뒤 `#jawForm` 노드를 되돌려 끼웠다. innerHTML 대입 순간 폼이 DOM 에서 떨어지고, 다시 붙는 순간 안드로이드 IME 의 조합·포커스·커서가 초기화된다. AI 분석이 늦게 도착하거나 다른 탭·기기가 저장하면(`storage`·15초 pull) 타이핑 중에도 이 경로가 실행됐다.
+- **수정**: `patchResultCard(rec)` 신설 — 같은 기록을 다시 그릴 때 `#jaw` 노드는 **DOM 에서 떼지 않고**, 형제(`.rcard-head` `.rmeta` `.jgrid` `.jai` `.rday`/`.rthumbs` `.rtags` `.rdoor` `.rfoot`)만 제자리에서 갱신한다. 조합 중(`compositionstart`)에는 다시 그리기를 보류(`jawPendingRec`)하고 `compositionend`/`blur` 뒤 1회 반영한다. `bindJaw()` 는 노드당 1회만 바인딩(`__jawBound`·`__pprEditBound`·`__aiOptBound`)해 패치가 반복돼도 제출·토글이 중복 실행되지 않는다. 입력창이 사라지는 전환(답 저장)만 통째로 다시 그린다.
+- **공개 AI 분석 기본**: `ANALYZE_PUBLIC = window.AIDODO_ANALYZE_PUBLIC !== false`. 비로그인·첫 설치 기기에서도 `POST /v1/showcase/analyze`(Gemini 2.5 Flash)가 먼저 돌아, 메모를 읽고 그 상황에 맞는 `follow_up_question` 을 받는다. 카드에서 「브라우저에서만 분석」을 고르면 `canAnalyzeRemote()` 가 서버 호출을 하지 않는다(이전에는 공개 분석이 켜지면 끄기 버튼이 무효였다).
+- **로컬 질문 맞춤**: `localAnalysis()` 의 `qGeneric` 일변도 제거 — 주제 낱말(`topicWord`: 카페·식사 / 구매·결제 / 여행·이동 / 업무·회의 / 가족·안부 / 건강·몸 상태 / 반려동물 / 매출·수익 / 기록·정리 / 일정·준비, 새 낱말 규칙 `JCUE.cafe`·`buy`·`travel`) → 행동 문장 → 상황 문장 순으로 골라 `qContext` · `qContextAct` · `qContextSit` 로 묻는다(5개국어). 예: “카페·식사 — 이 판단에서 가장 중요하게 본 기준은 무엇이었나요?”
+- **안내 문구 정정(사실 일치)**: 공개 분석이 기본이 되어 미로그인 문장도 분석 서버로 가므로, `memoNote` · `drawerNote`(미로그인) · `wearHonest4` · `llms.txt` 정직성 항목의 “서버로 보내지 않습니다”를 “이 브라우저에 저장되고 판단 카드 분석에만 쓰이며 계정에는 저장되지 않습니다 / 원치 않으면 카드에서 「브라우저에서만 분석」”으로 바로잡았다(5개국어, `i18n.js` `DYN_ADD8`).
+- **자산**: `app.js`·`i18n.js` `?v=20261214ime`, `sw.js` `showcase-shell-v2026-12-14ime`(SHELL 동일 쿼리).
+- **검증(로컬 `tools/verify_jaw_ime_local.py` 신규 · 49/49)**: AI 응답 도착·`storage`(다른 탭) 다시 그리기에서 `#jaw`·`#jawInput` **노드 동일**, `activeElement=jawInput`, 값·커서 유지, 6칸은 AI 문장으로 실제 갱신. CDP `Input.imeSetComposition` 으로 조합을 시작한 채 다시 그려도 `compositionend` 0회(끊기지 않음) → 조합을 이어 `한글` 입력 완료. 제출 시 PPR 1건(리스너 중복 없음). 미로그인 안내 문구 5개국어 사실 확인. 질문 맞춤 — ko 4종·en 2종·vi 1종 메모에서 기계적 질문 0건, 메모 낱말 포함.
+- **검증(라이브 `tools/verify_judge_live.py` 47/47 · `verify_jaw_ime_local.py` BASE=라이브 49/49)**: 배포본이 `?v=20261214ime`·`showcase-shell-v2026-12-14ime` 를 가리킴(curl). 미로그인 5개국어에서 analyze 호출 1건 + `AI 분석 · Gemini` 칩, 질문이 Gemini 가 쓴 내용 맞춤 문장(ko “당시 매출이 줄어들 것을 알면서도 예약 고객을 먼저 챙긴 이유가 무엇이었나요?”), 「브라우저에서만 분석」 → 로컬 칩(전송 없음), 다시 켜면 재호출·AI 칩.
+- **회귀**: `verify_judge_local.py` **211/211**(기대값을 새 정책으로 갱신 — 미로그인 analyze 0건 → 시도 1건, AI 토글 방향 반전). `verify_sync_local.py` **45/45**. `verify_judge_live.py` 는 PPR 목록·PRO CTA 가 ☰ 「오늘의 정리」(`#digest`) 화면으로 옮겨진 12-14 레이아웃에 맞춰 그 화면으로 이동하는 2줄만 보정(그 전에도 같은 곳에서 실패). `verify_feed_local.py` 는 **12-14 레이아웃 변경 전부터** 실패(`.fchip` 이 `#cases` 화면으로 이동, HEAD 24f8d77 에서도 동일) — 이번 변경과 무관.
+- **앱(APK)**: `work/mobile-apps/showcase`·`kamf` 에서 `node ../scripts/sync-web.mjs` 실행(showcase webCommit 579e5f4 · 22 files, kamf b73b2b3 · 61 files, `scripts/verify.mjs` 통과). `*/www/` 는 `.gitignore` 대상이라 커밋하지 않고, 동기화 기록은 mobile-apps `docs/sync-log.md`(커밋 6c11081)에 남겼다. APK 재빌드는 지시대로 하지 않았다 → 반영에는 Actions `Android — APK / AAB` 재빌드·설치 필요.
+- **스크린샷**: `screenshots/jaw-ime/a-ai-arrives-390.png` · `e-question-ko.png` · `e-question-en.png` · `e-question-vi.png`, `screenshots/judge-local/*`.
+
 ## 2026-12-14 — 저장 즉시 반영 · 자동 동기화(탭 복귀·15초·탭 간) · 음성 전사 폴백 (커밋 5046cf3 · 자산 `?v=20261214sync`)
 
 - **제보**: ① 글을 써도 목록에 바로 안 뜨고 한참 뒤에야 보임 ② 기기·창 간 동기화 안 됨 ③ 마이크로 입력이 안 됨 ④ 판단 6단계·추가 질문 입력도 몇 초 늦고 입력이 끊김.
