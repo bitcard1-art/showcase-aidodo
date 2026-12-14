@@ -126,6 +126,8 @@
   var TOMB_KEY = 'showcase.tomb.v1';
 
   var syncState = { memberId: null, status: 'guest', busy: false, lastAt: 0, error: '', serverWallet: null };
+  /* 세션 확인이 끝났는지 — 확인 전(status 'guest' 초기값)에 쓴 기록을 큐에 담아 두기 위한 구분 */
+  var sessionKnown = false;
   var syncStore = { cursor: {}, migrated: {}, queue: [], company: '' };
   var fileUrls = {};
   var syncing = false;
@@ -271,11 +273,18 @@
       .then(function (r) { return r.ok || r.status === 404; });
   }
 
-  function queueOp(op) {
+  /* hold=1 은 "세션 확인 전에 쓴 것" — 로그인으로 확인되면 바로 올라가고,
+     진짜 미로그인 게스트로 확인되면 이 기기에만 남긴다(dropHeldOps). */
+  function queueOp(op, hold) {
     if (!op || !op.id) return;
     var dup = syncStore.queue.some(function (q) { return q.op === op.op && q.id === op.id; });
-    if (!dup) syncStore.queue.push({ op: op.op, id: op.id, at: Date.now() });
+    if (!dup) syncStore.queue.push({ op: op.op, id: op.id, at: Date.now(), hold: hold ? 1 : 0 });
     saveSyncStore();
+  }
+  function dropHeldOps() {
+    var before = syncStore.queue.length;
+    syncStore.queue = syncStore.queue.filter(function (q) { return !q.hold; });
+    if (syncStore.queue.length !== before) saveSyncStore();
   }
 
   /* 큐에 쌓인 실패 쓰기를 다시 보낸다. */
@@ -301,6 +310,7 @@
             if (st === 'server') {
               var at = pprIndex(q.id);
               if (at > -1) { ppr[at].state = 'server'; savePpr(); renderPprList(); }
+              if (lastRecord && String(lastRecord.id) === String(pr.sourceId)) renderResult(lastRecord);
               dropQueue(q);
             }
           });
@@ -414,6 +424,9 @@
       renderProfile();
       renderPprList();
       if (lastRecord) renderResult(lastRecord);
+      /* 다른 기기에서 온 기록·규칙이 이 화면의 상태줄·달력·리포트에도 바로 보이게 한다. */
+      refreshSyncBar();
+      if (calVisible()) renderCal();
     }
     return changed;
   }
@@ -569,8 +582,11 @@
 
   /* 로그인 확인 + 첫 동기화 */
   function startSync(force) {
-    if (syncing) return Promise.resolve();
+    /* 잠금이 오래 걸린 채 남아 있으면(끊긴 요청) 풀고 다시 시작한다. */
+    if (syncing && Date.now() - syncStartedAt < SYNC_LOCK_MS) return Promise.resolve();
     syncing = true;
+    syncStartedAt = Date.now();
+    syncState.lastProbe = syncStartedAt;
     return apiCall('/v1/account/session?probe=1').then(function (r) {
       var s = (r.ok && r.data && r.data.authenticated) ? r.data : null;
       if (!s) {
@@ -578,6 +594,9 @@
         syncState.memberId = null;
         syncState.userName = '';
         syncState.serverWallet = null;
+        sessionKnown = true;
+        /* 세션 확인 전에 쓴 기록은 진짜 미로그인일 때 이 기기에만 남긴다. */
+        dropHeldOps();
         syncing = false;
         refreshSyncBar();
         renderWallet();
@@ -586,6 +605,7 @@
       syncState.status = 'member';
       syncState.memberId = s.user && s.user.id ? s.user.id : 'member';
       syncState.error = '';
+      sessionKnown = true;
       syncBar(t('syncing'), 'sync');
       return flushQueue()
         .then(function () { return pull(0); })
@@ -606,6 +626,90 @@
       syncState.userName = '';
       refreshSyncBar();
     });
+  }
+
+  /* ─────────── 가벼운 동기화 — 화면 복귀 · 15초 주기 · 같은 브라우저 탭 간 ───────────
+     · 화면이 보이는 동안 15초마다 서버를 한 번 읽어, 폰 앱↔웹에서 쓴 글이 최대 15초 안에 뜨게 한다.
+     · 탭·앱으로 돌아오면(visibilitychange·focus) 3초 쿨다운으로 바로 한 번 맞춘다.
+     · 같은 브라우저의 다른 탭이 저장하면 storage 이벤트로 즉시 다시 읽는다.
+     · 이 가벼운 동기화는 startSync 의 syncing 잠금에 막히지 않는다(읽기 + 멱등 쓰기만 한다). */
+  var SYNC_LOCK_MS = 20000;
+  var LIGHT_GAP = 3000;
+  var PULL_MS = 15000;
+  var lastLightAt = 0;
+  var lightBusy = false;
+  var pullTimer = null;
+  var syncStartedAt = 0;
+  var resultRecId = '';
+
+  function calVisible() {
+    var v = document.getElementById('view-calendar');
+    return !!v && v.classList.contains('is-on');
+  }
+
+  function lightSync(gap) {
+    if (!isMember()) return Promise.resolve(0);
+    var now = Date.now();
+    if (syncing && now - syncStartedAt < SYNC_LOCK_MS) return Promise.resolve(0);
+    if (gap && lastLightAt && now - lastLightAt < gap) return Promise.resolve(0);
+    if (lightBusy) return Promise.resolve(0);
+    lightBusy = true;
+    lastLightAt = now;
+    return flushQueue()
+      .then(function () { return pull(0); })
+      .catch(function () { return 0; })
+      .then(function (n) { lightBusy = false; return n; });
+  }
+
+  function startPullLoop() {
+    if (pullTimer) return;
+    pullTimer = setInterval(function () {
+      if (document.hidden) return;
+      if (!isMember()) return;
+      lightSync(PULL_MS - LIGHT_GAP);
+    }, PULL_MS);
+  }
+
+  /* 화면·탭으로 돌아왔을 때 — 로그인 상태면 바로, 아직 확인 전이면 세션을 다시 본다. */
+  function onVisibleAgain() {
+    if (document.hidden) return;
+    if (isMember()) { lightSync(LIGHT_GAP); return; }
+    if (syncing) return;
+    if (Date.now() - (syncState.lastProbe || 0) < 8000) return;
+    startSync(false);
+  }
+
+  /* 같은 브라우저의 다른 탭이 저장하면 이 탭도 그 자리에서 다시 읽는다. */
+  function onStoreChange(ev) {
+    if (!ev || !ev.key) return;
+    var k = ev.key;
+    if (k === STORE) {
+      memos = loadMemos();
+      if (lastRecord) {
+        var again = null;
+        for (var i = 0; i < memos.length; i++) { if (String(memos[i].id) === String(lastRecord.id)) { again = memos[i]; break; } }
+        lastRecord = again;
+        renderResult(again);
+      }
+      renderList();
+      renderMyNote();
+      renderPromo();
+      refreshSyncBar();
+      if (calVisible()) renderCal();
+    } else if (k === PROFILE_KEY) {
+      profile = loadProfile();
+      renderProfile();
+      updateValueTips();
+      if (calVisible()) renderCal();
+    } else if (k === PPR_KEY) {
+      ppr = loadPpr();
+      renderPprList();
+      renderReport();
+      if (lastRecord) renderResult(lastRecord);
+    } else if (k === WALLET_KEY) {
+      wallet = loadWallet();
+      renderWallet();
+    }
   }
 
   /* 로그인 상태에서 기초정보가 없으면 — 오늘 일기 화면 팁과 기초정보 탭 상단 안내를 보인다. */
@@ -1436,6 +1540,7 @@
     editingPpr = '';
     renderResult(rec);
     renderPprList();
+    renderReport();
     toast(t('jpSavedLocal'));
     if (isMember()) {
       pushPpr(row).then(function (state) {
@@ -1447,6 +1552,9 @@
         if (lastRecord && String(lastRecord.id) === String(rec.id)) renderResult(lastRecord);
         toast(t(state === 'server' ? 'jpSavedServer' : 'jpSavedQueued'));
       });
+    } else if (!sessionKnown) {
+      /* 세션 확인 전이면 큐에 담아 두고, 로그인으로 확인되면 바로 올린다. */
+      queueOp({ op: 'ppr', id: String(row.id) }, true);
     }
   }
 
@@ -1461,6 +1569,7 @@
     jawDraft = '';
     editingPpr = '';
     renderPprList();
+    renderReport();
     if (lastRecord && String(lastRecord.id) === String(row.sourceId)) renderResult(lastRecord);
     if (isMember()) apiCall('/v1/showcase/entries/' + encodeURIComponent(id), { method: 'DELETE' }).catch(function () {});
   }
@@ -1693,11 +1802,22 @@
   }
 
   function renderResult(rec) {
-    if (!rec) { resultEl.hidden = true; resultEl.innerHTML = ''; return; }
+    if (!rec) { resultEl.hidden = true; resultEl.innerHTML = ''; resultRecId = ''; return; }
+    /* AI 분석이 늦게 도착해 카드가 다시 그려질 때, 답을 쓰던 입력창(#jawInput)은
+       그대로 두고 6칸 카드·분석 출처만 바뀌게 한다 — 포커스·커서·키보드가 날아가지 않는다. */
+    var sameRec = resultRecId && String(resultRecId) === String(rec.id);
+    var oldForm = sameRec ? $('#jawForm', resultEl) : null;
+    var ae = document.activeElement;
+    var keepForm = (oldForm && ae && oldForm.contains(ae)) ? oldForm : null;
     resultEl.hidden = false;
     resultEl.innerHTML = resultHTML(rec);
     bindGo(resultEl);
     bindJaw(rec);
+    if (keepForm) {
+      var newForm = $('#jawForm', resultEl);
+      if (newForm && newForm.parentNode) newForm.parentNode.replaceChild(keepForm, newForm);
+    }
+    resultRecId = String(rec.id);
   }
 
   function bindJaw(rec) {
@@ -2170,14 +2290,38 @@
     try { memoEl.setSelectionRange(memoEl.value.length, memoEl.value.length); } catch (e) {}
   }
 
-  /* voice */
+  /* voice — 브라우저 음성 인식(SpeechRecognition)이 있으면 그대로 쓰고,
+     없거나 그 기기에서 실패하면(앱 WebView 등) 녹음 → 서버 전사(/v1/showcase/transcribe)로 대신한다. */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var MIC_MAX_MS = 60000;
+  var micStream = null;
+  var mediaRec = null;
+  var micChunks = [];
+  var micBase = '';
+  var micTimer = null;
+
+  function mediaVoiceSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  }
+  function micMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    var cands = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < cands.length; i++) { if (MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }
+    return '';
+  }
+  function micStopTracks() {
+    if (micStream) { try { micStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} }
+    micStream = null;
+  }
+
   function toggleVoice() {
-    if (!SR) {
-      toast(t('voiceUnsupported'));
-      return;
-    }
-    if (recorder) { try { recorder.stop(); } catch (e) {} return; }
+    if (mediaRec) { stopMediaVoice(); return; }
+    if (SR) { startSrVoice(); return; }
+    if (!mediaVoiceSupported()) { toast(t('voiceUnsupported')); return; }
+    startMediaVoice();
+  }
+
+  function startSrVoice() {
     try {
       recorder = new SR();
       recorder.lang = ({ ko: 'ko-KR', en: 'en-US', vi: 'vi-VN', ja: 'ja-JP', zh: 'zh-CN' }[lang()]) || 'ko-KR';
@@ -2190,19 +2334,98 @@
         memoEl.value = (base ? base + ' ' : '') + txt;
         grow();
       };
-      recorder.onerror = function () { stopVoice(); toast(t('voiceNoSpeech')); };
+      recorder.onerror = function (ev) {
+        var code = (ev && ev.error) || '';
+        stopVoice();
+        /* 이 기기에서 음성 인식 서비스가 막혔으면(WebView·권한·네트워크) 녹음 전사로 넘어간다. */
+        if (/not-allowed|service-not-allowed|network|audio-capture|language-not-supported/i.test(code) && mediaVoiceSupported()) {
+          startMediaVoice();
+          return;
+        }
+        toast(t('voiceNoSpeech'));
+      };
       recorder.onend = function () { stopVoice(); };
       recorder.start();
       voiceBtn.classList.add('is-rec');
       toast(t('voiceListening'));
     } catch (e) {
       stopVoice();
-      toast(t('voiceUnsupported'));
+      if (mediaVoiceSupported()) startMediaVoice();
+      else toast(t('voiceUnsupported'));
     }
   }
+
+  function startMediaVoice() {
+    micBase = memoEl.value.trim();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      micStream = stream;
+      micChunks = [];
+      var mime = micMime();
+      try {
+        mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      } catch (e) {
+        try { mediaRec = new MediaRecorder(stream); } catch (e2) { mediaRec = null; }
+      }
+      if (!mediaRec) { micStopTracks(); toast(t('voiceUnsupported')); return; }
+      mediaRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) micChunks.push(ev.data); };
+      mediaRec.onstop = function () {
+        var type = mediaRec && mediaRec.mimeType ? mediaRec.mimeType : 'audio/webm';
+        var blob = new Blob(micChunks, { type: type });
+        micChunks = [];
+        endMediaVoice();
+        if (!blob.size) { toast(t('voiceNoSpeech')); return; }
+        sendVoiceClip(blob);
+      };
+      try { mediaRec.start(); } catch (e) { mediaRec = null; micStopTracks(); toast(t('voiceUnsupported')); return; }
+      voiceBtn.classList.add('is-rec');
+      toast(t('voiceRec'));
+      clearTimeout(micTimer);
+      micTimer = setTimeout(function () { stopMediaVoice(); }, MIC_MAX_MS);
+    }).catch(function () {
+      voiceBtn.classList.remove('is-rec');
+      toast(t('voiceMicDenied'));
+    });
+  }
+
+  function stopMediaVoice() {
+    if (micTimer) { clearTimeout(micTimer); micTimer = null; }
+    if (mediaRec && mediaRec.state !== 'inactive') { try { mediaRec.stop(); return; } catch (e) {} }
+    endMediaVoice();
+  }
+  function endMediaVoice() {
+    mediaRec = null;
+    if (micTimer) { clearTimeout(micTimer); micTimer = null; }
+    micStopTracks();
+    voiceBtn.classList.remove('is-rec');
+  }
+
+  /* 녹음 파일 → 서버 전사(/v1/showcase/transcribe) → 메모창에 이어 붙인다.
+     응답 규격: 200 { ok: true, text: "..." } · text 가 비면 voiceNoSpeech · 실패는 voiceFail 안내. */
+  function sendVoiceClip(blob) {
+    toast(t('voiceTranscribing'));
+    var fr = new FileReader();
+    fr.onload = function () {
+      apiCall('/v1/showcase/transcribe', { method: 'POST', body: { audio: String(fr.result || ''), lang: lang() } })
+        .then(function (r) {
+          var out = r.data || {};
+          var txt = String(out.text || (out.result && out.result.text) || '').trim();
+          if (!r.ok) { toast(t('voiceFail') || t('voiceNoSpeech')); return; }
+          if (!txt) { toast(t('voiceNoSpeech')); return; }
+          memoEl.value = (micBase ? micBase + ' ' : '') + txt;
+          grow();
+          try { memoEl.setSelectionRange(memoEl.value.length, memoEl.value.length); } catch (e) {}
+          memoEl.focus();
+          toast(t('voiceDone'));
+        })
+        .catch(function () { toast(t('voiceFail') || t('voiceNoSpeech')); });
+    };
+    fr.onerror = function () { toast(t('voiceFail') || t('voiceNoSpeech')); };
+    fr.readAsDataURL(blob);
+  }
+
   function stopVoice() {
     recorder = null;
-    voiceBtn.classList.remove('is-rec');
+    if (!mediaRec) voiceBtn.classList.remove('is-rec');
   }
 
   /* photo */
@@ -2296,29 +2519,31 @@
       updatedAt: Date.now()
     };
 
-    showThinking();
+    /* 1) 쓴 자리에서 바로 — 목록·오늘 일기·판단 6칸 카드가 기다림 없이 뜬다.
+          (분석은 이 자리에서 로컬로 만들고, AI 분석은 뒤에서 돌다가 도착하면 카드만 갈아 끼운다.) */
+    memos.unshift(rec);
+    memos = memos.slice(0, MAX);
+    saveMemos();
+    lastRecord = rec;
+    renderList();
+    renderMyNote();
+    renderPromo();
+    renderResult(rec);
+    refreshSyncBar();
+    memoEl.value = '';
+    grow();
+    clearPhoto();
     scrollToResult();
+    if (kamfIn && kamfIn.active) { kamfSaved(); toast(t('kamfToast')); }
+    else toast(t('saved'));
+    busy = false;
 
-    setTimeout(function () {
-      memos.unshift(rec);
-      memos = memos.slice(0, MAX);
-      saveMemos();
-      lastRecord = rec;
-      renderResult(rec);
-      renderList();
-      renderMyNote();
-      renderPromo();
-      memoEl.value = '';
-      grow();
-      clearPhoto();
-      scrollToResult();
-      if (kamfIn && kamfIn.active) { kamfSaved(); toast(t('kamfToast')); }
-      else toast(t('saved'));
-      busy = false;
-      if (isMember()) {
-        pushMemo(rec).then(function (ok) { if (ok) { renderList(); toast(t('savedSynced')); } });
-      }
-    }, 640);
+    /* 2) 계정에 바로 올린다. 세션 확인 전이면 큐에 담아 확인 직후 보낸다(진짜 게스트면 이 기기에만). */
+    if (isMember()) {
+      pushMemo(rec).then(function (ok) { if (ok) { renderList(); refreshSyncBar(); toast(t('savedSynced')); } });
+    } else if (!sessionKnown) {
+      queueOp({ op: 'memo', id: String(rec.id) }, true);
+    }
   }
 
   function scrollToResult() {
@@ -3272,6 +3497,7 @@
         if (syncState.status !== 'member' || syncState.memberId !== d.session.user.id) startSync(true);
         else { refreshSyncBar(); }
       } else if (d.status === 'guest' && syncState.status === 'member') {
+        sessionKnown = true;
         syncState.status = 'guest';
         syncState.memberId = null;
         syncState.userName = '';
@@ -3313,6 +3539,12 @@
       if (syncState.status !== 'member') startSync(false);
     }, 2500);
     window.addEventListener('online', function () { if (isMember()) startSync(true); });
+
+    /* 자동 동기화 — 탭·앱으로 돌아오면 바로, 화면이 보이는 동안 15초마다, 탭 간 저장은 즉시. */
+    document.addEventListener('visibilitychange', onVisibleAgain);
+    window.addEventListener('focus', onVisibleAgain);
+    window.addEventListener('storage', onStoreChange);
+    startPullLoop();
 
     var start = (location.hash || '').replace('#', '');
     setView(VIEWS.indexOf(start) > -1 ? start : 'memo');

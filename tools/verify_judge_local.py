@@ -199,7 +199,9 @@ with sync_playwright() as p:
     page.reload(wait_until="load")
     page.wait_for_timeout(600)
     check(page.eval_on_selector_all("#pprList li", "e => e.length") == 1, "새로고침 후에도 PPR 1건")
-    # 삭제
+    # 삭제 — PPR 목록은 ☰ 메뉴의 '오늘의 정리' 화면에 있으므로 그 화면을 연다
+    page.evaluate("() => { location.hash = '#digest'; }")
+    page.wait_for_timeout(500)
     page.once("dialog", lambda d: d.accept())
     page.click("[data-ppr-del]")
     page.wait_for_timeout(400)
@@ -300,6 +302,8 @@ with sync_playwright() as p:
     }""")
     page.reload(wait_until="load")
     page.wait_for_timeout(900)
+    page.evaluate("() => { location.hash = '#digest'; }")
+    page.wait_for_timeout(500)
     page.wait_for_selector("#pprPro:not([hidden])", timeout=8000)
     href = page.eval_on_selector("#pprPro a", "el => el.getAttribute('href')")
     dec = urllib.parse.unquote(href)

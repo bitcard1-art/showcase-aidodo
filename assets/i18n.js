@@ -3082,6 +3082,53 @@
     });
   });
 
+  /* 음성 입력 — 인식(SR)이 안 되는 앱·브라우저에서 녹음 → 서버 전사로 대신할 때 쓰는 문구 */
+  var DYN_ADD7 = {
+    ko: {
+      voiceRec: '녹음 중입니다 · 다시 누르면 멈춥니다',
+      voiceTranscribing: '녹음을 글로 옮기는 중입니다…',
+      voiceFail: '녹음을 글로 옮기지 못했습니다. 잠시 뒤 다시 해 보세요.',
+      voiceMicDenied: '마이크 사용 권한을 허용해 주세요.',
+      voiceDone: '녹음을 메모에 넣었습니다'
+    },
+    en: {
+      voiceRec: 'Recording · tap again to stop',
+      voiceTranscribing: 'Turning the recording into text…',
+      voiceFail: 'Could not turn the recording into text. Try again shortly.',
+      voiceMicDenied: 'Please allow microphone access.',
+      voiceDone: 'Recording added to your memo'
+    },
+    vi: {
+      voiceRec: 'Đang ghi âm · nhấn lại để dừng',
+      voiceTranscribing: 'Đang chuyển bản ghi âm thành chữ…',
+      voiceFail: 'Không chuyển được bản ghi âm thành chữ. Bạn thử lại sau nhé.',
+      voiceMicDenied: 'Hãy cho phép quyền dùng micrô.',
+      voiceDone: 'Đã thêm bản ghi âm vào ghi chú'
+    },
+    ja: {
+      voiceRec: '録音中です · もう一度押すと止まります',
+      voiceTranscribing: '録音を文字にしています…',
+      voiceFail: '録音を文字にできませんでした。少し後でもう一度お試しください。',
+      voiceMicDenied: 'マイクの使用を許可してください。',
+      voiceDone: '録音をメモに入れました'
+    },
+    zh: {
+      voiceRec: '正在录音 · 再按一次停止',
+      voiceTranscribing: '正在把录音转成文字…',
+      voiceFail: '录音没能转成文字，请稍后再试。',
+      voiceMicDenied: '请允许使用麦克风。',
+      voiceDone: '已把录音放进备忘'
+    }
+  };
+  Object.keys(DYN_ADD7).forEach(function (l) {
+    if (!DYN[l]) DYN[l] = {};
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(DYN_ADD7[l]).forEach(function (k) {
+      DYN[l][k] = DYN_ADD7[l][k];
+      DICT[l][k] = DYN_ADD7[l][k];
+    });
+  });
+
   var LANGS = ['ko', 'en', 'vi', 'ja', 'zh'];
   var HTML_LANG = { ko: 'ko', en: 'en', vi: 'vi', ja: 'ja', zh: 'zh-CN' };
   var LOCALE = { ko: 'ko_KR', en: 'en_US', vi: 'vi_VN', ja: 'ja_JP', zh: 'zh_CN' };
