@@ -1,5 +1,18 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — 3종 앱 APK v1.0.5 교체: PRO 첫 화면 단순화·위인 10인 · KAMF 심플 첫 화면·AI-to-AI TRACE·옌스파 · Showcase 판단 리포트 v2 (커밋 `bd00efe` · build run 49286951376)
+
+- **지시**: PRO · KAMF · 쇼케이스 3종 안드로이드 앱의 `v1.0.5` 일괄 APK 재빌드 및 `https://showcase.aidodo.kr/apk/` 배포 — ① 웹 저장소 최신본과 `www` 대조·동기화 ② `captureInput=false` 등 v1.0.4 수정 유지 점검 ③ 버전 1.0.5(versionCode +1) 커밋·푸시 후 Actions 빌드 ④ APK 회수·`apk/` 반영·SHA-256 검증 ⑤ 라이브 페이지(모바일 390px 포함) 확인.
+- **버전(mobile-apps `9ea128f`)**: 3종 `app.config.json` · `package.json` · `native/android/app/mobile-release.gradle` 모두 **`1.0.5` / `versionCode 5`**(gradle 주석의 `-P` 예시까지 동일). `verify.mjs` 3종 **all checks passed**.
+- **웹 번들 재동기화**: showcase `00a367f`(22 files · 0.8 MB) · kamf `ef112bf`(65 files · 5.7 MB, `data/` 104곳 원격 유지) · pro `b02c3cf`(25 files · 15.4 MB). 파일 목록·바이트 대조 결과 웹 소스와의 차이는 **KAMF `data/` → `https://kamf.aidodo.kr/` 치환분뿐**(`assets/app.js`·`assets/iksan.js`·`assets/intl-regions.js`·`sw.js`) — 누락 파일 0, 추가 파일 0.
+- **기능 포함 확인**: PRO `☰` 서랍(내 서랍·프로필·지갑·AI 전문가 찾기·🏛️ 성인·위인 10인·🪪 판크 실제 명함·내 분신·입점 자격·서비스 안내 등 9개 화면) · `반려동물` 12곳 / KAMF `AI-to-AI` TRACE 수신 · `#store-yenspa` 딥링크 · 옌스파 실사진(`yenspa-1.jpg`·`yenspa-2.jpg` + 썸네일) / Showcase `patchResultCard`(같은 기록 재렌더 시 입력 노드 유지 = 한글 조합) · `AI 상황 정리` · ⭐ 중요 핀 · `🥒 AI 비서 연결하기` · `판단 자산 가치`(리포트 v2, 자산 `?v=20261214rep2`).
+- **v1.0.4 수정 유지**: 3종 `android.captureInput=false` · `Keyboard.resizeOnFullScreen` 사용 안 함 · `MainActivity` IME 인셋(`WindowInsetsCompat.Type.ime()`) · Showcase `MODIFY_AUDIO_SETTINGS` — `verify.mjs` 회귀 점검 전부 통과.
+- **빌드**: Actions `Android — APK / AAB` run **49286951376**(`app=all` · `variant=debug-apk`) — build(showcase·kamf·pro) 3잡 success. 산출물 `www/version.json` 의 webCommit 이 로컬 번들과 동일(`00a367f`·`ef112bf`·`b02c3cf`). 산출 APK 바이너리 매니페스트를 직접 파싱해 **3종 모두 `versionCode=5` · `versionName=1.0.5`**, APK 내 `assets/capacitor.config.json` 도 `captureInput=false`, 내부 번들에 위 기능 문자열 존재 확인.
+- **APK 교체**: `apk/` 1.0.4 3종을 1.0.5 로 교체(git rename) — SHOWCASE `AIDODO-showcase-1.0.5-debug.apk` **8,162,116B** · SHA-256 `4569aca4…e1c695684` / KAMF `AIDODO-kamf-1.0.5-debug.apk` **12,626,418B** · `fa8b0fbe…909cf8e0` / PRO `AIDODO-pro-1.0.5-debug.apk` **22,870,583B** · `b8a22b67…4afa428b6`. `apk/index.html` — 버전·용량(7.8/12.0/21.8 MB)·다운로드 링크·SHA-256·`v1.0.5 이번 빌드에서 달라진 점` 갱신(남은 `1.0.4` 표기는 “지난 v1.0.4의 한글 조합 수정 유지” 안내 1곳뿐).
+- **검증(라이브 `tools/verify_apk_live.py` · 13/13)**: `/apk` → `/apk/` 200 · `noindex,nofollow` · 390/1440 버튼 3개·`download` 속성·가로 넘침 0·콘솔 에러 0 · **실제 클릭 다운로드** `AIDODO-showcase-1.0.5-debug.apk` **8,162,116B**(서버 Content-Length 일치). `curl`: 3종 APK **200 · `application/vnd.android.package-archive`** · 라이브에서 다시 내려받은 파일 SHA-256 이 페이지 표기와 **정확히 일치**, 1.0.4 URL 은 **404**(교체 완료).
+- **스크린샷**: `screenshots/apk-v1.0.5-2026-12-14/live-apk-390.png` · `live-apk-1440.png`.
+- **정직성(중요)**: 이번 산출물도 **debug APK**(빌드마다 서명 키가 달라 기존 앱 삭제 후 설치). 설정·번들·APK 반영까지는 확인했지만, **삼성 키보드 한글 조합·새 첫 화면의 실제 체감은 기기에 설치해 확인**해야 한다. release AAB(스토어용)는 이번에 만들지 않았다.
+
 ## 2026-12-14 — 오늘의 내 판단 리포트 v2: 💎 판단 자산 가치 · 미래 가치 시뮬레이션 · 성장 궤적 · ① 실제 결정 ② 체크 할 일 ③ PRO 학습 반영 (커밋 `f6e118c`·`61f4eb9` · 자산 `?v=20261214rep2`)
 
 - **지시**: 「오늘의 내 판단 리포트」 화면(13703)을 보내며 **“여기에서 뭘 얻지? 뭘 얻는 게 있어야 하는데.”** + 추가 지시 3건 — ① 기업 가치 분석처럼 **내 판단이 가치가 되는 수치**(추정 의사결정 가치·시간 절감) ② **“이대로 가면 미래의 가치가 어느 정도다”**(6개월·1년) ③ **“지금 내가 성장하고 있다는 걸 보여 주는”** 성장 지표.
