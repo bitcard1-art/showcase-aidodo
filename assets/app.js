@@ -13,7 +13,7 @@
   var JOIN_KEY = 'showcase.join.v1';
   var WALLET_KEY = 'showcase.wallet.v1';
   var MAX = 60;
-  var VIEWS = ['memo', 'digest', 'benefits', 'cases', 'calendar', 'profile', 'wallet', 'wearable', 'money', 'later'];
+  var VIEWS = ['memo', 'future', 'digest', 'benefits', 'cases', 'calendar', 'profile', 'wallet', 'wearable', 'money', 'later'];
 
   var memoEl = $('#memoText');
   var form = $('#memoForm');
@@ -2291,6 +2291,7 @@
 
   function renderList() {
     applyProLinks();
+    refreshFuture();
     var pinCount = memos.filter(function (m) { return m.pinned; }).length;
     emptyEl.hidden = memos.length > 0;
     clearBtn.hidden = memos.length < 2;
@@ -2778,6 +2779,7 @@
   function renderReport() {
     var box = $('#repCard');
     if (!box) return;
+    refreshFuture();
     var n = memos.length;
     var pins = memos.filter(function (m) { return m.pinned; }).length;
     var pickleN = memos.filter(function (m) { return m.via === 'pickle'; }).length;
@@ -2994,6 +2996,222 @@
       });
     }
   }
+  /* ═══════════ 💎 나의 미래자산 — 기업가치 분석(DCF + 멀티플) ═══════════
+     화면에 쓰는 숫자는 전부 이 한 곳의 식에서 나온다(지어내는 값 없음).
+       연간 창출가치 FCF = (규칙×30분 + ⭐×5분 + 기록×2분) × 12개월 × 1,000원/분
+                          + 규칙×12만원 + 기록×6천원      ← PRO 분신 지식자산 기여
+       성장률 g          = min(60%, 주간 확정 규칙 속도 × 30%)
+       DCF 현재가치      = Σ(t=1..3) FCF×(1+g)^t / (1+10%)^t
+       멀티플            = 1.5 + min(3.0, 규칙×0.25) + min(1.5, ⭐×0.15) + min(2.0, AI연계율×2.0)  (≤ 8.0)
+       현재 평가가치     = FCF × 멀티플
+       T개월 뒤          = 현재 평가가치 × (1+g)^(T/12)
+     매출도 투자 가치도 아니다 — 내 기록이 만드는 가치를 기업가치 방식으로 추정한 시뮬레이션. */
+  var FUT_MIN_RATE = 1000;            /* 원/분 = 시간당 6만원 */
+  var FUT_RULE_MIN = 30, FUT_PIN_MIN = 5, FUT_MEMO_MIN = 2;
+  var FUT_RULE_KNOW = 120000, FUT_MEMO_KNOW = 6000;
+  var FUT_DISC = 0.10, FUT_YEARS = 3;
+  var FUT_MULT_BASE = 1.5, FUT_MULT_RULE = 0.25, FUT_MULT_RULE_MAX = 3.0;
+  var FUT_MULT_PIN = 0.15, FUT_MULT_PIN_MAX = 1.5;
+  var FUT_MULT_AI = 2.0, FUT_MULT_MAX = 8.0, FUT_PRO_STEP = 0.5;
+  var FUT_GROWTH_CAP = 0.60, FUT_GROWTH_K = 0.30;
+  var FUT_USD_RATE = 1350;
+
+  function futN(n) {
+    var v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function futWon(v) { return t('futWonFmt', { v: futN(v) }); }
+  function futUsd(v) { return t('futUsdFmt', { v: futN((Number(v) || 0) / FUT_USD_RATE) }); }
+  function futX(mult) { return (Math.round(mult * 10) / 10).toFixed(1); }
+
+  /* 입력 — 누적 기록·중요 핀·확정 규칙·피클 연계, 그리고 주간 확정 규칙 속도 */
+  function futInputs() {
+    var n = memos.length, pins = 0, pickle = 0, first = 0;
+    memos.forEach(function (m) {
+      if (m.pinned) pins++;
+      if (m.via === 'pickle') pickle++;
+      var ts = Number(m.ts || 0);
+      if (ts && (!first || ts < first)) first = ts;
+    });
+    ppr.forEach(function (p) {
+      var ts = Number(p.ts || 0);
+      if (ts && (!first || ts < first)) first = ts;
+    });
+    var now = Date.now(), recent = 0;
+    ppr.forEach(function (p) { if (now - Number(p.ts || 0) < REP_WEEK * 4) recent++; });
+    var weekly = recent / 4;
+    if (!weekly && ppr.length) {
+      var weeks = Math.max(1, (now - (first || now)) / REP_WEEK);
+      weekly = ppr.length / weeks;
+    }
+    return { memos: n, pins: pins, rules: ppr.length, pickle: pickle, weekly: weekly, since: first };
+  }
+
+  function futValue(o) {
+    var o2 = { memos: o.memos || 0, pins: o.pins || 0, rules: o.rules || 0, pickle: o.pickle || 0, weekly: o.weekly || 0 };
+    var mins = o2.rules * FUT_RULE_MIN + o2.pins * FUT_PIN_MIN + o2.memos * FUT_MEMO_MIN;
+    var fcf = mins * 12 * FUT_MIN_RATE + o2.rules * FUT_RULE_KNOW + o2.memos * FUT_MEMO_KNOW;
+    var ai = o2.memos ? Math.min(1, o2.pickle / o2.memos) : 0;
+    var mult = Math.min(FUT_MULT_MAX,
+      FUT_MULT_BASE
+      + Math.min(FUT_MULT_RULE_MAX, o2.rules * FUT_MULT_RULE)
+      + Math.min(FUT_MULT_PIN_MAX, o2.pins * FUT_MULT_PIN)
+      + Math.min(FUT_MULT_AI, ai * FUT_MULT_AI));
+    var g = Math.min(FUT_GROWTH_CAP, o2.weekly * FUT_GROWTH_K);
+    var pv = 0, y;
+    for (y = 1; y <= FUT_YEARS; y++) pv += fcf * Math.pow(1 + g, y) / Math.pow(1 + FUT_DISC, y);
+    return {
+      mins: mins, fcf: fcf, mult: mult, g: g, pv: pv, value: fcf * mult, ai: ai,
+      saveMins: mins * 12, know: o2.rules * FUT_RULE_KNOW + o2.memos * FUT_MEMO_KNOW,
+      saveVal: mins * 12 * FUT_MIN_RATE
+    };
+  }
+
+  /* 첫 화면의 작은 칩 — 누를면 「나의 미래자산」으로 바로 간다 */
+  function renderFutureChip() {
+    var chip = $('#futureChip');
+    if (!chip) return;
+    var tx = $('#futureChipTx');
+    var has = memos.length > 0 || ppr.length > 0;
+    chip.hidden = false;
+    if (!tx) return;
+    if (!has) { tx.textContent = t('futChipStart'); return; }
+    var m = futValue(futInputs());
+    tx.textContent = t('futChip', { v: futWon(m.value), x: futX(m.mult) });
+  }
+
+  /* 칩은 늘 최신으로, 화면이 열려 있으면 화면도 같이 다시 그린다. */
+  function refreshFuture() {
+    renderFutureChip();
+    var vf = $('#view-future');
+    if (vf && vf.classList.contains('is-on')) renderFuture();
+  }
+
+  function renderFuture() {
+    var box = $('#futBody');
+    if (!box) return;
+    var o = futInputs();
+    var has = o.memos > 0 || o.rules > 0;
+    var cntEl = $('#futCount');
+    if (cntEl) cntEl.textContent = has ? t('futCount', { m: o.memos, r: o.rules, p: o.pins, k: o.pickle }) : '';
+
+    if (!has) {
+      box.innerHTML =
+        '<div class="fut-card fut-empty">' +
+          '<b>' + esc(t('futEmptyT')) + '</b>' +
+          '<p>' + esc(t('futEmptyP')) + '</p>' +
+          '<a class="fut-cta" href="#memo">' + esc(t('futEmptyCta')) + ' →</a>' +
+        '</div>';
+      return;
+    }
+
+    var m = futValue(o);
+    var v6 = m.value * Math.pow(1 + m.g, 0.5);
+    var v12 = m.value * (1 + m.g);
+    var v36 = m.value * Math.pow(1 + m.g, 3);
+
+    /* ④ 레버 — 같은 식에 입력 하나만 더해 다시 계산한 차이 */
+    var dRule = futValue({ memos: o.memos, pins: o.pins, rules: o.rules + 1, pickle: o.pickle, weekly: o.weekly }).value - m.value;
+    var dPin = futValue({ memos: o.memos, pins: o.pins + 1, rules: o.rules, pickle: o.pickle, weekly: o.weekly }).value - m.value;
+    var multPro = Math.min(FUT_MULT_MAX, m.mult + FUT_PRO_STEP);
+    var dPro = (multPro - m.mult) * m.fcf;
+
+    var maxV = Math.max(m.value, v6, v12, v36) || 1;
+    var sim = [
+      { k: 'futNow', v: m.value },
+      { k: 'fut6', v: v6 },
+      { k: 'fut12', v: v12 },
+      { k: 'fut36', v: v36 }
+    ].map(function (s, i) {
+      var h = 14 + Math.round((s.v / maxV) * 120);
+      var grow = i === 0 ? '<em class="is-now">' + esc(t('futNow')) + '</em>' : '<em>' + esc(t('futGrow', { p: Math.round((s.v / (m.value || 1) - 1) * 100) })) + '</em>';
+      return '<div class="fbar">' +
+        '<span class="fb-v">' + esc(futWon(s.v)) + '</span>' +
+        '<i style="height:' + h + 'px"></i>' +
+        '<b>' + esc(t(s.k)) + '</b>' + (i === 0 ? '' : grow) +
+      '</div>';
+    }).join('');
+
+    var proRec = jget(REP_PRO_KEY, {});
+    var proToday = proRec && proRec.today === dayKey(Date.now()) ? proRec : null;
+
+    box.innerHTML =
+      '<div class="fut-hero">' +
+        '<span class="fh-k">' + esc(t('futHeroK')) + '</span>' +
+        '<b class="fh-v">' + esc(futWon(m.value)) + '</b>' +
+        '<span class="fh-u">' + esc(t('futHeroMeta', { u: futUsd(m.value), x: futX(m.mult), g: Math.round(m.g * 100) })) + '</span>' +
+        '<span class="fh-gem" aria-hidden="true">💎</span>' +
+      '</div>' +
+
+      '<div class="fut-sec">' +
+        '<b class="fut-h">' + esc(t('futSec1')) + '</b>' +
+        '<div class="fut-grid is-two">' +
+          '<div class="fut-cell"><b>' + esc(futWon(m.pv)) + '</b><span>' + esc(t('futDcfK')) + '</span><em>' + esc(t('futDcfWhy', { r: Math.round(FUT_DISC * 100), y: FUT_YEARS })) + '</em></div>' +
+          '<div class="fut-cell is-key"><b>' + esc(futWon(m.value)) + '</b><span>' + esc(t('futMultK')) + '</span><em>' + esc(t('futMultWhy', { x: futX(m.mult) })) + '</em></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="fut-sec">' +
+        '<b class="fut-h">' + esc(t('futSec2')) + '</b>' +
+        '<div class="fut-grid is-four">' +
+          '<div class="fut-cell"><b>' + esc(futWon(m.fcf)) + '</b><span>' + esc(t('futMFcf')) + '</span><em>' + esc(t('futFcfBasis', { r: o.rules, p: o.pins, m: o.memos, mm: m.mins })) + '</em></div>' +
+          '<div class="fut-cell"><b>' + esc(futX(m.mult) + 'x') + '</b><span>' + esc(t('futMMult')) + '</span><em>' + esc(t('futMultBasis', { r: o.rules, p: o.pins, a: Math.round(m.ai * 100) })) + '</em></div>' +
+          '<div class="fut-cell"><b>' + esc(Math.round(FUT_DISC * 100) + '%') + '</b><span>' + esc(t('futMDisc')) + '</span><em>' + esc(t('futMDiscWhy')) + '</em></div>' +
+          '<div class="fut-cell"><b>' + esc(Math.round(m.g * 100) + '%') + '</b><span>' + esc(t('futMCagr')) + '</span><em>' + esc(t('futCagrWhy', { r: (Math.round(o.weekly * 10) / 10) })) + '</em></div>' +
+        '</div>' +
+        '<p class="fut-line">' + esc(t('futMSaveLine', { h: (Math.round((m.saveMins / 60) * 10) / 10), s: futWon(m.saveVal), k: futWon(m.know) })) + '</p>' +
+      '</div>' +
+
+      '<div class="fut-sec">' +
+        '<b class="fut-h">' + esc(t('futSec3')) + '</b>' +
+        '<div class="fut-bars">' + sim + '</div>' +
+        '<p class="fut-note">' + esc(t('futSimBasis', { r: (Math.round(o.weekly * 10) / 10), g: Math.round(m.g * 100) })) + '</p>' +
+      '</div>' +
+
+      '<div class="fut-sec">' +
+        '<b class="fut-h">' + esc(t('futSec4')) + '</b>' +
+        '<ul class="fut-levers">' +
+          '<li><span class="fl-ic" aria-hidden="true">📌</span><span class="fl-tx"><b>' + esc(t('futLeverRule')) + '</b><em>' + esc(t('futLeverRuleWhy')) + '</em></span><span class="fl-up">' + esc(t('futLeverUp', { v: futWon(dRule) })) + '</span></li>' +
+          '<li><span class="fl-ic" aria-hidden="true">⭐</span><span class="fl-tx"><b>' + esc(t('futLeverPin')) + '</b><em>' + esc(t('futLeverPinWhy')) + '</em></span><span class="fl-up">' + esc(t('futLeverUp', { v: futWon(dPin) })) + '</span></li>' +
+          '<li><span class="fl-ic" aria-hidden="true">🧬</span><span class="fl-tx"><b>' + esc(t('futLeverPro')) + '</b><em>' + esc(t('futLeverProWhy')) + '</em></span><span class="fl-up">' + esc(dPro > 0 ? t('futLeverUp', { v: futWon(dPro) }) : t('futLeverMax')) + '</span></li>' +
+        '</ul>' +
+      '</div>' +
+
+      '<div class="fut-pro">' +
+        '<button type="button" class="fut-cta" data-fut-pro="1">' +
+          '<span>' + esc(proToday ? t('repProAgain') : t('futProBtn')) + '</span>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' +
+        '</button>' +
+        '<p class="fut-pro-st" data-on="' + (proToday ? '1' : '0') + '">' +
+          esc(proToday ? t('repProDone', { time: new Date(proToday.at).getHours() + ':' + pad(new Date(proToday.at).getMinutes()), r: proToday.rules, d: proToday.dec }) : t('futProHint')) +
+        '</p>' +
+      '</div>' +
+
+      '<div class="fut-sec is-quiet">' +
+        '<b class="fut-h">' + esc(t('futAssumH')) + '</b>' +
+        '<p class="fut-note">' + esc(t('futAssum', { r: FUT_RULE_MIN, p: FUT_PIN_MIN, m: FUT_MEMO_MIN, w: futN(FUT_MIN_RATE), k: futN(FUT_RULE_KNOW), d: Math.round(FUT_DISC * 100), x: futX(FUT_MULT_MAX), u: futN(FUT_USD_RATE) })) + '</p>' +
+      '</div>' +
+      '<p class="fut-honest">' + esc(t('futHonest')) + '</p>';
+
+    var proBtn = $('[data-fut-pro]', box);
+    if (proBtn) {
+      proBtn.addEventListener('click', function () {
+        var decs = repDecisions();
+        var bundle = repProBundle(decs);
+        try { window.open(proHref() + '&learn=1', '_blank', 'noopener'); } catch (e) {}
+        copyText(bundle).then(function (ok) {
+          if (ok) {
+            jset(REP_PRO_KEY, { today: dayKey(Date.now()), at: Date.now(), rules: ppr.length, dec: decs.length });
+            toast(t('repProCopied', { r: ppr.length, d: decs.length }));
+          } else {
+            toast(t('repProCopyFail'));
+          }
+          renderFuture();
+        });
+      });
+    }
+  }
+
   /* ─────────── toast ─────────── */
   function toast(msg) {
     if (!msg) { toastEl.classList.remove('is-on'); return; }
@@ -3022,6 +3240,7 @@
     if (name === 'calendar') renderCal();
     if (name === 'profile') renderProfile();
     if (name === 'wallet') renderWallet();
+    if (name === 'future') renderFuture();
   }
 
   function openDrawer() {
@@ -4402,6 +4621,7 @@
     renderPromo();
     renderWear();
     renderWallet();
+    renderFutureChip();
     refreshSyncBar();
     bindResultActions();
 
@@ -4726,6 +4946,7 @@
       applyProLinks();
       if (lastRecord) renderResult(lastRecord);
       if (calState.sel || $('#view-calendar').classList.contains('is-on')) renderCal();
+      if ($('#view-future') && $('#view-future').classList.contains('is-on')) renderFuture();
       if (kamfIn && $('#kamfDone') && !$('#kamfDone').hidden) $('#kamfDoneTx').textContent = t('kamfSaved');
       renderAssistant();
       if (photoData) photoName.textContent = t('photoReady');

@@ -1921,3 +1921,104 @@ body:has(.site-drawer.on) [data-aidodo-cs]{display:none!important}
 
 /* 시트·모달이 열려 있는 동안 AIDODO 고객센터 버튼이 시트를 가리지 않게 (서랍과 같은 규치) */
 body.day-modal-open [data-aidodo-cs]{display:none!important}
+
+/* ═══════════ 💎 나의 미래자산 — 기업가치 분석(DCF + 멀티플) 화면 ═══════════ */
+.view[data-view="future"]{padding:clamp(30px,6vh,60px) 0 96px}
+.dnav.is-wealth{
+  background:linear-gradient(135deg,#F4FAF7,#EEF6F1);
+  border-color:var(--green-line);
+}
+.dnav.is-wealth:hover{background:linear-gradient(135deg,#EAF5EF,#E2F0E9)}
+.dnav.is-wealth .dnav-ic{background:#fff;border-color:var(--green-line)}
+.dnav.is-wealth .dnav-tx b{color:var(--green-deep);font-weight:760}
+
+.fut-chip{
+  display:inline-flex;align-items:center;gap:7px;margin:14px 0 0;padding:7px 12px 7px 10px;
+  border:1px solid var(--green-line);border-radius:999px;background:#fff;color:var(--green-deep);
+  font-size:12.4px;font-weight:700;letter-spacing:-.01em;text-decoration:none;
+  box-shadow:var(--shadow-sm);font-variant-numeric:tabular-nums;max-width:100%;
+}
+.fut-chip:hover{background:var(--green-soft)}
+.fut-chip .fc-gem{font-size:13px;line-height:1}
+.fut-chip .fc-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fut-chip .fc-go{width:13px;height:13px;flex:0 0 auto;color:#9CB3AC}
+
+.fut-head{margin-bottom:clamp(18px,3vw,28px)}
+.fut-head h2{letter-spacing:-.035em}
+.fut-count{margin:10px 0 0;font-size:11.8px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.fut-body{display:flex;flex-direction:column;gap:14px;max-width:860px;margin:0 auto}
+.fut-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:clamp(18px,3vw,26px);
+}
+.fut-empty{text-align:center}
+.fut-empty > b{display:block;font-size:15px;font-weight:750;color:var(--green-deep);letter-spacing:-.02em}
+.fut-empty > p{margin:8px 0 16px;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.fut-empty .fut-cta{display:inline-flex;text-decoration:none;margin:0}
+
+.fut-hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#0A423B,#11695C 62%,#1B8574);
+  border-radius:var(--r);color:#fff;padding:clamp(20px,3.4vw,28px);
+  box-shadow:0 1px 2px rgba(10,66,59,.2),0 22px 44px -26px rgba(10,66,59,.65);
+}
+.fut-hero .fh-k{display:block;font-size:11.6px;font-weight:700;letter-spacing:.06em;opacity:.8}
+.fut-hero .fh-v{display:block;margin:6px 0 0;font-size:clamp(27px,5.4vw,38px);font-weight:780;letter-spacing:-.035em;line-height:1.12;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fut-hero .fh-u{display:block;margin:7px 0 0;font-size:11.8px;line-height:1.5;opacity:.86;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fut-hero .fh-gem{position:absolute;right:14px;top:10px;font-size:34px;opacity:.22;line-height:1}
+
+.fut-sec{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-sm);padding:clamp(15px,2.6vw,20px)}
+.fut-sec.is-quiet{background:#FCFBF8;box-shadow:none}
+.fut-h{display:block;font-size:12.6px;font-weight:750;color:var(--green-deep);letter-spacing:-.01em;margin-bottom:11px}
+.fut-grid{display:grid;gap:8px}
+.fut-grid.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fut-grid.is-four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fut-cell{min-width:0;background:#FCFBF8;border:1px solid var(--line-soft);border-radius:12px;padding:10px 11px}
+.fut-cell.is-key{background:var(--green-soft);border-color:var(--green-line)}
+.fut-cell b{display:block;font-size:15px;font-weight:760;color:var(--green-deep);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fut-cell span{display:block;margin-top:3px;font-size:10.4px;font-weight:680;color:var(--ink-2);letter-spacing:-.01em}
+.fut-cell em{display:block;margin-top:2px;font-style:normal;font-size:9.4px;line-height:1.45;color:#98A19E;overflow-wrap:anywhere}
+
+.fut-line{margin:10px 0 0;font-size:10.8px;line-height:1.6;color:var(--ink-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fut-note{margin:9px 0 0;font-size:10.4px;line-height:1.6;color:#8E9894;overflow-wrap:anywhere}
+.fut-honest{margin:2px 4px 0;font-size:10.2px;line-height:1.65;color:#A2AAA6;overflow-wrap:anywhere}
+
+.fut-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:6px 2px 0;min-height:196px}
+.fbar{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.fbar i{display:block;width:100%;max-width:58px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#BFDDD1,#8FC3AE)}
+.fbar:last-child i{background:linear-gradient(180deg,#0F6B58,#0A423B)}
+.fbar .fb-v{font-size:10.2px;font-weight:740;color:var(--green-deep);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fbar b{font-size:10.4px;font-weight:700;color:var(--ink-2);letter-spacing:-.01em;white-space:nowrap}
+.fbar em{font-style:normal;font-size:9.6px;font-weight:700;color:#1B8574;white-space:nowrap}
+.fbar em.is-now{color:#A2AAA6}
+
+.fut-levers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.fut-levers li{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 10px;background:#FCFBF8;border:1px solid var(--line-soft);border-radius:12px}
+.fl-ic{font-size:14px;line-height:1;flex:0 0 auto}
+.fl-tx{min-width:0;flex:1;display:grid;gap:1px}
+.fl-tx b{font-size:12.2px;font-weight:700;color:var(--ink);letter-spacing:-.015em;line-height:1.4;overflow-wrap:anywhere}
+.fl-tx em{font-style:normal;font-size:9.8px;line-height:1.45;color:#98A19E;overflow-wrap:anywhere}
+.fl-up{flex:0 0 auto;font-size:11.6px;font-weight:760;color:#0F6B4F;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.fut-pro{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.fut-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;
+  border:0;border-radius:14px;background:var(--green-deep);color:#fff;font:inherit;
+  font-size:13.6px;font-weight:720;letter-spacing:-.01em;cursor:pointer;
+}
+.fut-cta:hover{background:#0F5648}
+.fut-cta svg{width:15px;height:15px}
+.fut-pro-st{margin:0;font-size:10.6px;line-height:1.6;color:#8E9894;text-align:center;overflow-wrap:anywhere}
+.fut-pro-st[data-on="1"]{color:#0F6B4F;font-weight:680}
+
+@media (max-width:720px){
+  .fut-grid.is-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:420px){
+  .fut-bars{gap:5px}
+  .fbar .fb-v{font-size:9.2px}
+  .fbar b{font-size:9.4px}
+  .fut-cell b{font-size:14px}
+  .fl-up{font-size:10.8px}
+}

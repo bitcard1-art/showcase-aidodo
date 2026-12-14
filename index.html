@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261214rep2">
+<link rel="stylesheet" href="assets/styles.css?v=20261214fut1">
 
 <script type="application/ld+json">
 {
@@ -125,6 +125,16 @@
     </button>
   </div>
   <nav class="drawer-nav" aria-labelledby="drawerTitle">
+    <!-- 💎 나의 미래자산 — 누적 기록으로 계산한 내 판단 자산의 추정 기업가치 (DCF + 멀티플) -->
+    <button type="button" class="dnav is-wealth" data-view="future">
+      <span class="dnav-ic" aria-hidden="true">💎</span>
+      <span class="dnav-tx">
+        <b data-i18n="drawerFuture">나의 미래자산</b>
+        <span data-i18n="drawerFutureSub">기업가치 분석(DCF·멀티플)으로 본 내 판단 자산의 추정 가치</span>
+      </span>
+      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+
     <p class="drawer-lbl" data-i18n="drawerGroupRecord">기록</p>
 
     <!-- AI 비서(피클) 연결 — 서랍에서 바로 여는 연결 시트 -->
@@ -300,6 +310,13 @@
     </form>
 
 
+    <!-- 💎 나의 미래자산 — 첫 화면에서는 작은 칩 하나로만 (눌러서 바로 이동) -->
+    <a class="fut-chip" id="futureChip" href="#future" hidden>
+      <span class="fc-gem" aria-hidden="true">💎</span>
+      <span class="fc-tx" id="futureChipTx">나의 미래자산</span>
+      <svg class="fc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+
     <p class="sync-line" id="syncLine">
       <span class="sync-chip" id="syncChip">미로그인</span>
       <i class="sync-dot" id="syncDot" aria-hidden="true"></i>
@@ -341,6 +358,19 @@
   </div>
 </section>
 
+
+<!-- ═══════════════ 1e · 💎 나의 미래자산 (기업가치 분석 · ☰ 메뉴) ═══════════════ -->
+<section class="view" data-view="future" id="view-future">
+  <div class="wrap-wide">
+    <div class="page-head fut-head">
+      <p class="kicker" data-i18n="futKicker">MY FUTURE ASSETS · VALUATION</p>
+      <h2 data-i18n="futH2">내 판단이 <em>얼마짜리 자산</em>이 되는가</h2>
+      <p class="lead" data-i18n="futLead">메모 · ⭐ 중요 핀 · 확정 PPR 규칙이 만들어 내는 가치를 기업가치 분석(DCF + 멀티플)으로 추정합니다. 쌓인 기록이 곧 현금흐름이 됩니다.</p>
+      <p class="fut-count" id="futCount"></p>
+    </div>
+    <div class="fut-body" id="futBody"></div>
+  </div>
+</section>
 
 <!-- ═══════════════ 1c · 오늘의 정리 (햄버거 메뉴 ☰) ═══════════════ -->
 <section class="view" data-view="digest" id="view-digest">
@@ -1031,9 +1061,9 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261214rep2"></script>
+<script src="assets/i18n.js?v=20261214fut1"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261214rep2"></script>
+<script src="assets/app.js?v=20261214fut1"></script>
 <script>
 /* 로그인 버튼 글자 라벨 — 좁은 화면(430px 이하)에서도 '로그인'을 유지한다 (T06) */
 (function () {
