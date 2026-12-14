@@ -9,9 +9,9 @@ import urllib.request
 
 from playwright.sync_api import sync_playwright
 
-URL = "https://showcase.aidodo.kr/apk/"
+URL = os.environ.get("URL", "https://showcase.aidodo.kr/apk/")
 CHROME = "/workspace/tools/chrome-headless-shell-linux64/chrome-headless-shell"
-OUT = "/workspace/work/showcase-aidodo/screenshots/apk-2026-12-14"
+OUT = os.environ.get("OUT", "/workspace/work/showcase-aidodo/screenshots/apk-v1.0.4-2026-12-14")
 
 ok = 0
 fail = []
@@ -59,13 +59,15 @@ with sync_playwright() as p:
     # 390 뷰포트에서 첫 버튼 클릭 → 다운로드 이벤트·파일 크기 확인
     page = b.new_page(viewport={"width": 390, "height": 844}, accept_downloads=True)
     page.goto(URL, wait_until="networkidle")
+    expect_href = page.get_attribute("a.btn >> nth=0", "href")
+    expect_len = int(urllib.request.urlopen(urllib.request.Request(URL + expect_href, method="HEAD")).headers["Content-Length"])
     with page.expect_download(timeout=60000) as dl_info:
         page.click("a.btn >> nth=0")
     dl = dl_info.value
     path = dl.path()
     size = os.path.getsize(path)
-    check(dl.suggested_filename == "AIDODO-showcase-1.0.0-debug.apk", f"download filename {dl.suggested_filename}")
-    check(size == 8112904, f"download size {size}")
+    check(dl.suggested_filename == expect_href, f"download filename {dl.suggested_filename} (기대 {expect_href})")
+    check(size == expect_len, f"download size {size} (서버 Content-Length {expect_len})")
     print(f"  click download: {dl.suggested_filename} {size} bytes")
     b.close()
 

@@ -17,11 +17,9 @@ CHROME = "/workspace/tools/chrome-headless-shell-linux64/chrome-headless-shell"
 OUT = "/workspace/work/showcase-aidodo/screenshots/apk-2026-12-14"
 os.makedirs(OUT, exist_ok=True)
 
-FILES = {
-    "AIDODO-showcase-1.0.0-debug.apk": 8112904,
-    "AIDODO-kamf-1.0.0-debug.apk": 11956638,
-    "AIDODO-pro-1.0.0-debug.apk": 22689177,
-}
+# 기대 파일·용량은 apk/ 폴더의 실제 파일에서 읽는다(버전이 올라가도 그대로 쓴다).
+APK_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "apk")
+FILES = {f: os.path.getsize(os.path.join(APK_DIR, f)) for f in sorted(os.listdir(APK_DIR)) if f.endswith(".apk")}
 
 ok = 0
 fail = []

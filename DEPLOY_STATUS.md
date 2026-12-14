@@ -1,5 +1,16 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — 3종 앱 APK v1.0.4 교체: 삼성 키보드 한글 조합(captureInput=false) · 웹 자산 최신 반영 (커밋 `307793c` · build run 49252881193)
+
+- **지시**: “3종 안드로이드 앱(Showcase, KAMF, PRO)의 `v1.0.4` 일괄 APK 재빌드 및 배포” — ① 최신 웹 자산 동기화 ② `captureInput: false` 한글 조합 수정 · 버전 1.0.4 ③ 빌드 후 `apk/` 갱신 · 라이브 200 OK.
+- **설정·버전(mobile-apps `f4b2bdc`)**: 3종 `capacitor.config.json` — `android.captureInput` `true`→`false`(Capacitor 가 실제로 읽는 스위치) + `plugins.Keyboard.captureInput: false` 명시. `capacitor.live.config.json` 도 동일. 버전 `1.0.4` / `versionCode 4` — `app.config.json` · `package.json` · `native/android/app/mobile-release.gradle` 3곳 일치(CI 는 gradle 기본값 사용). `scripts/verify.mjs` 에 `captureInput=false` 회귀 점검 추가 — 3종 `verify.mjs` all checks passed, v1.0.3 의 `Keyboard.resizeOnFullScreen` 미사용 · `MainActivity.applyInsetsMargins()`(IME 인셋) · Showcase `MODIFY_AUDIO_SETTINGS` 유지 확인.
+- **웹 번들**: kamf `e351446`(61 files · 5.2 MB, `data/` 는 원격) · pro `473e5ce`(25 files · 15.4 MB) · showcase `38e7aa7`(22 files · 0.8 MB). 번들-소스 diff 는 KAMF `data/` → `https://kamf.aidodo.kr/data/` 치환분만. 포함 확인 — KAMF `GEO · AI 검색 실측` · `정문 3단(🏪 동네 매장 · 🏢 기업 · 🏛 지자체·공공)` · `AI-to-AI` TRACE 자동 기록 수신, PRO `위인 10인` · `🪪 판크 실제 명함` · 아마추어/가족/반려동물 설문 · `500원` 통합 크레딧, Showcase `AI 상황 정리` · 원클릭 복사 · ⭐ 중요 핀 · `피클` AI 비서 연결.
+- **빌드**: Actions `Android — APK / AAB` run **49252881193**(`app=all` · `variant=debug-apk`) — build(showcase·kamf·pro) 3잡 success. CI 가 쓴 웹 커밋은 위 3개와 동일(산출물 `www/version.json`). 산출 APK 바이너리 매니페스트 파싱 결과 **3종 모두 `versionCode=4` · `versionName=1.0.4`**, APK 내 `assets/capacitor.config.json` 도 `captureInput=false`, Showcase 매니페스트에 `MODIFY_AUDIO_SETTINGS` 존재.
+- **APK 교체**: `apk/` 1.0.3 3종을 1.0.4 로 교체(git rename) — SHOWCASE `AIDODO-showcase-1.0.4-debug.apk` 8,145,210B · SHA-256 `766887e4…44b9cce` / KAMF `AIDODO-kamf-1.0.4-debug.apk` 12,106,463B · `88043b5f…38bb2a` / PRO `AIDODO-pro-1.0.4-debug.apk` 22,867,222B · `9f3e7b6b…ede408`. `apk/index.html` — 버전·용량(7.8/11.5/21.8 MB)·다운로드 링크·SHA-256·`v1.0.4 이번 빌드에서 달라진 점` 갱신(이전 1.0.3 문구 잔존 0).
+- **검증(라이브 `tools/verify_apk_live.py` · 13/13)**: `/apk` → `/apk/` 200 · noindex,nofollow · 390/1440 버튼 3개·`download` 속성·가로 넘침 0·콘솔 에러 0 · **실제 클릭 다운로드** `AIDODO-showcase-1.0.4-debug.apk` **8,145,210B**(서버 Content-Length 일치). `curl`: 3종 APK **200 · `application/vnd.android.package-archive`** · 받은 파일 SHA-256 이 페이지 표기와 **정확히 일치**, 1.0.3 URL 은 404(교체 완료). 도구는 버전에 묶이지 않게 기대 파일·용량을 `apk/`·서버에서 읽도록 고쳤다.
+- **스크린샷**: `screenshots/apk-v1.0.4-2026-12-14/live-apk-390.png` · `live-apk-1440.png`.
+- **정직성(중요)**: 이번 산출물은 **debug APK**(내부 테스트용, v1.0.3 과 서명 키가 달라 기존 앱 삭제 후 설치). `captureInput=false` 는 **설정·번들·APK 반영까지 확인**했고, 삼성 키보드 한글 조합이 실제로 유지되는지는 **기기에 설치해 확인**해야 한다. release AAB(스토어용)는 이번에 만들지 않았다.
+
 ## 2026-12-14 — AI 비서(피클) 연결: 서랍 메뉴 · 연결 시트 · 연동 테스트 · CLI (자산 `?v=20261214ai1`)
 
 - **지시**: 서랍 메뉴(`☰`) 스크린샷(13677)과 함께 **“Ai비서 연결하기 넣어줘”**. 이어서 — “AI 비서를 피클만 쓰면 좋겠는데, 뮤즈나 챗GPT나 클로드나 제미나이나 다 같이 공동으로 쓸 수 있게끔 네가 넣어줘. **피클이 가장 앞에서 해주고, 나머지는 조금 조그마하게 글씨로 표기**를 해야죠.”
