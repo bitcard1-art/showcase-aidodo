@@ -1,5 +1,18 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — PRO APK v1.0.7 교체: 가족·반려동물 모델(탄이) 서버 영구 저장 · 입점자격 멈춤 수정 · 자격증·증명서 첨부 (커밋 `cfbaea7` · build run 49315495631)
+
+- **지시**: `work/pro-aidodo` 에 끝난 두 수정 — ① 가족·반려동물 모델('탄이' 등)의 서버 영구 저장·동기화 ② 「입점 자격」 버튼 멈춤(`mailto:`) 수정 + 자격증·증명서 파일 첨부 제출 — 을 폰 앱에서 바로 볼 수 있게 **PRO v1.0.7 APK** 를 빌드해 `https://showcase.aidodo.kr/apk/` 에 배포. `work/pro-aidodo` 자체는 건드리지 않고 `work/mobile-apps`·`work/showcase-aidodo/apk/` 만 수정.
+- **버전(mobile-apps `0a072ea`)**: PRO `app.config.json` · `package.json` · `native/android/app/mobile-release.gradle` 모두 **`1.0.7` / `versionCode 7`**. `verify.mjs` **all checks passed**(versionCode·versionName·package.json·captureInput·IME 인셋·딥링크·권한). Showcase·KAMF 는 `1.0.6` 그대로.
+- **웹 번들 재동기화**: pro `c3a8e91` — 25 files · **15.5 MB**, `www/version.json` = `1.0.7`/7 · `builtAt 2026-12-14T14:57:49Z`. 웹 소스와의 차이는 `index.html` 의 native-bridge 주입뿐.
+- **담긴 변경(번들 확인)**: `me/families` 2건(로그인 시 `/v1/pro/me/families` 동기화 — 서버가 원본, 저장·삭제 즉시 반영, 브라우저에만 있던 모델 1회 이관) · `AIDODO_MAILTO` 가드(앱 안에는 메일 앱이 없어 mailto 클릭 시 멈추던 문제 — 앱에서는 이동을 막고 주소·내용 복사 안내) · 「입점 자격」 문의 버튼 → `#preview`(AI 상담 도리) · `증명서` 14곳·`자격증` 10곳(첨부 제출 UI).
+- **서버 측 확인**: `GET https://api.aidodo.kr/v1/pro/me/families` → **401**(인증 필요 — 엔드포인트 존재), `https://pro.aidodo.kr/` 200 · 같은 코드 2곳 포함.
+- **빌드**: Actions run **49315495631** success(14:58:08Z 시작). 이 실행은 매트릭스가 3잡을 모두 돌렸으나 **PRO 산출물만 사용**했다(Showcase·KAMF 산출물은 `1.0.6` 그대로라 배포하지 않음). PRO APK 매니페스트 파싱 = `kr.aidodo.pro` · `versionCode=7` · `versionName=1.0.7`, APK 내 `assets/public/version.json` 도 `1.0.7`/7 · `webCommit c3a8e91`.
+- **APK 교체**: `apk/AIDODO-pro-1.0.7-debug.apk` **22,890,435B** · SHA-256 `d44bfb58800fdb1f0f8b7e9d27ab868927cec35cccb8a4f79c80b00fe8c1f134`(1.0.6 파일은 삭제 → 라이브 404). SHOWCASE `5a51be12…d0570be8cbbb` · KAMF `04b08437…39120f707c4db93` 는 1.0.6 파일 그대로. `apk/index.html` — PRO 카드 **v1.0.7**·용량 21.8 MB·링크·SHA-256, 안내 카드를 **`v1.0.7 — PRO 이번 빌드에서 달라진 점`**(탄이 서버 저장 / 입점 자격 멈춤 수정 / 자격증·증명서 첨부, Showcase·KAMF 는 v1.0.6 그대로 + 삼성 키보드·하단 여백 수정 유지)으로 교체.
+- **검증(라이브 `tools/verify_apk_v107.py` · 26/26)**: `/apk` → `/apk/` 200 · `noindex,nofollow` · 390/1440 버튼 3개·PRO 링크 `AIDODO-pro-1.0.7-debug.apk`·가로 넘침 0·콘솔 에러 0 · 페이지에 `v1.0.7`·`탄이`·`입점 자격`·`자격증·증명서` 표기 · **390px 에서 PRO 버튼 클릭 → 다운로드 22,890,435B · SHA-256 일치**. `curl`: 라이브 APK **200 · `application/vnd.android.package-archive`** · 다시 내려받은 파일 SHA-256 동일, 1.0.6 PRO URL **404**.
+- **스크린샷**: `screenshots/apk-v1.0.7-2026-12-14/live-apk-390.png` · `live-apk-1440.png`(직접 확인 — PRO 카드 v1.0.7, 안내 카드 4줄 정상, 겹침 없음).
+- **정직성(중요)**: **debug APK**다(빌드마다 서명 키가 달라 기존 앱 삭제 후 설치). 번들·매니페스트·라이브 배포까지 확인했지만 **실제 폰에서 탄이 저장/동기화·입점 자격 버튼·증명서 첨부의 체감은 설치해 확인**해야 한다. release AAB(스토어용)는 이번에 만들지 않았다.
+
 ## 2026-12-14 — 3종 앱 APK v1.0.6 교체: Showcase 💎 나의 미래자산 · KAMF 옌 스파 17코스·기업/공공 CS 실연결 · PRO 6대 대화창 순수 메신저화 (커밋 `e7d6957` · build run 49302523887)
 
 - **지시**: PRO · KAMF · 쇼케이스 3종 안드로이드 앱의 `v1.0.6` 일괄 APK 재빌드 및 `https://showcase.aidodo.kr/apk/` 배포 — ① 웹 저장소 최신본과 `www` 동기화 ② 버전 `1.0.6`/`versionCode 6` 상향·`captureInput=false` 유지 확인 ③ 커밋·푸시 후 Actions 빌드 ④ APK 회수·`apk/` 반영·SHA-256 검증 ⑤ 라이브 페이지(모바일 390px 포함) 확인.
