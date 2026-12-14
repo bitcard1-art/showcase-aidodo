@@ -1,6 +1,6 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
-## 2026-12-14 — 오늘의 내 판단 리포트 v2: 💎 판단 자산 가치 · 미래 가치 시뮬레이션 · 성장 궤적 · ① 실제 결정 ② 체크 할 일 ③ PRO 학습 반영 (커밋 `54e4d53`·`501693c` · 자산 `?v=20261214rep2`)
+## 2026-12-14 — 오늘의 내 판단 리포트 v2: 💎 판단 자산 가치 · 미래 가치 시뮬레이션 · 성장 궤적 · ① 실제 결정 ② 체크 할 일 ③ PRO 학습 반영 (커밋 `f6e118c`·`61f4eb9` · 자산 `?v=20261214rep2`)
 
 - **지시**: 「오늘의 내 판단 리포트」 화면(13703)을 보내며 **“여기에서 뭘 얻지? 뭘 얻는 게 있어야 하는데.”** + 추가 지시 3건 — ① 기업 가치 분석처럼 **내 판단이 가치가 되는 수치**(추정 의사결정 가치·시간 절감) ② **“이대로 가면 미래의 가치가 어느 정도다”**(6개월·1년) ③ **“지금 내가 성장하고 있다는 걸 보여 주는”** 성장 지표.
 - **선행 확인 — `6건` vs 서버 `8건`은 누락이 아니었다**: `bitcard1@gmail.com` 계정(`ee08565e-…`)의 `showcase_entries` 살아 있는 행 **8건 = 메모 6 + PPR 규칙 2**(`ppr-1797218287070-f84j`·`ppr-1797139285383-01o1`). PPR 규칙 행은 `applyPull` 에서 메모가 아니라 PPR 목록으로 들어가고, 옛 리포트 머리글은 **메모만** 세어 `6건`으로 적었다(그래서 화면 어디에도 8이라는 숫자가 없었다). 피클이 남긴 `⭐ 500원 크레딧`·`⭐ GEO 1·2차`·`[피클 연동 테스트]` 3건은 **이미 그 6건 안에 있었다**. 중복 계정도 아니다 — Supabase Auth 사용자 2명 중 `a58a4315-…` 는 **다른 사람(dd523@naver.com)**, `bitcard1@gmail.com` 사용자는 `ee08565e-…` 하나뿐. → 프론트 필터 버그는 없고 **표기 문제**였으므로 머리글을 총계로 바꿨다.
@@ -18,7 +18,8 @@
 - **자산**: `styles.css`·`i18n.js`·`app.js` `?v=20261214rep2`, `sw.js` `showcase-shell-v2026-12-14rep2`.
 - **검증(로컬 `tools/verify_report_local.py` 신규 · 116/116)**: 계정과 같은 구조(메모 6 + PPR 규칙 2 · ⭐ 2 · 피클 3)의 **가상 8행**을 목 응답으로 넣고 — 머리글 `8건 (기록 6 · 규칙 2 · 피클 3)`, 지수 `Lv.2 · 61점`(파이썬으로 같은 식 재계산 대조), `1시간 10분`·`규칙 2건`·`22%`, 6개월/1년 수치, 성장 배지, ① 결정 문장 2건/표지 없는 테스트 메모 제외, ② 체크 2개 토글→`완료 1/2`→새로고침 유지, ③ 클립보드에 확정 규칙·결정·꼬리말 + `pro.aidodo.kr?from=showcase&learn=1`, 5개국어 × 390/1440 **가로 넘침 0 · 콘솔 에러 0 · 번역 키 누출 0**, 새 메모 저장 시 리포트 즉시 갱신, 360px 넘침 0, 기록 0건 빈 상태 유지. 기존 회귀 — `verify_memo_local` 138 · `verify_sync_local` 45 · `verify_judge_local` 211 · `verify_ai_local` 299 통과.
 - **검증(라이브 `tools/verify_report_live.py` 신규 · 16/16)**: `https://showcase.aidodo.kr/?lang=ko#digest` 에서 배포 자산이 같은 리포트를 그림(390·1440), 게스트는 빈 상태 카드. 캡처 `screenshots/report-2026-12-14/{report-{ko,en,vi,ja,zh}-{390,1440},report-checked-390,report-pro-390,live-report-390,live-report-1440,live-report-guest-390}.png`.
-- **앱 번들**: `work/mobile-apps/showcase` 에서 `python3 ../scripts/sync_web_py.py`(webCommit `501693c` · 22 files · 0.8 MB) — `www/index.html` `?v=20261214rep2`, `www/sw.js` `showcase-shell-v2026-12-14rep2`, `www/version.json` webCommit `501693c`. APK 재빌드는 하지 않았다 → 앱에 반영하려면 Actions 재빌드·설치 필요.
+- **앱 번들**: `work/mobile-apps/showcase` 에서 `python3 ../scripts/sync_web_py.py`(webCommit `b24c3d7` · 22 files · 0.8 MB) — `www/index.html` `?v=20261214rep2`, `www/sw.js` `showcase-shell-v2026-12-14rep2`, `www/version.json` webCommit `b24c3d7`. APK 재빌드는 하지 않았다 → 앱에 반영하려면 Actions 재빌드·설치 필요.
+- **히스토리 정리(대표님 지시 ② · force-push)**: 검증용 고정 데이터에 계정 메모 원문이 들어간 채 공개 저장소에 올라간 것을 확인해, 파일을 지운 뒤 `git filter-branch --index-filter "git rm --cached --ignore-unmatch tools/_report_rows.json" -- 1863617..HEAD` 로 **그 파일이 있던 커밋 4개만** 다시 썼다(다른 커밋·파일 내용은 그대로 — 트리 diff 0). 정리 후 `git log --all --full-history -- tools/_report_rows.json` 결과 **빈 값**, 원격 `main` = `b24c3d7`(force-with-lease). 남은 한계: GitHub 은 끊어진 옛 커밋 객체를 곧바로 지우지 않아 **옛 SHA(`54e4d53` 등)로 Git Data API 의 blob 이 아직 열람될 수 있다**(raw·contents 는 404). 완전 삭제는 GitHub Support 의 gc 요청 또는 저장소 재생성이 필요.
 - **알려진 것(정직)**: `tools/verify_feed_local.py`·`verify_feed_live.py`·`verify_req3_local.py` 는 **이번 변경 전에도 실패**하던 오래된 도구다(피드·리포트가 `#cases`/`#digest` 화면으로 옮겨졌는데 메모 화면 기준으로 클릭, `.lang-btn` 셀렉터 소멸). 리포트 문구 단언만 새 구조(`2건 (기록 2`)로 맞춰 두었다.
 
 ## 2026-12-14 — 3종 앱 APK v1.0.4 교체: 삼성 키보드 한글 조합(captureInput=false) · 웹 자산 최신 반영 (커밋 `307793c` · build run 49252881193)
