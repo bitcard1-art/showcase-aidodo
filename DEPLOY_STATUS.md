@@ -1,5 +1,17 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-14 — 3종 앱 APK v1.0.6 교체: Showcase 💎 나의 미래자산 · KAMF 옌 스파 17코스·기업/공공 CS 실연결 · PRO 6대 대화창 순수 메신저화 (커밋 `e7d6957` · build run 49302523887)
+
+- **지시**: PRO · KAMF · 쇼케이스 3종 안드로이드 앱의 `v1.0.6` 일괄 APK 재빌드 및 `https://showcase.aidodo.kr/apk/` 배포 — ① 웹 저장소 최신본과 `www` 동기화 ② 버전 `1.0.6`/`versionCode 6` 상향·`captureInput=false` 유지 확인 ③ 커밋·푸시 후 Actions 빌드 ④ APK 회수·`apk/` 반영·SHA-256 검증 ⑤ 라이브 페이지(모바일 390px 포함) 확인.
+- **버전(mobile-apps `b430fe7`)**: 3종 `app.config.json` · `package.json` · `native/android/app/mobile-release.gradle` 모두 **`1.0.6` / `versionCode 6`**. `verify.mjs` 3종 **all checks passed**(versionCode·versionName·package.json·captureInput·IME 인셋·권한 전부).
+- **웹 번들 재동기화**: showcase `c5af9ed`(22 files · 0.9 MB) · kamf `49e861c`(66 files · 5.8 MB, `data/` 104곳 원격 유지) · pro `8751194`(25 files · 15.4 MB). 바이트 대조 결과 차이는 `index.html` 의 native-bridge 주입과 KAMF `data/` → `https://kamf.aidodo.kr/` 치환분뿐 — 누락 0·추가 0.
+- **담긴 변경**: Showcase ☰ 메뉴 **「💎 나의 미래자산」**(`#future`, DCF+멀티플·6/12/36개월 시뮬레이션·가치 레버) / KAMF **옌 스파 실제 메뉴판 17개 코스**(5개국어·시간·가격)·**리뷰 수 실제 반영**·기업·공공 미리보기 **AI 고객센터를 `cs.aidodo.kr` 실링크**로 연결(캐시 `?v=20261214cs1`) / PRO **대화창 6종 순수 메신저화**(큰 전달 버튼·안내문·배지 제거, `실제 판크로 전달하기` 0건)와 ☰ 메뉴 중복 정리(8개).
+- **빌드**: Actions run **49302523887**(`app=all` · `variant=debug-apk`) — build(showcase·kamf·pro) 3잡 모두 success(13:55:24Z→13:58:20Z). 산출물 `www/version.json` 의 webCommit 이 웹 저장소 최신과 동일. APK 매니페스트를 직접 파싱해 **3종 모두 `versionCode=6` · `versionName=1.0.6`**, APK 내 `assets/capacitor.config.json` 도 `captureInput=false`.
+- **APK 교체**: `apk/` 1.0.5 3종을 1.0.6 으로 교체 — SHOWCASE `AIDODO-showcase-1.0.6-debug.apk` **8,175,869B** · SHA-256 `5a51be12cf99fda8bb4a5ee5ef3d44f1c1e5da35b6a2228be07da0570be8cbbb` / KAMF `AIDODO-kamf-1.0.6-debug.apk` **12,638,164B** · `04b084377d9bbcfb36478386df61ad7f8297d286ad52a7a8e39120f707c4db93` / PRO `AIDODO-pro-1.0.6-debug.apk` **22,874,279B** · `15bc6a45bf515e3a1091d431bfdc73db08e5821c319559448a98079f177761b7`. `apk/index.html` — 버전·용량(7.8/12.1/21.8 MB)·다운로드 링크·SHA-256·`v1.0.6 이번 빌드에서 달라진 점` 갱신.
+- **검증(라이브 `tools/verify_apk_live.py` · 13/13)**: `/apk` → `/apk/` 200 · `noindex,nofollow` · 390/1440 버튼 3개·`download` 속성·가로 넘침 0·콘솔 에러 0 · **실제 클릭 다운로드** `AIDODO-showcase-1.0.6-debug.apk` **8,175,869B**(서버 Content-Length 일치). `curl`: 3종 APK **200 · `application/vnd.android.package-archive`**, 라이브에서 다시 내려받은 파일 SHA-256 이 페이지 표기와 **정확히 일치**, 1.0.5 URL 은 **404**.
+- **스크린샷**: `screenshots/apk-v1.0.6-2026-12-14/live-apk-390.png` · `live-apk-1440.png` (직접 확인 — 390px 에서 버전·용량·버튼·해시 정상, 겹침 없음).
+- **정직성(중요)**: 이번 산출물도 **debug APK**(빌드마다 서명 키가 달라 기존 앱 삭제 후 설치). 설정·번들·APK 반영까지 확인했지만, **PRO 대화창·KAMF 옌 스파 메뉴·Showcase 미래자산 화면의 실제 체감은 기기에 설치해 확인**해야 한다. release AAB(스토어용)는 이번에 만들지 않았다.
+
 ## 2026-12-14 — 💎 나의 미래자산: 서랍(☰) 첫 메뉴 + 기업가치 분석(DCF + 멀티플) 화면 (커밋 `255f115` · 자산 `?v=20261214fut1`)
 
 - **지시**: “응 사이드 메뉴에 나의 미래자산 으로” + “방식은 기업 가치 분석하는 걸로 산출하는 걸로 해야 돼.” — 서랍(☰) 메뉴에 **「💎 나의 미래자산」** 전용 항목·전용 화면을 만들고, 기존 `오늘의 내 판단 리포트` 안의 `💎 내 판단 자산 가치` 카드(지수·Lv)와 달리 **기업가치 평가 방식**으로 금액을 산출해 보여 달라.
