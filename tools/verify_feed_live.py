@@ -154,7 +154,7 @@ with sync_playwright() as p:
     page.fill("#memoText", MEMO2)
     page.click("#goBtn")
     page.wait_for_timeout(2200)
-    check("기록 2건" in page.inner_text("#repCard"), "1440 · 두 번째 메모로 리포트 갱신 (기록 2건)")
+    check("2건 (기록 2" in page.inner_text("#repCard"), "1440 · 두 번째 메모로 리포트 갱신 (기록 2건)")
     check(not errs, "1440 · 콘솔 에러 0 %s" % (errs[:3]))
     ctx.close()
 

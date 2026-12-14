@@ -2546,21 +2546,248 @@
     return out;
   }
 
+  /* ═══════════ 💎 판단 자산 가치 — 누적 규칙·핀·기록으로 계산하는 추정 지수 ═══════════
+     계산식은 하나이고 화면에 기준을 같이 적는다(지어내는 값 없음).
+       지수 = 확정 규칙×12 + ⭐핀×4 + 기록×1.5 + 시작 20
+       Lv.n = 지수 12n² 이상 (1~20)
+       절감 시간 = 규칙×30분(반복 판단) + 핀×5분(다시 찾는 시간)
+     매출·수익이 아니다. 지금 쌓는 판단이 얼마짜리 자산이 되는지 보여 주는 추정치다. */
+  var REP_RULE_PT = 12, REP_PIN_PT = 4, REP_MEMO_PT = 1.5, REP_BASE_PT = 20;
+  var REP_MIN_RULE = 30, REP_MIN_PIN = 5;
+  var REP_WEEK = 7 * 24 * 3600 * 1000;
+  var REP_DONE_KEY = 'showcase.rep.done.v1';
+  var REP_PRO_KEY = 'showcase.rep.pro.v1';
+
+  function repScore(rules, pins, memoN) {
+    return Math.max(0, Math.round(rules * REP_RULE_PT + pins * REP_PIN_PT + memoN * REP_MEMO_PT + REP_BASE_PT));
+  }
+  function repGain(o) {
+    return Math.round(((o && o.rules ? o.rules : 0) * REP_RULE_PT) + ((o && o.pins ? o.pins : 0) * REP_PIN_PT) + ((o && o.memos ? o.memos : 0) * REP_MEMO_PT));
+  }
+  function repLevel(score) {
+    var lv = Math.floor(Math.sqrt(Math.max(0, score) / REP_RULE_PT));
+    return Math.max(1, Math.min(20, lv || 1));
+  }
+  function repFloor(lv) { return REP_RULE_PT * lv * lv; }
+  function repNeed(score) {
+    var lv = repLevel(score);
+    return lv >= 20 ? 0 : Math.max(0, repFloor(lv + 1) - score);
+  }
+  function repLevelPct(score) {
+    var lv = repLevel(score);
+    if (lv >= 20) return 100;
+    var lo = repFloor(lv), hi = repFloor(lv + 1);
+    return Math.max(0, Math.min(100, Math.round(((score - lo) / Math.max(1, hi - lo)) * 100)));
+  }
+  function repMinsText(mins) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (!h) return t('repMinShort', { m: m });
+    if (!m) return t('repHourShort', { h: h });
+    return t('repHourMin', { h: h, m: m });
+  }
+  function repWhen(ts) {
+    var w = fmtWhen(ts, lang());
+    return w.ymd.slice(5) + ' ' + w.clock;
+  }
+
+  /* 최근 4주 궤적 — 메모·핀·규칙이 실제로 들어온 주에만 점수가 붙는다. */
+  function repWindows() {
+    var now = Date.now();
+    var cur = { rules: 0, pins: 0, memos: 0 }, prev = { rules: 0, pins: 0, memos: 0 };
+    var trail = [0, 0, 0, 0];
+    memos.forEach(function (m) {
+      var age = now - Number(m.ts || 0);
+      if (!(age >= 0)) age = 0;
+      var w = Math.floor(age / REP_WEEK);
+      var pts = REP_MEMO_PT + (m.pinned ? REP_PIN_PT : 0);
+      if (w < 4) trail[w] += pts;
+      if (age < REP_WEEK) { cur.memos++; if (m.pinned) cur.pins++; }
+      else if (age < REP_WEEK * 2) { prev.memos++; if (m.pinned) prev.pins++; }
+    });
+    ppr.forEach(function (p) {
+      var age = now - Number(p.ts || 0);
+      if (!(age >= 0)) age = 0;
+      var w = Math.floor(age / REP_WEEK);
+      if (w < 4) trail[w] += REP_RULE_PT;
+      if (age < REP_WEEK) cur.rules++;
+      else if (age < REP_WEEK * 2) prev.rules++;
+    });
+    return { cur: cur, prev: prev, trail: trail };
+  }
+
+  /* 메모 문장 → 결정 한 줄. 제목([..])이 있거나 '확정:·기준:' 표지가 있을 때만 결정으로 센다. */
+  function repHeadline(text) {
+    var raw = String(text || '').replace(/\s+/g, ' ').trim();
+    var m = raw.match(/^[\[【]([^\]】]{2,80})[\]】]\s*/);
+    return m ? { title: m[1].trim(), body: raw.slice(m[0].length) } : { title: '', body: raw };
+  }
+  function repDecisionLine(text) {
+    var h = repHeadline(text);
+    var body = h.body;
+    var out = '';
+    var tail = body.match(/(?:확정|결정|판단|결론|정리|방침|원칙|decided|decision|settled|resolved|quyết định|chốt|決定|結論|决定|结论|原则)\s*[:：]\s*([^]{4,200})$/i);
+    if (tail) out = tail[1];
+    if (!out) {
+      var std = body.match(/기준\s*[:：]\s*([^]{2,140})$/);
+      if (std) out = t('repRulePfx', { x: std[1].trim() });
+    }
+    /* 표지 없는 메모는 제목이 있어도 결정 동사가 있을 때만 결정으로 센다 — 테스트·잡담을 결정으로 올리지 않는다. */
+    if (!out && h.title && /확정|정했|정한다|결정|하기로|로 한다|로 간다|채택|판단|원칙|방침|decided|chose|decision|will go with|quyết|chốt|決め|決定|决定|选择|原则/i.test(body)) out = body;
+    if (!out || out.length < 3) return null;
+    return { title: h.title, line: clip(out, 110) };
+  }
+
+  /* ① 오늘 정한 결정 — 확정 규칙(PPR)과 결정 메모를 함께, 제목이 있는 결정을 앞에 둔다. */
+  function repDecisions() {
+    var now = Date.now();
+    var list = [];
+    var pool = memos.filter(function (m) { return now - Number(m.ts || 0) < REP_WEEK; });
+    if (!pool.length) pool = memos.slice();
+    pool.forEach(function (m) {
+      var d = repDecisionLine(m.text);
+      if (!d) return;
+      list.push({ src: 'memo', strong: d.title ? 1 : 0, pinned: m.pinned ? 1 : 0, ts: Number(m.ts) || 0, title: d.title, line: d.line, m: m });
+    });
+    if (!list.length) {
+      ppr.forEach(function (p) {
+        var raw = String(p.rule || '').replace(/\s+/g, ' ').trim();
+        if (!raw) return;
+        var parts = raw.split(/\s+—\s+/);
+        var label = parts.length > 1 ? parts[0] : '';
+        var line = parts.length > 1 ? parts.slice(1).join(' — ') : raw;
+        list.push({ src: 'rule', strong: label ? 1 : 0, pinned: 0, ts: Number(p.ts) || 0, title: label, line: clip(line, 130), p: p });
+      });
+    }
+    list.sort(function (a, b) {
+      return (b.strong - a.strong) || (b.pinned - a.pinned) || (b.ts - a.ts);
+    });
+    return list.slice(0, 3);
+  }
+
+  /* ② 내일 바로 할 일 · 놓친 점 — 메모에 실제로 남은 것에서만 뽑는다. */
+  function repActions() {
+    var items = [];
+    var fixed = {};
+    ppr.forEach(function (p) { if (p.sourceId) fixed[String(p.sourceId)] = 1; });
+    var unfixed = memos.filter(function (m) { return m.pinned && !fixed[String(m.id)]; });
+    if (unfixed.length) {
+      var pm = unfixed[0];
+      var ph = repHeadline(pm.text);
+      items.push({
+        key: 'pin:' + pm.id, kind: 'miss',
+        text: t('repActPin', { title: clip(ph.title || ph.body, 40) }),
+        why: t('repActPinWhy', { when: repWhen(pm.ts), n: unfixed.length })
+      });
+    }
+    var bad = memos.filter(function (m) {
+      if (unfixed[0] && String(m.id) === String(unfixed[0].id)) return false;
+      return /안\s?됨|안됩|되지\s?않|안\s?돼|실패|에러|오류|버그|먹통|끊김|없어|안 나|broken|not work|didn’t work|error|fail/i.test(String(m.text || ''));
+    });
+    if (items.length < 2 && bad.length) {
+      var bm = bad[0];
+      var bh = repHeadline(bm.text);
+      items.push({
+        key: 'fix:' + bm.id, kind: 'todo',
+        text: t('repActFix', { quote: clip(bh.body || bm.text, 34) }),
+        why: t('repActFixWhy', { when: repWhen(bm.ts) })
+      });
+    }
+    if (items.length < 2) {
+      var money = memos.filter(function (m) {
+        if (unfixed[0] && String(m.id) === String(unfixed[0].id)) return false;
+        return /(\d[\d,]*\s*(원|만원|천원|달러|엔|동|위안)|\$\s?\d|크레딧)/.test(String(m.text || ''));
+      })[0];
+      if (money) {
+        var mh = repHeadline(money.text);
+        var amt = (String(money.text).match(/(\d[\d,]*\s*(?:만원|천원|원|달러|엔|동|위안)|\$\s?\d[\d,]*)/) || [''])[0];
+        items.push({
+          key: 'money:' + money.id, kind: 'todo',
+          text: t('repActMoney', { amount: clip(amt || clip(mh.body, 24), 18) }),
+          why: t('repActMoneyWhy', { when: repWhen(money.ts) })
+        });
+      }
+    }
+    if (items.length < 2) {
+      var noBasis = memos.filter(function (m) {
+        var s = String(m.text || '');
+        return !/왜냐|때문|라서|해서|기준|이유|because|since|reason|vì |do đó|から|ので|理由|因为|所以|原因/i.test(s);
+      });
+      if (noBasis.length) {
+        items.push({ key: 'basis', kind: 'todo', text: t('repActBasis', { n: noBasis.length }), why: t('repActBasisWhy', { n: memoWeekCount() }) });
+      }
+    }
+    if (items.length < 2) {
+      items.push({ key: 'fb1', kind: 'todo', text: t('repActFb1'), why: t('repActFb1Why') });
+    }
+    if (items.length < 2) {
+      items.push({ key: 'fb2', kind: 'todo', text: t('repActFb2'), why: ppr.length ? t('repActFb2Why', { n: ppr.length }) : t('repActFb2Why0') });
+    }
+    return items.slice(0, 2);
+  }
+
+  function memoWeekCount() {
+    var now = Date.now(), c = 0;
+    memos.forEach(function (m) { if (now - Number(m.ts || 0) < REP_WEEK) c++; });
+    return c || memos.length;
+  }
+
+  function repDoneMap() {
+    var all = jget(REP_DONE_KEY, {});
+    if (!all || typeof all !== 'object' || Array.isArray(all)) all = {};
+    var key = dayKey(Date.now());
+    if (!all[key] || typeof all[key] !== 'object') all[key] = {};
+    return { all: all, today: key, map: all[key] };
+  }
+  function repToggleDone(key) {
+    var d = repDoneMap();
+    if (d.map[key]) delete d.map[key]; else d.map[key] = Date.now();
+    var keys = Object.keys(d.all).sort();
+    while (keys.length > 14) { delete d.all[keys.shift()]; }
+    jset(REP_DONE_KEY, d.all);
+  }
+
+  /* ③ PRO 분신 학습 반영 — 규칙·결정을 한 덩어리 글로 복사해 PRO 분신 화면에 바로 붙이게 한다. */
+  function repProBundle(decs) {
+    var lines = [];
+    lines.push(t('repProBundleT', { d: fmtWhen(Date.now(), lang()).ymd }));
+    lines.push('');
+    lines.push(t('repProBundleRules', { n: ppr.length }));
+    ppr.slice(0, 12).forEach(function (p, i) {
+      lines.push((i + 1) + ') ' + String(p.rule || '').replace(/\s+/g, ' ').trim());
+    });
+    if (!ppr.length) lines.push(t('repProBundleNone'));
+    lines.push('');
+    lines.push(t('repProBundleDecs', { n: decs.length }));
+    decs.forEach(function (d, i) {
+      lines.push((i + 1) + ') ' + (d.title ? d.title + ' — ' : '') + d.line);
+    });
+    lines.push('');
+    lines.push(t('repProBundleFoot'));
+    return lines.join('\n');
+  }
+
   function renderReport() {
     var box = $('#repCard');
     if (!box) return;
     var n = memos.length;
+    var pins = memos.filter(function (m) { return m.pinned; }).length;
+    var pickleN = memos.filter(function (m) { return m.via === 'pickle'; }).length;
+    var total = n + ppr.length;
     var cntEl = $('#repCount');
-    if (cntEl) cntEl.textContent = n ? t('reportValueCount', { n: n }) : '';
+    if (cntEl) {
+      cntEl.textContent = total
+        ? (pickleN ? t('repTotalPickle', { t: total, m: n, p: ppr.length, k: pickleN }) : t('repTotal', { t: total, m: n, p: ppr.length }))
+        : '';
+    }
 
     if (!n) {
       box.className = 'rep-card is-empty';
       box.innerHTML = '<b class="rep-empty-t">' + esc(t('reportEmptyTitle')) + '</b>' +
         '<p class="rep-empty-p">' + esc(t('reportEmptyBody')) + '</p>' +
         '<button type="button" class="rep-go" data-rep-go="1">' + esc(t('reportEmptyCta')) + ' →</button>';
-      var go = $('[data-rep-go]', box);
-      if (go) {
-        go.addEventListener('click', function () {
+      var go0 = $('[data-rep-go]', box);
+      if (go0) {
+        go0.addEventListener('click', function () {
           setView('memo');
           memoEl.focus();
           var top = memoEl.getBoundingClientRect().top + window.pageYOffset - 96;
@@ -2571,58 +2798,157 @@
     }
 
     box.className = 'rep-card';
+
+    /* ── 💎 판단 자산 ── */
+    var score = repScore(ppr.length, pins, n);
+    var lv = repLevel(score);
+    var need = repNeed(score);
+    var mins = ppr.length * REP_MIN_RULE + pins * REP_MIN_PIN;
+    var lvPct = repLevelPct(score);
+    var win = repWindows();
+    var curGain = repGain(win.cur), prevGain = repGain(win.prev);
+
+    var growthKey, growthVars;
+    if (curGain > 0 && prevGain > 0) {
+      var pct = Math.round(((curGain - prevGain) / prevGain) * 100);
+      if (pct > 0) { growthKey = 'repGrowthUp'; growthVars = { p: pct }; }
+      else if (pct === 0) { growthKey = 'repGrowthSame'; growthVars = { n: curGain }; }
+      else { growthKey = 'repGrowthDown'; growthVars = { p: prevGain, n: curGain }; }
+    } else if (curGain > 0) {
+      growthKey = 'repGrowthStart'; growthVars = { n: curGain };
+    } else {
+      growthKey = 'repGrowthNone'; growthVars = {};
+    }
+    var growthDir = curGain > prevGain ? 'up' : (curGain && curGain === prevGain ? 'same' : (prevGain ? 'down' : 'idle'));
+
+    var trail = win.trail.slice().reverse(); /* 3주 전 → 이번 주 */
+    var tMax = Math.max.apply(null, trail.concat([1]));
+    var spark = trail.map(function (v) {
+      var h = Math.max(3, Math.round((v / tMax) * 26));
+      return '<i style="height:' + h + 'px"></i>';
+    }).join('');
+
+    function proj(weeks) {
+      var r = ppr.length + Math.round((win.cur.rules || 0) * weeks);
+      var mm = r * REP_MIN_RULE + pins * REP_MIN_PIN;
+      var sc = repScore(r, pins, n);
+      return { r: r, h: Math.round(mm / 60), lv: repLevel(sc) };
+    }
+    var p6 = proj(26), p12 = proj(52);
+
+    var wealth =
+      '<div class="rep-wealth">' +
+        '<div class="rw-top">' +
+          '<span class="rw-k">' + esc(t('repWealthK')) + '</span>' +
+          '<span class="rw-lv">' + esc(t('repWealthLv', { lv: lv, score: score })) + '</span>' +
+        '</div>' +
+        '<p class="rw-next">' + esc(need ? t('repWealthNext', { lv: lv + 1, n: need, r: ppr.length, p: pins }) : t('repWealthMax')) + '</p>' +
+        '<div class="rw-grid">' +
+          '<div class="rw-cell"><b>' + esc(repMinsText(mins)) + '</b><span>' + esc(t('repWealthSave')) + '</span><em>' + esc(t('repWealthSaveHint', { r: ppr.length, p: pins })) + '</em></div>' +
+          '<div class="rw-cell"><b>' + esc(t('repWealthAssetV', { r: ppr.length })) + '</b><span>' + esc(t('repWealthAsset')) + '</span><em>' + esc(t('repWealthAssetHint')) + '</em></div>' +
+          '<div class="rw-cell"><b>' + esc(lvPct + '%') + '</b><span>' + esc(t('repWealthGauge')) + '</span><em>' + esc(t('repWealthGaugeLv', { lv: lv, n: lv + 1 })) + '</em></div>' +
+        '</div>' +
+        '<div class="rw-gauge" role="img" aria-label="' + esc(t('repWealthGauge')) + ' ' + lvPct + '%"><i style="width:' + Math.max(3, lvPct) + '%"></i></div>' +
+        '<p class="rw-hint">' + esc(t('repWealthGaugeHint')) + '</p>' +
+        '<div class="rw-proj">' +
+          '<div class="rw-proj-h"><b>' + esc(t('repProjH')) + '</b><span class="rw-spark" aria-hidden="true">' + spark + '</span></div>' +
+          '<div class="rw-proj-grid">' +
+            '<div><b>' + esc(t('repProj6')) + '</b><span>' + esc(t('repProjCell', { r: p6.r, h: p6.h, lv: p6.lv })) + '</span></div>' +
+            '<div><b>' + esc(t('repProj12')) + '</b><span>' + esc(t('repProjCell', { r: p12.r, h: p12.h, lv: p12.lv })) + '</span></div>' +
+          '</div>' +
+          '<p class="rw-basis">' + esc(t('repProjBasis', { r: win.cur.rules, m: win.cur.memos })) + '</p>' +
+        '</div>' +
+        '<div class="rw-growth" data-g="' + growthDir + '"><span class="rw-badge">' + esc(t(growthKey, growthVars)) + '</span></div>' +
+        '<p class="rw-basis">' + esc(t('repWealthBasis')) + '</p>' +
+        '<p class="rw-honest">' + esc(t('repWealthHonest')) + '</p>' +
+      '</div>';
+
+    /* ── ① 오늘 정한 핵심 기준·결정 ── */
+    var decs = repDecisions();
+    var decHTML = decs.length
+      ? '<ul class="rep-decs">' + decs.map(function (d) {
+          var chips = [];
+          if (d.src === 'rule') chips.push('<em class="is-rule">' + esc(t('repSrcRule')) + '</em>');
+          else if (d.m && d.m.via === 'pickle') chips.push('<em>' + esc(t('repSrcPickle')) + '</em>');
+          else chips.push('<em>' + esc(t('repSrcApp')) + '</em>');
+          if (d.pinned) chips.push('<em class="is-pin">⭐</em>');
+          return '<li class="rep-dec-li">' +
+            '<b>' + esc(d.line) + '</b>' +
+            '<span class="rep-dec-src">' + (d.title ? esc(clip(d.title, 60)) + ' · ' : '') + esc(repWhen(d.ts)) + ' ' + chips.join('') + '</span>' +
+          '</li>';
+        }).join('') + '</ul>'
+      : '<p class="rep-none">' + esc(t('repDecNone')) + '</p>';
+
+    /* ── ② 내일 바로 할 일 · 놓친 점 ── */
+    var acts = repActions();
+    var done = repDoneMap();
+    var doneN = acts.filter(function (a) { return done.map[a.key]; }).length;
+    var actHTML = '<ul class="rep-acts">' + acts.map(function (a) {
+      var on = !!done.map[a.key];
+      return '<li class="rep-act-li' + (on ? ' is-done' : '') + '">' +
+        '<button type="button" class="rep-check" data-rep-check="' + esc(a.key) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t('repActCheckAria')) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 6.8"/></svg>' +
+        '</button>' +
+        '<div class="rep-act-tx">' +
+          '<span class="rep-act-k" data-k="' + a.kind + '">' + esc(t(a.kind === 'miss' ? 'repActMiss' : 'repActTodo')) + '</span>' +
+          '<b>' + esc(a.text) + '</b>' +
+          '<em>' + esc(a.why) + '</em>' +
+        '</div>' +
+      '</li>';
+    }).join('') + '</ul>' +
+    '<p class="rep-act-p">' + esc(t('repActDone', { d: doneN, n: acts.length })) + '</p>';
+
+    /* ── ③ PRO 분신 학습 반영 ── */
+    var proRec = jget(REP_PRO_KEY, {});
+    var proToday = proRec && proRec.today === dayKey(Date.now()) ? proRec : null;
+    var proHTML =
+      '<div class="rep-pro">' +
+        '<button type="button" class="rep-pro-btn" data-rep-pro="1">' +
+          '<span>' + esc(proToday ? t('repProAgain') : t('repProBtn')) + '</span>' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>' +
+        '</button>' +
+        '<p class="rep-pro-st" data-on="' + (proToday ? '1' : '0') + '">' +
+          esc(proToday ? t('repProDone', { time: new Date(proToday.at).getHours() + ':' + pad(new Date(proToday.at).getMinutes()), r: proToday.rules, d: proToday.dec }) : t('repProHint')) +
+        '</p>' +
+      '</div>';
+
+    /* ── 참고: 자주 드러난 기준 (기존 빈도 통계는 여기로 내린다) ── */
     var counts = {};
-    var cats = {};
-    var weekFrom = Date.now() - 7 * 24 * 3600 * 1000;
-    var weekN = 0;
     memos.forEach(function (m) {
       memoValues(m.text).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
-      var top = classify(m.text || '', m.ts, lang()).top;
-      cats[top] = (cats[top] || 0) + 1;
-      if (Number(m.ts) >= weekFrom) weekN++;
     });
-
     var ranked = Object.keys(counts).sort(function (a, b) {
       return (counts[b] - counts[a]) || (VALUE_IDS.indexOf(a) - VALUE_IDS.indexOf(b));
     }).slice(0, 3);
-    var catIds = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
-    var catName = (t('cats') || {})[catIds[0]] || catIds[0] || '';
-    var last = fmtWhen(memos[0].ts, lang()).ymd;
-
     var valueHTML = ranked.length
       ? '<div class="rep-chips">' + ranked.map(function (id) {
           return '<span>' + esc(compLabel(id)) + '<em>' + esc(t('reportValueCount', { n: counts[id] })) + '</em></span>';
         }).join('') + '</div>'
       : '<p class="rep-none">' + esc(t('reportValuesNone')) + '</p>';
 
-    var line = ranked.length
-      ? t(counts[ranked[0]] > 1 ? 'reportLineMany' : 'reportLineOne', { n: n, k: counts[ranked[0]], v: compLabel(ranked[0]), cat: catName })
-      : t('reportLineBare', { n: n, cat: catName });
-
-    var rules = ppr.slice(0, 2).map(function (p) {
-      return '<p class="rep-rule">' + esc(p.rule || '') + '</p>';
-    }).join('');
-    if (ppr.length > 2) rules += '<p class="rep-more">' + esc(t('reportRulesMore', { n: ppr.length - 2 })) + '</p>';
-
     var q = ranked.indexOf('cost') === -1 ? t('reportQCost') : (ppr.length ? t('reportQDefault') : t('reportQBasis'));
+    var capNote = n >= MAX ? ' ' + t('repCapNote', { n: MAX }) : '';
 
-    box.innerHTML = '' +
-      '<p class="rep-stats">' + esc(t('reportStats', { n: n, p: ppr.length, d: last })) +
-        (weekN ? ' · ' + esc(t('reportWeek', { n: weekN })) : '') + '</p>' +
+    box.innerHTML = wealth +
       '<div class="rep-sec">' +
+        '<b>' + esc(t('repDecH')) + '</b>' + decHTML +
+      '</div>' +
+      '<div class="rep-sec">' +
+        '<b>' + esc(t('repActH')) + '</b>' + actHTML +
+      '</div>' +
+      '<div class="rep-sec">' +
+        '<b>' + esc(t('repProH')) + '</b>' + proHTML +
+      '</div>' +
+      '<div class="rep-sec is-quiet">' +
         '<b>' + esc(t('reportValuesH')) + '</b>' + valueHTML +
       '</div>' +
-      '<div class="rep-sec">' +
-        '<b>' + esc(t('reportLineH')) + '</b>' +
-        '<p class="rep-line">' + esc(line) + '</p>' +
-      '</div>' +
-      (rules ? '<div class="rep-sec"><b>' + esc(t('reportRulesH')) + '</b>' + rules + '</div>' : '') +
-      '<div class="rep-sec">' +
+      '<div class="rep-sec is-quiet">' +
         '<b>' + esc(t('reportNextH')) + '</b>' +
         '<p class="rep-q">“' + esc(q) + '”</p>' +
       '</div>' +
-      '<p class="rep-note">' + esc(t('reportNote')) + '</p>' +
+      '<p class="rep-note">' + esc(t('reportNote') + capNote) + '</p>' +
       '<button type="button" class="rep-go is-line" data-rep-go="1">' + esc(t('reportGo')) + ' →</button>';
+
     var goBtn = $('[data-rep-go]', box);
     if (goBtn) {
       goBtn.addEventListener('click', function () {
@@ -2632,8 +2958,33 @@
         window.scrollTo({ top: top > 0 ? top : 0, behavior: 'smooth' });
       });
     }
-  }
 
+    $$('[data-rep-check]', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        repToggleDone(b.dataset.repCheck);
+        renderReport();
+      });
+    });
+
+    var proBtn = $('[data-rep-pro]', box);
+    if (proBtn) {
+      proBtn.addEventListener('click', function () {
+        var bundle = repProBundle(decs);
+        var href = proHref() + '&learn=1';
+        /* 탭은 클릭 안에서 바로 연다 — 복사를 기다렸다 열면 팝업 차단에 걸린다. */
+        try { window.open(href, '_blank', 'noopener'); } catch (e) {}
+        copyText(bundle).then(function (ok) {
+          if (ok) {
+            jset(REP_PRO_KEY, { today: dayKey(Date.now()), at: Date.now(), rules: ppr.length, dec: decs.length });
+            toast(t('repProCopied', { r: ppr.length, d: decs.length }));
+          } else {
+            toast(t('repProCopyFail'));
+          }
+          renderReport();
+        });
+      });
+    }
+  }
   /* ─────────── toast ─────────── */
   function toast(msg) {
     if (!msg) { toastEl.classList.remove('is-on'); return; }
