@@ -44,10 +44,10 @@ with sync_playwright() as p:
 
     # A · 배포 자산
     html = page.content()
-    check("app.js?v=20261214memo2" in html, "A · index 가 app.js?v=20261214memo2 를 가리킨다")
-    check("styles.css?v=20261214memo2" in html and "i18n.js?v=20261214memo2" in html, "A · styles·i18n 도 같은 버전")
+    check("app.js?v=20261214memo3" in html, "A · index 가 app.js?v=20261214memo3 를 가리킨다")
+    check("styles.css?v=20261214memo3" in html and "i18n.js?v=20261214memo3" in html, "A · styles·i18n 도 같은 버전")
     sw = page.evaluate("""() => fetch('/sw.js').then(r => r.text()).then(t => t.split('\\n')[0] + '|' + (t.match(/var CACHE = '([^']+)'/)||[])[1])""")
-    check("showcase-shell-v2026-12-14memo2" in (sw or ""), "A · sw.js 캐시 = showcase-shell-v2026-12-14memo2")
+    check("showcase-shell-v2026-12-14memo3" in (sw or ""), "A · sw.js 캐시 = showcase-shell-v2026-12-14memo3")
 
     # B · 실제 Gemini 분석
     page.evaluate("() => { localStorage.removeItem('showcase.memos.v1'); localStorage.removeItem('showcase.ppr.v1'); }")

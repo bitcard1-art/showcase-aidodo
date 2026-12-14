@@ -213,7 +213,8 @@
       text: String(m.text || '').trim() || t('photoOnlyShort'),
       photoFileId: m.photoFileId || null,
       source: 'showcase',
-      meta: Object.assign({}, m.photoDropped ? { photoDropped: 1 } : {}, m.pinned ? { pinned: 1 } : {})
+      /* 핀은 켤 때도 풀 때도 실어야 다른 기기가 풀린 것도 따른다 */
+      meta: Object.assign({ pinned: m.pinned ? 1 : 0 }, m.photoDropped ? { photoDropped: 1 } : {})
     };
   }
   function profilePayload(p) {
@@ -258,7 +259,7 @@
         ts: new Date(m.ts).toISOString(),
         day: dayOfTs(m.ts),
         photoFileId: m.photoFileId || null,
-        meta: Object.assign({}, m.photoDropped ? { photoDropped: 1 } : {}, m.pinned ? { pinned: 1 } : {})
+        meta: Object.assign({ pinned: m.pinned ? 1 : 0 }, m.photoDropped ? { photoDropped: 1 } : {})
       }
     }).then(function (r) { if (!r.ok) queueOp({ op: 'memo', id: String(m.id) }); return r.ok; });
   }
