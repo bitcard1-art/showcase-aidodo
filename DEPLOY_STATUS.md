@@ -1,5 +1,15 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-16 — 첫 화면 「도입 · 체험 신청」 신청란 + 담당 본부 맥락 + 앱 설치(PWA) (커밋 `c52621e`)
+
+- **지시**: 대표님 `[#48925] 3개 앱 도` — `kamf` 외 나머지 2개 앱(`showcase`·`pro`)에 ① 방문자가 바로 신청하는 신청란/CTA ② 누구에게 연락되는지 맥락 ③ (추가 `[#48937] 다운 받을수 있게`) 스마트폰에서 앱처럼 설치(PWA).
+- **신청란**: 첫 화면 메모 아래 `#apply` — 회사·소속*, 담당자 이름, 이메일*, 신청 종류(기업 도입·개인 체험·제휴·기타), 하고 싶은 것(선택). 제출 → `POST https://api.aidodo.kr/api/rfq` (`site=showcase`, `vertical=SHOWCASE 도입·체험 신청`, `role=도입·체험 신청`, 허니팟 `website`), 실패 시 `godori@aidodo.kr` 안내. 헤더 CTA(721px 이상)·서랍 「📩 도입 · 체험 신청」·푸터 링크가 신청란으로 이동(해시 뷰 전환과 충돌하지 않게 버튼 처리, `scroll-margin-top:78px`).
+- **담당 맥락**: 신청란 오른쪽 카드 = **AIDODO 쇼케이스 본부 · 본부장 강수연 · 총괄 고도희** · godori@aidodo.kr · 02-1544-7668 · 통합 고객센터 cs.aidodo.kr · 「접수하면 1영업일 안에 담당 본부가 회신」. 760px 이하에서는 카드가 폼 아래로 내려가므로 제목 아래 같은 내용 한 줄(`.ap-who-inline`)을 먼저 보여준다. 푸터 운영 책임도 `문서아 본부장(기술 본부)` → **쇼케이스 본부(강수연)** 로 교체.
+- **앱 설치(PWA)**: `sw.js` **등록 추가**(이전에는 파일만 있고 등록 코드가 없었음 — 캐시 `showcase-shell-v2026-12-16apply3`), 서랍 「📲 앱 설치」·푸터 「앱 설치」 → `beforeinstallprompt` 있으면 바로 설치, 없으면 안내 시트(iPhone 공유→홈 화면에 추가 / Android Chrome ⋮→앱 설치 / PC 주소창 설치 아이콘). `appinstalled` 뒤 버튼 숨김, standalone이면 서랍 항목 숨김.
+- **다국어**: 신규 문구 47개 키를 `assets/i18n.js` AP 블록(KO/EN/VI/JA/ZH)에 추가 — 화면은 물론 접수 성공·실패·검증 문구까지 5개국어.
+- **라이브 검증(2026-12-16, Playwright)**: `/` 1440×900·390×844 — **콘솔 에러 0 · 페이지 에러 0 · 가로 넘침 0px**(신청란으로 스크롤한 뒤에도 0). 신청란 위치 1440=492px · 390=544px(첫 화면 안). 실제 접수 테스트 **HTTP 201 · 접수번호 `5816ce85-2e4e-4f01-89e6-817338a91959`**(회사 「AIDODO 자동검증(삭제 가능)」 — 대표 확인 후 삭제 가능). SW `scope https://showcase.aidodo.kr/ · active true` · manifest 200 · 아이콘 3종 200.
+- **스크린샷**: `downloads/showcase-apply-390.png`(390) · `downloads/showcase-apply-1440.png`(1440) · `showcase-top-390.png` · `showcase-applybox-390.png`.
+
 ## 2026-12-15 — 운영 담당·문의 창구를 문서아 본부장으로 (5개국어 · 커밋 `e493b4e`)
 
 - **담당**: 문서아 · **GEO AI검색·플랫폼 기술 본부장 (23년 차)** · 판크 명함 https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp · godori@aidodo.kr
