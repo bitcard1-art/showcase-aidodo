@@ -137,7 +137,8 @@
     bizName: "KRSYS Inc. · CEO Youngdo Lee",
     bizReg: "Business registration no. 214-87-82859 · E-commerce registration 제2014-경기광명-0064호",
     bizAddr: "B-1008, 60 Haan-ro, Gwangmyeong-si, Gyeonggi-do, Korea (Soha-dong, Gwangmyeong Technopark)",
-    bizContact: "Tel +82-2-1544-7668 · ydlee@krsys.net",
+    bizContact: "Tel +82-2-1544-7668 · godori@aidodo.kr",
+    footOps: "Operated by <b>Moon Seo-a</b> — head of the GEO AI Search & Platform Technology Division (23 years) · <a href=\"https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp\" target=\"_blank\" rel=\"noopener\">PANC card ↗</a> · <a href=\"mailto:godori@aidodo.kr\">godori@aidodo.kr</a>",
     bizTerms: "Terms of Service",
     bizPrivacy: "Privacy Policy",
     bizInfo: "Business information",
@@ -276,7 +277,8 @@
     bizName: "KRSYS Inc. · Tổng giám đốc Youngdo Lee",
     bizReg: "Mã số doanh nghiệp 214-87-82859 · Đăng ký bán hàng qua mạng 제2014-경기광명-0064호",
     bizAddr: "B-1008, 60 Haan-ro, Gwangmyeong-si, Gyeonggi-do, Hàn Quốc (Soha-dong, Gwangmyeong Technopark)",
-    bizContact: "ĐT +82-2-1544-7668 · ydlee@krsys.net",
+    bizContact: "ĐT +82-2-1544-7668 · godori@aidodo.kr",
+    footOps: "Vận hành: <b>Moon Seo-a</b> — Trưởng ban GEO AI & công nghệ nền tảng (23 năm) · <a href=\"https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp\" target=\"_blank\" rel=\"noopener\">Danh thiếp PANC ↗</a> · <a href=\"mailto:godori@aidodo.kr\">godori@aidodo.kr</a>",
     bizTerms: "Điều khoản sử dụng",
     bizPrivacy: "Chính sách quyền riêng tư",
     bizInfo: "Thông tin doanh nghiệp",
@@ -415,7 +417,8 @@
     bizName: "KRSYS Inc.（韓国法人）· 代表取締役 イ・ヨンド",
     bizReg: "事業者登録番号 214-87-82859 · 通信販売業申告 第2014-京畿光明-0064号",
     bizAddr: "京畿道光明市ハアン路60, B棟1008号（ソハ洞, 光明テクノパーク）",
-    bizContact: "代表電話 +82-2-1544-7668 · ydlee@krsys.net",
+    bizContact: "代表電話 +82-2-1544-7668 · godori@aidodo.kr",
+    footOps: "運営責任：<b>Moon Seo-a</b> — GEO AI検索・プラットフォーム技術本部長（23年目）· <a href=\"https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp\" target=\"_blank\" rel=\"noopener\">PANC名刺 ↗</a> · <a href=\"mailto:godori@aidodo.kr\">godori@aidodo.kr</a>",
     bizTerms: "利用規約",
     bizPrivacy: "プライバシーポリシー",
     bizInfo: "事業者情報",
@@ -554,7 +557,8 @@
     bizName: "KRSYS Inc. · 代表理事 이영도(Youngdo Lee)",
     bizReg: "营业执照号 214-87-82859 · 通信销售业申报 第2014-京畿光明-0064号",
     bizAddr: "京畿道光明市河安路60, B栋1008号（昭下洞, 光明科技园区）",
-    bizContact: "代表电话 +82-2-1544-7668 · ydlee@krsys.net",
+    bizContact: "代表电话 +82-2-1544-7668 · godori@aidodo.kr",
+    footOps: "运营责任：<b>Moon Seo-a</b> — GEO AI搜索·平台技术本部长（23年）· <a href=\"https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp\" target=\"_blank\" rel=\"noopener\">PANC 名片 ↗</a> · <a href=\"mailto:godori@aidodo.kr\">godori@aidodo.kr</a>",
     bizTerms: "使用条款",
     bizPrivacy: "隐私政策",
     bizInfo: "事业者信息",
@@ -2470,46 +2474,46 @@
       stateMember: '로그인됨',
       drawerNote: '지금은 로그인하지 않은 상태입니다. 입력한 내용과 사진은 이 브라우저에만 저장되고, 로그인하면 내 계정에 동기화됩니다.',
       drawerNoteMember: '지금은 로그인 상태입니다. 기록과 사진은 내 계정에 동기화되어 기기 간에 함께 보이고, 언제든 내보내거나 지울 수 있습니다.',
-      profContact: '계정 삭제·개인정보 문의: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a>',
+      profContact: '계정 삭제·개인정보 문의: <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a>',
       footAccount: '내 계정',
       footDelete: '계정·개인정보 삭제 문의',
-      bizDeleteLine: '계정·개인정보 삭제 문의 <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정(/account/)</a>'
+      bizDeleteLine: '계정·개인정보 삭제 문의 <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20%EA%B3%84%EC%A0%95%C2%B7%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%20%EC%82%AD%EC%A0%9C%20%EB%AC%B8%EC%9D%98">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">내 계정(/account/)</a>'
     },
     en: {
       stateGuest: 'Signed out',
       stateMember: 'Signed in',
       drawerNoteMember: 'You are signed in. Records and photos sync to your account and show on every device, and you can export or delete them any time.',
-      profContact: 'Delete account or personal data: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">My account</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a>',
+      profContact: 'Delete account or personal data: <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">My account</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a>',
       footAccount: 'My account',
       footDelete: 'Delete account or personal data',
-      bizDeleteLine: 'Delete account or personal data: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">My account (/account/)</a>'
+      bizDeleteLine: 'Delete account or personal data: <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">My account (/account/)</a>'
     },
     vi: {
       stateGuest: 'Chưa đăng nhập',
       stateMember: 'Đã đăng nhập',
       drawerNoteMember: 'Bạn đang đăng nhập. Ghi chép và ảnh được đồng bộ vào tài khoản và hiện trên mọi thiết bị; có thể xuất hoặc xóa bất cứ lúc nào.',
-      profContact: 'Xóa tài khoản · dữ liệu cá nhân: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">Tài khoản</a> · <a href="/privacy.html">Chính sách bảo mật</a> · <a href="/terms.html">Điều khoản</a>',
+      profContact: 'Xóa tài khoản · dữ liệu cá nhân: <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">Tài khoản</a> · <a href="/privacy.html">Chính sách bảo mật</a> · <a href="/terms.html">Điều khoản</a>',
       footAccount: 'Tài khoản',
       footDelete: 'Xóa tài khoản · dữ liệu cá nhân',
-      bizDeleteLine: 'Xóa tài khoản · dữ liệu cá nhân: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">Tài khoản (/account/)</a>'
+      bizDeleteLine: 'Xóa tài khoản · dữ liệu cá nhân: <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">Tài khoản (/account/)</a>'
     },
     ja: {
       stateGuest: '未ログイン',
       stateMember: 'ログイン中',
       drawerNoteMember: '現在ログイン中です。記録と写真はアカウントに同期され、端末をまたいで表示されます。いつでも書き出し・削除ができます。',
-      profContact: 'アカウント・個人情報の削除: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">アカウント</a> · <a href="/privacy.html">個人情報処理方針</a> · <a href="/terms.html">利用規約</a>',
+      profContact: 'アカウント・個人情報の削除: <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">アカウント</a> · <a href="/privacy.html">個人情報処理方針</a> · <a href="/terms.html">利用規約</a>',
       footAccount: 'アカウント',
       footDelete: 'アカウント・個人情報の削除',
-      bizDeleteLine: 'アカウント・個人情報の削除: <a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">アカウント(/account/)</a>'
+      bizDeleteLine: 'アカウント・個人情報の削除: <a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">アカウント(/account/)</a>'
     },
     zh: {
       stateGuest: '未登入',
       stateMember: '已登入',
       drawerNoteMember: '你已登入。記錄與照片會同步到帳戶，跨裝置都看得到，随时可以汇出或删除。',
-      profContact: '帳戶·個人資料刪除：<a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">我的帳戶</a> · <a href="/privacy.html">個人資料處理方針</a> · <a href="/terms.html">使用條款</a>',
+      profContact: '帳戶·個人資料刪除：<a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">我的帳戶</a> · <a href="/privacy.html">個人資料處理方針</a> · <a href="/terms.html">使用條款</a>',
       footAccount: '我的帳戶',
       footDelete: '帳戶·個人資料刪除',
-      bizDeleteLine: '帳戶·個人資料刪除：<a href="mailto:ydlee@krsys.net?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">ydlee@krsys.net</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">我的帳戶(/account/)</a>'
+      bizDeleteLine: '帳戶·個人資料刪除：<a href="mailto:godori@aidodo.kr?subject=%5BShowcase%5D%20account%20%2F%20personal%20data%20deletion">godori@aidodo.kr</a> · <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">我的帳戶(/account/)</a>'
     }
   };
   Object.keys(ADD4).forEach(function (l) {

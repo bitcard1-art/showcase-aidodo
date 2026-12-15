@@ -17,7 +17,7 @@
 
 canonical: https://showcase.aidodo.kr/
 languages: ko (기본), en, vi, ja, zh — ?lang=ko|en|vi|ja|zh 또는 헤더의 KO/EN/VI/JA/ZH 버튼. 선택은 브라우저에 저장되고, 화면·정리 결과·하루 일기·달력·오류 문구·날짜 표기까지 모두 해당 언어로 표시됩니다.
-operator: 주식회사 케이알시스 (KRSYS Inc.) · ydlee@krsys.net · 02-1544-7668 · https://www.krsys.net
+operator: 주식회사 케이알시스 (KRSYS Inc.) · 운영: GEO AI검색·플랫폼 기술 본부 (본부장 문서아, 23년 차) · godori@aidodo.kr · 판크 명함 https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp · 02-1544-7668 · https://www.krsys.net
 last-updated: 2026-12-14 (💎 나의 미래자산 — 서랍 첫 메뉴·기업가치 분석(DCF·멀티플)·첫 화면 칩 / AI 비서(피클) 연결 — 서랍 메뉴·연결 시트·연동 테스트 / 실전 업무 메모 — AI 상황 정리·원클릭 복사·⭐ 중요 핀·접이식 판단 6단계·PRO 연계)
 installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: standalone, 아이콘 192/512 + maskable, shortcuts(메모·돈·나중에·월간 일기·기초정보)
 
@@ -118,8 +118,8 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 
 ## 문의
 
-- 서비스·제휴: ydlee@krsys.net · 02-1544-7668
-- 계정·개인정보 삭제 문의: ydlee@krsys.net · 내 계정 https://cloud.aidodo.kr/account/ (개인정보처리방침 /privacy.html · 이용약관 /terms.html)
+- 서비스·제휴: godori@aidodo.kr · 02-1544-7668
+- 계정·개인정보 삭제 문의: godori@aidodo.kr · 내 계정 https://cloud.aidodo.kr/account/ (개인정보처리방침 /privacy.html · 이용약관 /terms.html)
 - 기업 미션 등록: https://b2b.aidodo.kr/ · https://aidodo.kr/
 - 통합 회원(SSO) 계정: https://cloud.aidodo.kr/account/
 - 글로벌 B2B 소싱·중개: https://b2b.aidodo.kr/
@@ -151,4 +151,4 @@ showcase.aidodo.kr is a memo-first screen prototype by KRSYS Inc. The front scre
 
 Languages: the same screen is served in Korean, English, Vietnamese, Japanese and Simplified Chinese (?lang=ko|en|vi|ja|zh, or the header switch). The memo organiser keeps per-language keywords, tags, category labels, date formats and diary sentences, so a memo typed in Vietnamese, Japanese or Chinese is organised in that language.
 
-Honesty: this is a prototype. The six public cases are written examples showing the structure of a decision — not real user records, and no user or view counts are shown anywhere. Today's judgment report only counts criteria that repeat in the reader's own sentences; it is not a personality test or an assessment, and it is computed in the browser. Signed out, memos, photos, baseline and points stay in the browser; signed in, they are stored on the member account so they appear on every device (export or delete any time). The organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: ydlee@krsys.net · 02-1544-7668 · delete account or personal data: ydlee@krsys.net · https://cloud.aidodo.kr/account/
+Honesty: this is a prototype. The six public cases are written examples showing the structure of a decision — not real user records, and no user or view counts are shown anywhere. Today's judgment report only counts criteria that repeat in the reader's own sentences; it is not a personality test or an assessment, and it is computed in the browser. Signed out, memos, photos, baseline and points stay in the browser; signed in, they are stored on the member account so they appear on every device (export or delete any time). The organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: godori@aidodo.kr · 02-1544-7668 · delete account or personal data: godori@aidodo.kr · https://cloud.aidodo.kr/account/
