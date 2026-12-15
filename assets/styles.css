@@ -2178,3 +2178,6 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
   .inst-list b{min-width:72px;font-size:11.8px}
   .inst-list span{font-size:12px}
 }
+
+/* 헤더(66px)가 신청란 제목을 가리지 않게 — 앵커·scrollIntoView 공통 */
+#apply{scroll-margin-top:78px}
