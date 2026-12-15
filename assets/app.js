@@ -3291,6 +3291,7 @@
         '<time datetime="' + esc(new Date(aiaLast.ts).toISOString()) + '">' + esc(aiaClock(aiaLast.ts)) + '</time></div>' +
       '<p class="aia-res-tx">' + esc(String(aiaLast.text || '')) + '</p>' +
       '<p class="aia-res-sync" data-state="' + (synced ? 'on' : 'off') + '">' + esc(t(synced ? 'aiaSavedSync' : 'aiaSavedLocal')) + '</p>' +
+      (synced ? '' : '<p class="aia-res-guest">' + esc(t('aiaGuestNote')) + '</p>') +
       '<button type="button" class="aia-res-go" data-aia-go="1">' + esc(t('aiaSee')) + ' →</button>';
   }
 
@@ -3312,6 +3313,7 @@
       }
     }
     renderAssistantResult();
+    renderAssistantToken();
   }
 
   function openAssistant() {
@@ -3370,6 +3372,188 @@
       toast(t('aiaGuestToast'));
     }
     return rec;
+  }
+
+  /* ═══════════ 내 AI 비서에게 바로 알려주기 (표준 안내문 복사) ═══════════
+     다른 사람의 피클(예: 단테)이나 ChatGPT·Claude가 “쇼케이스가 뭐지”를 묻지 않고
+     바로 읽고 쓸 수 있도록, 사이트 주소 · 연동 토큰(dt_) 입력 위치 · 실제 API/MCP 규칙을
+     한 장의 안내문으로 만들어 클립보드에 넣는다.
+     · 연동 토큰은 로그인 상태에서만 발급되고(scope showcase:memo) 실제 dt_ 값이 안내문에 들어간다.
+     · 토큰이 없으면 “① 로그인 ② 토큰 발급” 두 단계를 그대로 적는다 — 연결된 척하지 않는다. */
+  var SC_SITE = 'https://showcase.aidodo.kr';
+  var SC_API = 'https://api.aidodo.kr';
+  var SC_MCP = 'https://api.aidodo.kr/mcp';
+  var SC_TOKEN_KEY = 'showcase.pickle.grant.v1';
+  var SC_SCOPES = ['showcase:memo'];
+  var SC_TTL_HOURS = 168;
+  var scGrant = null;
+  var scBusy = false;
+  var scErr = '';
+
+  function scGrantLoad() {
+    try {
+      var raw = localStorage.getItem(SC_TOKEN_KEY);
+      if (!raw) { scGrant = null; return; }
+      var g = JSON.parse(raw);
+      if (!g || !g.token || !/^dt_/.test(String(g.token))) { scGrant = null; return; }
+      if (g.expires_at && new Date(g.expires_at).getTime() < Date.now()) { scGrant = null; return; }
+      scGrant = g;
+    } catch (e) { scGrant = null; }
+  }
+  function scGrantSave(g) {
+    scGrant = g;
+    try { if (g) localStorage.setItem(SC_TOKEN_KEY, JSON.stringify(g)); else localStorage.removeItem(SC_TOKEN_KEY); } catch (e) {}
+  }
+  scGrantLoad();
+
+  function scDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  /* 이 브라우저에 발급된 토큰 — 안내문에 들어갈 한 줄 */
+  function scTokenLine() {
+    if (scGrant && scGrant.token) {
+      return 'Authorization: Bearer ' + scGrant.token +
+        (scGrant.expires_at ? '   (' + (lang() === 'ko' ? '만료 ' : 'expires ') + scDate(scGrant.expires_at) + ')' : '');
+    }
+    return lang() === 'ko'
+      ? 'Authorization: Bearer dt_...   (아직 없음 — 아래 4) 순서로 발급)'
+      : 'Authorization: Bearer dt_...   (none yet — issue it with step 4 below)';
+  }
+
+  /* 내 AI 비서에게 그대로 붙여넣는 표준 안내문 */
+  function scGuide() {
+    var ko = lang() === 'ko';
+    var hasTok = !!(scGrant && scGrant.token);
+    if (ko) {
+      return '' +
+        '[쇼케이스 Showcase — 내 AI 비서에게 알려 주는 안내]\n' +
+        '1) 사이트: ' + SC_SITE + '\n' +
+        '2) 쇼케이스가 무엇인가: 내 경험과 기록을 시간축으로 쌓아 두는 개인 기록장입니다. 내 AI 비서(피클·ChatGPT·Claude·Gemini 등)가 내 메모를 읽고 새 메모를 한 줄씩 남길 수 있습니다.\n' +
+        '3) 연결 규칙(실제 주소)\n' +
+        '   · MCP 서버(Streamable HTTP): ' + SC_MCP + '\n' +
+        '   · 도구: showcase_memo_list(최근 메모 조회) · showcase_memo_save(메모 1건 저장)\n' +
+        '   · 권한: 위임 토큰(dt_) scope=showcase:memo — 내 메모 읽기·추가만. 다른 사람 기록 열람·삭제·외부 발송은 불가.\n' +
+        '   · 호출 예:\n' +
+        '     POST ' + SC_MCP + '\n' +
+        '     Content-Type: application/json\n' +
+        '     ' + scTokenLine() + '\n' +
+        '     {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"showcase_memo_list","arguments":{"limit":5}}}\n' +
+        '4) 연동 토큰(dt_) 받는 곳: ' + SC_SITE + ' 우측 상단 「AI 비서 연결」 → [연동 토큰(dt_) 발급] (AIDODO 통합 로그인 필요)\n' +
+        '   · 이 안내문의 토큰: ' + (hasTok ? '아래 Authorization 줄에 실제 값이 들어 있습니다.' : '아직 없습니다 — 위 순서로 발급한 뒤 이 안내문을 다시 복사하면 실제 토큰이 들어갑니다.') + '\n' +
+        '   · 토큰은 7일 뒤 만료되고, 화면에서 폐기하면 즉시 무효가 됩니다.\n' +
+        '5) AI가 읽는 문서: ' + SC_SITE + '/llms.txt\n' +
+        '6) 언어: 한국어 · English · Tiếng Việt · 日本語 · 中文\n' +
+        '이 안내문을 그대로 붙여넣으면 쇼케이스가 무엇인지 다시 묻지 않고 바로 메모를 읽고 쓸 수 있습니다.';
+    }
+    return '' +
+      '[Showcase — briefing for my AI assistant]\n' +
+      '1) Site: ' + SC_SITE + '\n' +
+      '2) What Showcase is: a personal record of my experience and days, kept on a timeline. My assistant (Pickle, ChatGPT, Claude, Gemini and others) can read my memos and add a new one line at a time.\n' +
+      '3) Connection rules (real endpoints)\n' +
+      '   · MCP server (Streamable HTTP): ' + SC_MCP + '\n' +
+      '   · Tools: showcase_memo_list (read recent memos) · showcase_memo_save (save one memo)\n' +
+      '   · Scope: delegation token (dt_) scope=showcase:memo — read and append my own memos only. No access to other people’s records, no deletion, nothing sent outward.\n' +
+      '   · Example call:\n' +
+      '     POST ' + SC_MCP + '\n' +
+      '     Content-Type: application/json\n' +
+      '     ' + scTokenLine() + '\n' +
+      '     {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"showcase_memo_list","arguments":{"limit":5}}}\n' +
+      '4) Where the delegation token (dt_) comes from: ' + SC_SITE + ' → top right 「Connect an AI assistant」 → [Issue the delegation token (dt_)] (AIDODO sign-in required)\n' +
+      '   · Token in this briefing: ' + (hasTok ? 'the real value is in the Authorization line above.' : 'not issued yet — issue it as above, then copy this briefing again to embed the real token.') + '\n' +
+      '   · A token expires after 7 days and stops working as soon as it is revoked on the page.\n' +
+      '5) Document AI reads: ' + SC_SITE + '/llms.txt\n' +
+      '6) Languages: Korean · English · Vietnamese · Japanese · Chinese\n' +
+      'Paste this briefing as it is — the assistant will not ask what Showcase is and can read and write memos straight away.';
+  }
+
+  function renderAssistantToken() {
+    var box = $('#aiaToken');
+    if (!box) return;
+    if (!isMember()) {
+      box.hidden = false;
+      box.innerHTML = '<p class="aia-token-note">' + esc(t('aiaTokenNone')) + '</p>';
+      return;
+    }
+    box.hidden = false;
+    if (scGrant && scGrant.token) {
+      box.innerHTML = '' +
+        '<div class="aia-token-head"><b>' + esc(t('aiaTokenH')) + '</b>' +
+          '<span>' + (scGrant.expires_at ? esc(t('aiaTokenExpires')) + ' ' + esc(scDate(scGrant.expires_at)) : '') + '</span></div>' +
+        '<code class="aia-token-v" id="aiaTokenVal">' + esc(scGrant.token) + '</code>' +
+        '<div class="aia-token-acts">' +
+          '<button type="button" class="aia-token-btn" data-sc-token-copy="1">' + esc(t('aiaTokenCopy')) + '</button>' +
+          '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenAgain')) + '</button>' +
+          '<button type="button" class="aia-token-btn is-ghost" data-sc-token-revoke="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenRevoke')) + '</button>' +
+        '</div>' +
+        '<p class="aia-token-note">' + esc(t('aiaTokenNote')) + '</p>';
+      return;
+    }
+    box.innerHTML = '' +
+      '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenIssue')) + '</button>' +
+      (scErr ? '<p class="aia-token-err">' + esc(scErr) + '</p>' : '') +
+      '<p class="aia-token-note">' + esc(t('aiaTokenNote')) + '</p>';
+  }
+
+  /* 발급 — SSO 쿠키가 그대로 실려야 하므로 credentials:'include' */
+  function scIssueToken() {
+    if (scBusy || !isMember()) return;
+    scBusy = true;
+    scErr = '';
+    renderAssistantToken();
+    var done = function () { scBusy = false; renderAssistantToken(); };
+    fetch(SC_API + '/v1/delegation/tokens', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({
+        agent: { id: 'pickle', name: '피클', vendor: 'AIDODO' },
+        scopes: SC_SCOPES,
+        ttl_hours: SC_TTL_HOURS,
+        lang: lang() === 'ko' ? 'ko' : 'en',
+        approval_channel: 'showcase.aidodo.kr'
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (r.ok && d && d.token) {
+          var g = d.grant || {};
+          scGrantSave({ token: d.token, jti: g.jti || '', expires_at: g.expires_at || '', scopes: g.scopes || SC_SCOPES, at: Date.now() });
+          toast(t('aiaTokenToast'));
+        } else if (r.status === 401 || r.status === 403) {
+          scErr = t('aiaTokenFail');
+        } else {
+          scErr = (d && (d.message || d.error)) || t('aiaTokenFail');
+        }
+      });
+    }).catch(function () { scErr = t('aiaTokenFail'); }).then(done);
+  }
+
+  function scRevokeToken() {
+    if (!scGrant || scBusy) return;
+    scBusy = true;
+    renderAssistantToken();
+    var jti = encodeURIComponent(scGrant.jti || '');
+    var p = jti ? fetch(SC_API + '/v1/delegation/tokens/' + jti + '/revoke', {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'showcase-ui: 사용자가 화면에서 폐기' })
+    }).catch(function () { return null; }) : Promise.resolve(null);
+    p.then(function () {
+      scGrantSave(null);
+      scBusy = false;
+      toast(t('aiaTokenRevoked'));
+      renderAssistantToken();
+    });
+  }
+
+  /* 한 번 누르면 표준 안내문이 클립보드로 — 실제 토큰이 있으면 그 값이 들어간다. */
+  function scHandoff() {
+    var text = scGuide();
+    if (!text) { toast(t('aiaHandoffEmpty')); return; }
+    copyText(text).then(function (ok) { toast(ok ? t('aiaHandoffCopied') : t('aiaCopyFail')); });
   }
 
   /* ─────────── memo input ─────────── */
@@ -4742,6 +4926,21 @@
         copyText(b.getAttribute('data-aia-copy') || '').then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
       });
     });
+    var aiaHandoffBtn = $('#aiaHandoff');
+    if (aiaHandoffBtn) aiaHandoffBtn.addEventListener('click', scHandoff);
+    if (aiaEl) {
+      aiaEl.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target : null;
+        if (!el) return;
+        if (el.closest('[data-sc-token-issue]')) { e.preventDefault(); scIssueToken(); return; }
+        if (el.closest('[data-sc-token-copy]')) {
+          e.preventDefault();
+          copyText((scGrant && scGrant.token) || '').then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
+          return;
+        }
+        if (el.closest('[data-sc-token-revoke]')) { e.preventDefault(); scRevokeToken(); return; }
+      });
+    }
     var aiaRes = $('#aiaResult');
     if (aiaRes) {
       aiaRes.addEventListener('click', function (e) {

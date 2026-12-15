@@ -9,7 +9,7 @@ import urllib.parse
 from playwright.sync_api import sync_playwright
 
 BASE = "https://showcase.aidodo.kr/"
-STORE = "서울식당"
+STORE = "국밥"   # 테스트 매장(서울식당) 데이터 제거에 따라 일반 검색어로 바꿈
 SUMMARY = "삼겹살 방문 후기"
 Q = "?from=kamf&store={}&summary={}".format(
     urllib.parse.quote(STORE), urllib.parse.quote_plus(SUMMARY)

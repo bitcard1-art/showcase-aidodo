@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261214fut1">
+<link rel="stylesheet" href="assets/styles.css?v=20261215pickle1">
 
 <script type="application/ld+json">
 {
@@ -1033,6 +1033,16 @@
       <p class="aia-hint" data-i18n="aiaTestHint">누르면 테스트 메모가 1건 기록됩니다. 필요 없으면 목록에서 지우면 됩니다.</p>
 
       <div class="aia-res" id="aiaResult" hidden></div>
+
+      <!-- 「내 AI 비서에게 바로 알려주기」 — 한 번 누르면 표준 안내문이 복사된다 -->
+      <div class="aia-handoff">
+        <button type="button" class="aia-handoff-btn" id="aiaHandoff">
+          <span aria-hidden="true">🥒</span>
+          <span data-i18n="aiaHandoffBtn">내 AI 비서(피클·ChatGPT)에게 바로 알려주기 · 안내문 복사</span>
+        </button>
+        <p class="aia-hint" data-i18n="aiaHandoffHint">한 번 누르면 사이트 주소 · 연동 토큰(dt_) 입력 위치 · 실제 API/MCP 규칙이 담긴 안내문이 복사됩니다. 다른 사람의 피클에 그대로 붙여넣어도 됩니다.</p>
+        <div class="aia-token" id="aiaToken" hidden></div>
+      </div>
     </section>
 
     <section class="aia-others">
@@ -1062,9 +1072,9 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261214fut1"></script>
+<script src="assets/i18n.js?v=20261215pickle1"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261214fut1"></script>
+<script src="assets/app.js?v=20261215pickle1"></script>
 <script>
 /* 로그인 버튼 글자 라벨 — 좁은 화면(430px 이하)에서도 '로그인'을 유지한다 (T06) */
 (function () {

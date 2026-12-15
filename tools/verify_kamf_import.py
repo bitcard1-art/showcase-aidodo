@@ -23,7 +23,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8771
 BASE = f"http://127.0.0.1:{PORT}/"
-STORE = "서울식당"
+STORE = "국밥"   # 테스트 매장(서울식당) 데이터 제거에 따라 일반 검색어로 바꿈
 SUMMARY = "삼겹살 방문 후기"
 Q = "?from=kamf&store={}&summary={}".format(
     urllib.parse.quote(STORE), urllib.parse.quote_plus(SUMMARY)
@@ -185,12 +185,12 @@ def main():
             ctx, page, errs = new_page(browser)
             page.goto(BASE + Q, wait_until="load")
             page.wait_for_selector("#kamfIn:not([hidden])", timeout=4000)
-            page.fill("#memoText", "서울식당 삼겹살, 간이 조금 셌다")
+            page.fill("#memoText", "오늘 점심 국밥, 간이 조금 셌다")
             page.click("#kamfSaveBtn")
             page.wait_for_selector("#result:not([hidden]) .rday", timeout=5000)
             page.wait_for_timeout(700)
             m2 = page.evaluate("JSON.parse(localStorage.getItem('showcase.memos.v1')||'[]')")
-            check(len(m2) == 1 and m2[0]["text"] == "서울식당 삼겹살, 간이 조금 셌다",
+            check(len(m2) == 1 and m2[0]["text"] == "오늘 점심 국밥, 간이 조금 셌다",
                   "고쳐 쓴 문장이 그대로 저장: " + repr(m2[0]["text"] if m2 else None))
             ctx.close()
 
