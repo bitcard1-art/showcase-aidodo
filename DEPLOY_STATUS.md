@@ -1,5 +1,12 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-15 — 운영 담당·문의 창구를 문서아 본부장으로 (5개국어 · 커밋 `e493b4e`)
+
+- **담당**: 문서아 · **GEO AI검색·플랫폼 기술 본부장 (23년 차)** · 판크 명함 https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp · godori@aidodo.kr
+- **교체 범위**: 문의·계정 삭제 메일 `ydlee@krsys.net` → `godori@aidodo.kr`(index·terms·privacy·404·llms.txt·`assets/i18n.js` 24곳 — profContact·bizDeleteLine 등 5개국어 런타임 문구 포함), 푸터에 「운영 책임 문서아 — GEO AI검색·플랫폼 기술 본부장 (23년 차) · 판크 명함 ↗ · godori@aidodo.kr」(`data-i18n="footOps"` + en·vi·ja·zh 사전), 개인정보 보호책임자(privacy·terms), llms.txt operator.
+- **유지**: 법적 사업자 정보(주식회사 케이알시스 · 대표 이영도 · 사업자등록번호 · 주소), JSON-LD founder.
+- **라이브 검증(2026-12-15)**: `/`·`/privacy.html`·`/terms.html` × 1440×900·390×844 = **6회 로드 전부 200 · 콘솔 에러 0 · 페이지 가로 넘침 0px**. 다국어 확인 — 「Operated by Moon Seo-a …」 · 「運営責任：…」 · 「运营责任：…」 · 「Vận hành: …」, `ydlee@krsys.net` 잔존 0건.
+
 ## 2026-12-14 — PRO APK v1.0.7 교체: 가족·반려동물 모델(탄이) 서버 영구 저장 · 입점자격 멈춤 수정 · 자격증·증명서 첨부 (커밋 `cfbaea7` · build run 49315495631)
 
 - **지시**: `work/pro-aidodo` 에 끝난 두 수정 — ① 가족·반려동물 모델('탄이' 등)의 서버 영구 저장·동기화 ② 「입점 자격」 버튼 멈춤(`mailto:`) 수정 + 자격증·증명서 파일 첨부 제출 — 을 폰 앱에서 바로 볼 수 있게 **PRO v1.0.7 APK** 를 빌드해 `https://showcase.aidodo.kr/apk/` 에 배포. `work/pro-aidodo` 자체는 건드리지 않고 `work/mobile-apps`·`work/showcase-aidodo/apk/` 만 수정.
