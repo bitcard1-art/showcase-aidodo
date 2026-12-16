@@ -4317,14 +4317,6 @@
       apErrNet: '네트워크 문제로 접수되지 않았습니다. godori@aidodo.kr 로 보내 주세요.',
       apOk: '접수되었습니다 — 접수번호 {id}. AIDODO 쇼케이스 본부가 1영업일 안에 회신합니다.',
       apOkNoId: '접수되었습니다. AIDODO 쇼케이스 본부가 1영업일 안에 회신합니다.',
-      apWhoK: '담당',
-      apWhoInline: '담당 AIDODO 쇼케이스 본부 — 본부장 강수연 · 총괄 고도희 · godori@aidodo.kr · 02-1544-7668 · 접수 후 1영업일 내 회신',
-      apWhoOrg: 'AIDODO 쇼케이스 본부',
-      apWhoLine: '본부장 <b>강수연</b> · 총괄 <b>고도희</b>',
-      apWhoMail: '이메일',
-      apWhoTel: '대표전화',
-      apWhoCs: '통합 고객센터',
-      apWhoNote: '접수하면 1영업일 안에 담당 본부가 회신합니다. 급하면 위 대표전화로 바로 연락하셔도 됩니다.',
       instTitle: '홈 화면에 앱으로 추가',
       instLead: '주소창 없이 전체 화면으로 열리고, 홈 화면 아이콘으로 바로 시작합니다. 설치비는 없습니다.',
       instIos: 'Safari에서 공유(⤴) → 「홈 화면에 추가」 → 추가',
@@ -4335,7 +4327,7 @@
       instCloseAria: '닫기',
       footApply: '도입 · 체험 신청',
       footInstall: '앱 설치',
-      footOps: '쇼케이스 담당 <b>AIDODO 쇼케이스 본부</b> — 본부장 <b>강수연</b> · 총괄 고도희 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a> · <a href="https://cs.aidodo.kr" target="_blank" rel="noopener">통합 고객센터</a> · 접수 후 1영업일 내 회신'
+      footOps: '담당 <b>강수연 본부장</b> · 고도희 총괄 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     en: {
       hdrApply: 'Apply · Trial',
@@ -4368,14 +4360,6 @@
       apErrNet: 'The application did not go through (network). Please email godori@aidodo.kr.',
       apOk: 'Received — reference {id}. The AIDODO Showcase Division replies within one business day.',
       apOkNoId: 'Received. The AIDODO Showcase Division replies within one business day.',
-      apWhoK: 'OWNER',
-      apWhoInline: 'Owner AIDODO Showcase Division — head Kang Su-yeon · general manager Ko Do-hee · godori@aidodo.kr · 02-1544-7668 · reply within 1 business day',
-      apWhoOrg: 'AIDODO Showcase Division',
-      apWhoLine: 'Head <b>Kang Su-yeon</b> · General manager <b>Ko Do-hee</b>',
-      apWhoMail: 'Email',
-      apWhoTel: 'Tel',
-      apWhoCs: 'Help center',
-      apWhoNote: 'We reply within one business day. If it is urgent, call the number above.',
       instTitle: 'Add to your home screen',
       instLead: 'It opens full screen without the address bar and starts from a home-screen icon. There is no install fee.',
       instIos: 'In Safari: Share (⤴) → Add to Home Screen → Add',
@@ -4386,7 +4370,7 @@
       instCloseAria: 'Close',
       footApply: 'Apply · Trial',
       footInstall: 'Install app',
-      footOps: 'Showcase owner <b>AIDODO Showcase Division</b> — head <b>Kang Su-yeon</b> · general manager Ko Do-hee · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a> · <a href="https://cs.aidodo.kr" target="_blank" rel="noopener">Help center</a> · reply within 1 business day'
+      footOps: 'Owners <b>Kang Su-yeon, division head</b> · Ko Do-hee, general manager · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     vi: {
       hdrApply: 'Đăng ký · Dùng thử',
@@ -4419,14 +4403,6 @@
       apErrNet: 'Không gửi được (lỗi mạng). Vui lòng gửi tới godori@aidodo.kr.',
       apOk: 'Đã nhận — mã {id}. Ban Showcase AIDODO phản hồi trong 1 ngày làm việc.',
       apOkNoId: 'Đã nhận. Ban Showcase AIDODO phản hồi trong 1 ngày làm việc.',
-      apWhoK: 'PHỤ TRÁCH',
-      apWhoInline: 'Phụ trách Ban Showcase AIDODO — trưởng ban Kang Su-yeon · tổng quản Ko Do-hee · godori@aidodo.kr · 02-1544-7668 · phản hồi trong 1 ngày làm việc',
-      apWhoOrg: 'Ban Showcase AIDODO',
-      apWhoLine: 'Trưởng ban <b>Kang Su-yeon</b> · Tổng quản <b>Ko Do-hee</b>',
-      apWhoMail: 'Email',
-      apWhoTel: 'Điện thoại',
-      apWhoCs: 'Trung tâm hỗ trợ',
-      apWhoNote: 'Chúng tôi phản hồi trong 1 ngày làm việc. Nếu gấp, hãy gọi số trên.',
       instTitle: 'Thêm ứng dụng vào màn hình chính',
       instLead: 'Mở toàn màn hình không có thanh địa chỉ và khởi động từ biểu tượng trên màn hình chính. Miễn phí cài đặt.',
       instIos: 'Trong Safari: Chia sẻ (⤴) → Thêm vào màn hình chính → Thêm',
@@ -4437,7 +4413,7 @@
       instCloseAria: 'Đóng',
       footApply: 'Đăng ký · Dùng thử',
       footInstall: 'Cài ứng dụng',
-      footOps: 'Phụ trách Showcase <b>Ban Showcase AIDODO</b> — trưởng ban <b>Kang Su-yeon</b> · tổng quản Ko Do-hee · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a> · <a href="https://cs.aidodo.kr" target="_blank" rel="noopener">Trung tâm hỗ trợ</a> · phản hồi trong 1 ngày làm việc'
+      footOps: 'Phụ trách <b>Kang Su-yeon, trưởng ban</b> · Ko Do-hee, tổng quản · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     ja: {
       hdrApply: '導入・体験申請',
@@ -4470,14 +4446,6 @@
       apErrNet: 'ネットワークの問題で受け付けできませんでした。godori@aidodo.kr までお送りください。',
       apOk: '受け付けました — 受付番号 {id}。AIDODO Showcase 本部が1営業日以内に返信します。',
       apOkNoId: '受け付けました。AIDODO Showcase 本部が1営業日以内に返信します。',
-      apWhoK: '担当',
-      apWhoInline: '担当 AIDODO Showcase 本部 — 本部長 カン・スヨン · 総括 コ・ドヒ · godori@aidodo.kr · 02-1544-7668 · 1営業日以内に返信',
-      apWhoOrg: 'AIDODO Showcase 本部',
-      apWhoLine: '本部長 <b>カン・スヨン</b> · 総括 <b>コ・ドヒ</b>',
-      apWhoMail: 'メール',
-      apWhoTel: '代表電話',
-      apWhoCs: '統合サポート',
-      apWhoNote: '1営業日以内に担当本部が返信します。お急ぎの場合は上記の代表電話へご連絡ください。',
       instTitle: 'ホーム画面にアプリとして追加',
       instLead: 'アドレスバーなしの全画面で開き、ホーム画面のアイコンからすぐに起動します。インストール費用はありません。',
       instIos: 'Safari で共有(⤴) → 「ホーム画面に追加」 → 追加',
@@ -4488,7 +4456,7 @@
       instCloseAria: '閉じる',
       footApply: '導入・体験申請',
       footInstall: 'アプリをインストール',
-      footOps: 'Showcase 担当 <b>AIDODO Showcase 本部</b> — 本部長 <b>カン・スヨン</b> · 総括 コ・ドヒ · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a> · <a href="https://cs.aidodo.kr" target="_blank" rel="noopener">統合サポート</a> · 受付後1営業日以内に返信'
+      footOps: '担当 <b>カン・スヨン 本部長</b> · コ・ドヒ 総括 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     zh: {
       hdrApply: '导入 · 体验申请',
@@ -4521,14 +4489,6 @@
       apErrNet: '网络问题未能受理，请发送至 godori@aidodo.kr。',
       apOk: '已受理 — 受理号 {id}。AIDODO Showcase 本部将在1个工作日内回复。',
       apOkNoId: '已受理。AIDODO Showcase 本部将在1个工作日内回复。',
-      apWhoK: '负责',
-      apWhoInline: '负责 AIDODO Showcase 本部 — 本部长 姜秀妍 · 总管 高道熙 · godori@aidodo.kr · 02-1544-7668 · 1个工作日内回复',
-      apWhoOrg: 'AIDODO Showcase 本部',
-      apWhoLine: '本部长 <b>姜秀妍</b> · 总管 <b>高道熙</b>',
-      apWhoMail: '邮箱',
-      apWhoTel: '代表电话',
-      apWhoCs: '综合客服',
-      apWhoNote: '我们将在1个工作日内回复。若情况紧急，请拨打上方代表电话。',
       instTitle: '添加到主屏幕作为应用',
       instLead: '无地址栏全屏打开，从主屏幕图标即可启动。安装免费。',
       instIos: 'Safari 中：分享(⤴) →「添加到主屏幕」→ 添加',
@@ -4539,7 +4499,7 @@
       instCloseAria: '关闭',
       footApply: '导入 · 体验申请',
       footInstall: '安装应用',
-      footOps: 'Showcase 负责 <b>AIDODO Showcase 本部</b> — 本部长 <b>姜秀妍</b> · 总管 高道熙 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a> · <a href="https://cs.aidodo.kr" target="_blank" rel="noopener">综合客服</a> · 受理后1个工作日内回复'
+      footOps: '担当 <b>姜秀妍 本部长</b> · 高道熙 总管 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     }
   };
   Object.keys(AP).forEach(function (l) {

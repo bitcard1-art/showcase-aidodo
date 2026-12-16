@@ -2096,7 +2096,7 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
 .ap-title{margin:0;font-size:clamp(19px,3.4vw,24px);font-weight:780;letter-spacing:-.035em;line-height:1.32}
 .ap-title em{font-style:normal;color:var(--green)}
 .ap-lead{margin:8px 0 0;font-size:13.2px;line-height:1.7;color:var(--ink-2)}
-.ap-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.ap-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
 @media (max-width:760px){.ap-grid{grid-template-columns:1fr}}
 
 .ap-form{display:flex;flex-direction:column;gap:11px;min-width:0}
@@ -2133,22 +2133,6 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
 .ap-msg.is-ok{color:#0F6B4F;font-weight:680}
 .ap-msg.is-err{color:#B4433A;font-weight:680}
 
-/* 담당 조직 카드 — 누구에게 연락되는지 */
-.ap-who{
-  padding:14px 15px;border:1px solid var(--green-line);border-radius:16px;
-  background:linear-gradient(180deg,#F6FBF8,#F1F8F4);min-width:0;
-}
-.apw-k{margin:0 0 5px;font-size:10.4px;font-weight:740;letter-spacing:.16em;color:var(--green)}
-.apw-org{display:block;font-size:14.4px;font-weight:760;letter-spacing:-.02em;color:var(--green-deep);line-height:1.4}
-.apw-line{margin:4px 0 0;font-size:12.6px;color:var(--ink-2);line-height:1.6}
-.apw-line b{font-weight:740;color:var(--ink)}
-.apw-list{margin:10px 0 0;display:flex;flex-direction:column;gap:5px}
-.apw-list li{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12.4px;line-height:1.55;min-width:0}
-.apw-list span{flex:0 0 auto;min-width:66px;color:var(--muted);font-weight:620;font-size:11.8px}
-.apw-list a{color:var(--green-deep);font-weight:680;overflow-wrap:anywhere;border-bottom:1px solid var(--green-line)}
-.apw-list a:hover{border-bottom-color:var(--green)}
-.apw-note{margin:10px 0 0;font-size:11.8px;line-height:1.65;color:var(--muted)}
-
 /* 접수 완료 — 폼 테두리를 초록으로 한 번 */
 .apply.is-sent{border-color:var(--green-line);box-shadow:0 0 0 3px rgba(14,91,82,.07),var(--shadow)}
 
@@ -2182,10 +2166,8 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
 /* 헤더(66px)가 신청란 제목을 가리지 않게 — 앵커·scrollIntoView 공통 */
 #apply{scroll-margin-top:78px}
 
-/* 모바일에서 담당 카드가 폼 아래로 내려가므로, 누구에게 연락되는지를 제목 아래 한 줄로 먼저 보여준다 */
-.ap-who-inline{
-  display:none;margin:10px 0 0;padding:9px 12px;border:1px solid var(--green-line);border-radius:11px;
-  background:var(--green-soft);color:var(--green-deep);font-size:12.2px;font-weight:620;line-height:1.55;
-  overflow-wrap:anywhere;
-}
-@media (max-width:760px){.ap-who-inline{display:block}}
+/* 담당 연락 한 줄 — 페이지 맨 뒤(푸터 마지막 줄)에만 */
+.foot-owner{margin-top:6px;word-break:keep-all;overflow-wrap:anywhere}
+.foot-owner a{white-space:nowrap}
+/* 모바일에서는 우하단 고객센터 버튼이 마지막 줄을 가지지 않게 여백을 둔다 */
+@media (max-width:760px){.foot-in{padding-bottom:92px}}
