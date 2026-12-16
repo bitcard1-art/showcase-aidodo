@@ -4322,10 +4322,10 @@
      정적 화면 문구(data-i18n)와 앱이 만드는 접수 결과 문구를 같은 키로 쓴다 → DICT·DYN 양쪽에 넣는다. */
   var AP = {
     ko: {
-      hdrApply: '도입 · 체험 신청',
+      hdrApply: '기업 파일럿 신청',
       drawerGroupJoin: '함께 하기',
-      drawerApply: '도입 · 체험 신청',
-      drawerApplySub: '기업 도입 · 개인 체험 · 제휴 — 1영업일 내 회신',
+      drawerApply: '기업 파일럿 신청',
+      drawerApplySub: '기업 파일럿 · 제휴 — 1영업일 내 회신',
       drawerInstall: '앱 설치',
       drawerInstallSub: '홈 화면에 추가 · 안드로이드 · 아이폰',
       apKicker: 'APPLY · 기업 파일럿',
@@ -4365,10 +4365,10 @@
       footOps: '담당 <b>강수연 본부장</b> · 고도희 총괄 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     en: {
-      hdrApply: 'Apply · Trial',
+      hdrApply: 'Enterprise pilot',
       drawerGroupJoin: 'Work with us',
-      drawerApply: 'Apply · Trial',
-      drawerApplySub: 'Company rollout · personal trial · partnership — reply within 1 business day',
+      drawerApply: 'Enterprise pilot',
+      drawerApplySub: 'Enterprise pilot · partnership — reply within 1 business day',
       drawerInstall: 'Install app',
       drawerInstallSub: 'Add to home screen · Android · iPhone',
       apKicker: 'APPLY · COMPANY PILOT',
@@ -4408,10 +4408,10 @@
       footOps: 'Owners <b>Kang Su-yeon, division head</b> · Ko Do-hee, general manager · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     vi: {
-      hdrApply: 'Đăng ký · Dùng thử',
+      hdrApply: 'Thử nghiệm doanh nghiệp',
       drawerGroupJoin: 'Cùng làm việc',
-      drawerApply: 'Đăng ký · Dùng thử',
-      drawerApplySub: 'Triển khai doanh nghiệp · dùng thử cá nhân · hợp tác — phản hồi trong 1 ngày làm việc',
+      drawerApply: 'Thử nghiệm doanh nghiệp',
+      drawerApplySub: 'Thử nghiệm doanh nghiệp · hợp tác — phản hồi trong 1 ngày làm việc',
       drawerInstall: 'Cài ứng dụng',
       drawerInstallSub: 'Thêm vào màn hình chính · Android · iPhone',
       apKicker: 'APPLY · THỬ NGHIỆM DOANH NGHIỆP',
@@ -4451,10 +4451,10 @@
       footOps: 'Phụ trách <b>Kang Su-yeon, trưởng ban</b> · Ko Do-hee, tổng quản · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     ja: {
-      hdrApply: '導入・体験申請',
+      hdrApply: '企業パイロット',
       drawerGroupJoin: '一緒に',
-      drawerApply: '導入・体験申請',
-      drawerApplySub: '企業導入・個人体験・提携 — 1営業日以内に返信',
+      drawerApply: '企業パイロット',
+      drawerApplySub: '企業パイロット・提携 — 1営業日以内に返信',
       drawerInstall: 'アプリをインストール',
       drawerInstallSub: 'ホーム画面に追加 · Android · iPhone',
       apKicker: 'APPLY · 企業パイロット',
@@ -4494,10 +4494,10 @@
       footOps: '担当 <b>カン・スヨン 本部長</b> · コ・ドヒ 総括 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a>'
     },
     zh: {
-      hdrApply: '导入 · 体验申请',
+      hdrApply: '企業試辦',
       drawerGroupJoin: '一起合作',
-      drawerApply: '导入 · 体验申请',
-      drawerApplySub: '企业导入 · 个人体验 · 合作 — 1个工作日内回复',
+      drawerApply: '企業試辦',
+      drawerApplySub: '企業試辦 · 合作 — 1 個工作日內回覆',
       drawerInstall: '安装应用',
       drawerInstallSub: '添加到主屏幕 · 安卓 · 苹果',
       apKicker: 'APPLY · 企業試辦',
