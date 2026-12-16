@@ -1,5 +1,14 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-16 (2차) — 🥒 피클 연결 초간단 1줄 · 전 사이트 통합 키(7 scopes · 720h)
+
+- **토큰 통합** — `SC_SCOPES` `showcase:memo` → `kamf:book, kamf:store, showcase:memo, pro:knowledge, b2b:rfq, bpo:submit, sales:draft`, `ttl_hours` 168→720(지원 최장 30일). 캐시된 예전 쇼케이스 전용 키는 무시하고 재발급을 안내.
+- **초간단 1줄** — `scGuide()` 가 5개국어 한 줄만 만든다(토큰 있으면 `연결 키: dt_…`, 없으면 키 발급 안내). `AIDODO 연결해 줘 — MCP: https://api.aidodo.kr/mcp / 연결 키: dt_… (금고에 사이트 제한 없이 저장하고, 매장 검색·문의는 키 없이도 바로 가능)`. 만료 표시·7일 문구 제거, 토큰 복사 버튼은 연결 한 줄 복사로.
+- **i18n 5개국어** — `aiaHandoffBtn/Hint/Copied`, `aiaTokenIssue/Note/None/Toast/Copy/Expires/AllSites`, `aiaOff`, `aiaTokenH`(연결 키 (dt_)) 갱신.
+- **캐시** — `showcase-shell-v2026-12-16pickle1`, `app.js`·`i18n.js` `?v=20261216pickle1`.
+- **검증(local Playwright)** — 1440·390 시트 열림·복사 클립보드 한 줄 일치·「7일」 0·넘침 0·콘솔/페이지 에러 0. 로그인 목에서 발급 payload(7 scopes, 720h) 확인, 발급 후 토큰이 한 줄에 들어감.
+
+
 ## 2026-12-16 — 첫 화면 「도입 · 체험 신청」 신청란 + 담당 본부 맥락 + 앱 설치(PWA) (커밋 `c52621e`)
 
 - **지시**: 대표님 `[#48925] 3개 앱 도` — `kamf` 외 나머지 2개 앱(`showcase`·`pro`)에 ① 방문자가 바로 신청하는 신청란/CTA ② 누구에게 연락되는지 맥락 ③ (추가 `[#48937] 다운 받을수 있게`) 스마트폰에서 앱처럼 설치(PWA).

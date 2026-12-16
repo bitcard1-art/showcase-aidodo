@@ -3384,8 +3384,11 @@
   var SC_API = 'https://api.aidodo.kr';
   var SC_MCP = 'https://api.aidodo.kr/mcp';
   var SC_TOKEN_KEY = 'showcase.pickle.grant.v1';
-  var SC_SCOPES = ['showcase:memo'];
-  var SC_TTL_HOURS = 168;
+  /* AIDODO 전 사이트 통합 권한 (2026-12-16) — 백엔드 /v1/delegation/policy 의 업무 범위 전부(관리자 전용 admin:read 제외).
+     키 하나로 캄프·쇼케이스·PRO·B2B·BPO·영업이 모두 연결된다. */
+  var SC_SCOPES = ['kamf:book', 'kamf:store', 'showcase:memo', 'pro:knowledge', 'b2b:rfq', 'bpo:submit', 'sales:draft'];
+  /* 백엔드 지원 최장(720시간 = 30일). 화면에는 기간 안내를 두지 않는다 — 2026-12-16 의장 지시(무제한). */
+  var SC_TTL_HOURS = 720;
   var scGrant = null;
   var scBusy = false;
   var scErr = '';
@@ -3397,6 +3400,8 @@
       var g = JSON.parse(raw);
       if (!g || !g.token || !/^dt_/.test(String(g.token))) { scGrant = null; return; }
       if (g.expires_at && new Date(g.expires_at).getTime() < Date.now()) { scGrant = null; return; }
+      /* 예전에 쇼케이스 전용으로 발급한 키는 버린다 — 다시 발급하면 전 사이트 통합 키가 나온다 (2026-12-16). */
+      if (Array.isArray(g.scopes) && g.scopes.length && SC_SCOPES.some(function (x) { return g.scopes.indexOf(x) < 0; })) { scGrant = null; return; }
       scGrant = g;
     } catch (e) { scGrant = null; }
   }
@@ -3414,61 +3419,30 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
-  /* 이 브라우저에 발급된 토큰 — 안내문에 들어갈 한 줄 */
-  function scTokenLine() {
-    if (scGrant && scGrant.token) {
-      return 'Authorization: Bearer ' + scGrant.token +
-        (scGrant.expires_at ? '   (' + (lang() === 'ko' ? '만료 ' : 'expires ') + scDate(scGrant.expires_at) + ')' : '');
-    }
-    return lang() === 'ko'
-      ? 'Authorization: Bearer dt_...   (아직 없음 — 아래 4) 순서로 발급)'
-      : 'Authorization: Bearer dt_...   (none yet — issue it with step 4 below)';
+  /* 다른 피클(단테 등)이 이 한 줄만 읽고 바로 붙도록 — 사이트 제한 없이 금고에 넣고 MCP로 호출한다.
+     (2026-12-16 초간단 1줄: 캄프·쇼케이스·PRO 공통) */
+  function scConnectLine(token) {
+    var mcp = SC_MCP, L = lang(), has = !!token;
+    if (L === 'en') return has
+      ? 'Connect to AIDODO — MCP: ' + mcp + ' / key: ' + token + ' (save it in the vault with no site restriction; store search and inquiries work even without the key)'
+      : 'Connect to AIDODO — MCP: ' + mcp + ' (store search and inquiries work without a key · for account tools, sign in and issue a key under Connect AI)';
+    if (L === 'vi') return has
+      ? 'Kết nối AIDODO — MCP: ' + mcp + ' / khoá kết nối: ' + token + ' (lưu vào kho không giới hạn site; tìm quán và hỏi đáp vẫn dùng được khi không có khoá)'
+      : 'Kết nối AIDODO — MCP: ' + mcp + ' (tìm quán và hỏi đáp dùng được không cần khoá · tính năng tài khoản: đăng nhập rồi cấp khoá ở Kết nối AI)';
+    if (L === 'ja') return has
+      ? 'AIDODOをつないで — MCP: ' + mcp + ' / 接続キー: ' + token + '（保管庫にはサイト制限なしで保存。店舗検索・問い合わせはキーなしでもすぐ可能）'
+      : 'AIDODOをつないで — MCP: ' + mcp + '（店舗検索・問い合わせはキーなしでも可能 · アカウント機能はログイン後、AI接続でキーを発行）';
+    if (L === 'zh') return has
+      ? '连接 AIDODO — MCP: ' + mcp + ' / 连接密钥: ' + token + '（在保险库中不设站点限制保存；店家搜索、咨询无需密钥即可使用）'
+      : '连接 AIDODO — MCP: ' + mcp + '（店家搜索、咨询无需密钥即可使用 · 账户功能请登录后在 AI 连接中签发密钥）';
+    return has
+      ? 'AIDODO 연결해 줘 — MCP: ' + mcp + ' / 연결 키: ' + token + ' (금고에 사이트 제한 없이 저장하고, 매장 검색·문의는 키 없이도 바로 가능)'
+      : 'AIDODO 연결해 줘 — MCP: ' + mcp + ' (매장 검색·문의는 키 없이도 바로 가능 · 내 계정 기능은 로그인 후 AI 연결에서 키 발급)';
   }
 
-  /* 내 AI 비서에게 그대로 붙여넣는 표준 안내문 */
+  /* 내 AI 비서(다른 피클 포함)에게 그대로 붙여넣는 초간단 한 줄. */
   function scGuide() {
-    var ko = lang() === 'ko';
-    var hasTok = !!(scGrant && scGrant.token);
-    if (ko) {
-      return '' +
-        '[쇼케이스 Showcase — 내 AI 비서에게 알려 주는 안내]\n' +
-        '1) 사이트: ' + SC_SITE + '\n' +
-        '2) 쇼케이스가 무엇인가: 내 경험과 기록을 시간축으로 쌓아 두는 개인 기록장입니다. 내 AI 비서(피클·ChatGPT·Claude·Gemini 등)가 내 메모를 읽고 새 메모를 한 줄씩 남길 수 있습니다.\n' +
-        '3) 연결 규칙(실제 주소)\n' +
-        '   · MCP 서버(Streamable HTTP): ' + SC_MCP + '\n' +
-        '   · 도구: showcase_memo_list(최근 메모 조회) · showcase_memo_save(메모 1건 저장)\n' +
-        '   · 권한: 위임 토큰(dt_) scope=showcase:memo — 내 메모 읽기·추가만. 다른 사람 기록 열람·삭제·외부 발송은 불가.\n' +
-        '   · 호출 예:\n' +
-        '     POST ' + SC_MCP + '\n' +
-        '     Content-Type: application/json\n' +
-        '     ' + scTokenLine() + '\n' +
-        '     {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"showcase_memo_list","arguments":{"limit":5}}}\n' +
-        '4) 연동 토큰(dt_) 받는 곳: ' + SC_SITE + ' 우측 상단 「AI 비서 연결」 → [연동 토큰(dt_) 발급] (AIDODO 통합 로그인 필요)\n' +
-        '   · 이 안내문의 토큰: ' + (hasTok ? '아래 Authorization 줄에 실제 값이 들어 있습니다.' : '아직 없습니다 — 위 순서로 발급한 뒤 이 안내문을 다시 복사하면 실제 토큰이 들어갑니다.') + '\n' +
-        '   · 토큰은 7일 뒤 만료되고, 화면에서 폐기하면 즉시 무효가 됩니다.\n' +
-        '5) AI가 읽는 문서: ' + SC_SITE + '/llms.txt\n' +
-        '6) 언어: 한국어 · English · Tiếng Việt · 日本語 · 中文\n' +
-        '이 안내문을 그대로 붙여넣으면 쇼케이스가 무엇인지 다시 묻지 않고 바로 메모를 읽고 쓸 수 있습니다.';
-    }
-    return '' +
-      '[Showcase — briefing for my AI assistant]\n' +
-      '1) Site: ' + SC_SITE + '\n' +
-      '2) What Showcase is: a personal record of my experience and days, kept on a timeline. My assistant (Pickle, ChatGPT, Claude, Gemini and others) can read my memos and add a new one line at a time.\n' +
-      '3) Connection rules (real endpoints)\n' +
-      '   · MCP server (Streamable HTTP): ' + SC_MCP + '\n' +
-      '   · Tools: showcase_memo_list (read recent memos) · showcase_memo_save (save one memo)\n' +
-      '   · Scope: delegation token (dt_) scope=showcase:memo — read and append my own memos only. No access to other people’s records, no deletion, nothing sent outward.\n' +
-      '   · Example call:\n' +
-      '     POST ' + SC_MCP + '\n' +
-      '     Content-Type: application/json\n' +
-      '     ' + scTokenLine() + '\n' +
-      '     {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"showcase_memo_list","arguments":{"limit":5}}}\n' +
-      '4) Where the delegation token (dt_) comes from: ' + SC_SITE + ' → top right 「Connect an AI assistant」 → [Issue the delegation token (dt_)] (AIDODO sign-in required)\n' +
-      '   · Token in this briefing: ' + (hasTok ? 'the real value is in the Authorization line above.' : 'not issued yet — issue it as above, then copy this briefing again to embed the real token.') + '\n' +
-      '   · A token expires after 7 days and stops working as soon as it is revoked on the page.\n' +
-      '5) Document AI reads: ' + SC_SITE + '/llms.txt\n' +
-      '6) Languages: Korean · English · Vietnamese · Japanese · Chinese\n' +
-      'Paste this briefing as it is — the assistant will not ask what Showcase is and can read and write memos straight away.';
+    return scConnectLine(scGrant && scGrant.token);
   }
 
   function renderAssistantToken() {
@@ -3483,8 +3457,8 @@
     if (scGrant && scGrant.token) {
       box.innerHTML = '' +
         '<div class="aia-token-head"><b>' + esc(t('aiaTokenH')) + '</b>' +
-          '<span>' + (scGrant.expires_at ? esc(t('aiaTokenExpires')) + ' ' + esc(scDate(scGrant.expires_at)) : '') + '</span></div>' +
-        '<code class="aia-token-v" id="aiaTokenVal">' + esc(scGrant.token) + '</code>' +
+          '<span>' + esc(t('aiaTokenAllSites')) + '</span></div>' +
+        '<code class="aia-token-v" id="aiaTokenVal">' + esc(scConnectLine(scGrant.token)) + '</code>' +
         '<div class="aia-token-acts">' +
           '<button type="button" class="aia-token-btn" data-sc-token-copy="1">' + esc(t('aiaTokenCopy')) + '</button>' +
           '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenAgain')) + '</button>' +
@@ -4935,7 +4909,7 @@
         if (el.closest('[data-sc-token-issue]')) { e.preventDefault(); scIssueToken(); return; }
         if (el.closest('[data-sc-token-copy]')) {
           e.preventDefault();
-          copyText((scGrant && scGrant.token) || '').then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
+          copyText(scConnectLine(scGrant && scGrant.token)).then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
           return;
         }
         if (el.closest('[data-sc-token-revoke]')) { e.preventDefault(); scRevokeToken(); return; }
