@@ -3072,8 +3072,10 @@
     var chip = $('#futureChip');
     if (!chip) return;
     var tx = $('#futureChipTx');
+    var est = $('#futureEst');
     var has = memos.length > 0 || ppr.length > 0;
     chip.hidden = false;
+    if (est) est.hidden = !has;
     if (!tx) return;
     if (!has) { tx.textContent = t('futChipStart'); return; }
     var m = futValue(futInputs());

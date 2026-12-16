@@ -1980,6 +1980,16 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
 .fut-chip .fc-gem{font-size:13px;line-height:1}
 .fut-chip .fc-tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fut-chip .fc-go{width:13px;height:13px;flex:0 0 auto;color:#9CB3AC}
+.fut-est{margin:6px 0 0;font-size:11.2px;line-height:1.5;color:#7A8798;}
+/* 경험 메모 → PANC → PRO 입구 */
+.path-strip{margin:16px 0 0;padding:13px 15px;border:1.5px solid #DCE6F3;border-left:3px solid #1D4ED8;border-radius:12px;background:#F7FAFF;}
+.ps-k{margin:0;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#1D4ED8;}
+.ps-t{margin:4px 0 0;font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:#0F172A;word-break:keep-all;}
+.ps-d{margin:4px 0 0;font-size:12px;line-height:1.6;color:#4A5A72;word-break:keep-all;}
+.ps-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;}
+.ps-acts a{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border:1px solid #C9D7E8;border-radius:999px;background:#fff;color:#1D4ED8;font-size:12px;font-weight:750;text-decoration:none;}
+.ps-acts a.is-go{background:#1D4ED8;border-color:#1D4ED8;color:#fff;}
+@media (max-width:560px){.path-strip{padding:11px 12px;} .ps-t{font-size:13.5px;} .ps-d{font-size:11.2px;} .ps-acts a{font-size:11.2px;padding:6px 10px;}}
 
 .fut-head{margin-bottom:clamp(18px,3vw,28px)}
 .fut-head h2{letter-spacing:-.035em}
