@@ -247,3 +247,29 @@
 - 라이브 검증(Playwright 1440×900 · 390×844): 위젯 노출·전담 에이전트 인사말·콘솔 에러 0·페이지 오류 0·가로 넘침 0px(`scrollWidth == innerWidth`).
 - `sw.js` 캐시 이름 갱신(셸 캐시에 `/index.html` 포함).
 - 스크린샷: `work/cs-aidodo/.qa/embed8/showcase-*.png`
+
+## 2026-12-16 — 담당 연락을 신청란에서 빼고 페이지 맨 뒤 한 줄로 (심플)
+
+- 사용자 지시 「담당자는 심플하게 맨뒤로 배치」 반영. `#apply` 신청란에서 담당 안내 2종(`.ap-who-inline` 제목 아래 한 줄 · `aside.ap-who` 담당 카드)을 제거하고, 폼만 남겼다(`.ap-grid` 단일 열).
+- 푸터 **마지막 줄**에 한 줄: `담당 강수연 본부장 · 고도희 총괄 · godori@aidodo.kr · 02-1544-7668` (`.foot-owner`, 5개국어 `footOps` 키 갱신, 사업자 정보 줄에서 중복된 전화·메일 제거).
+- 모바일에서 우하단 「AI 상담」 버튼이 마지막 줄을 가리지 않게 `.foot-in` 아래 여백 92px, 전화·메일은 줄바꿈 금지(`white-space:nowrap`).
+- 검증(라이브 https://showcase.aidodo.kr, Playwright 1440×900 · 390×844, `?lang=ko`·`en`·`ja`): 가로 넘침 **0px**(`scrollWidth == innerWidth`), 콘솔 에러 **0**, 페이지 오류 **0**, 담당 줄이 푸터 최하단·신청란 내 담당 문구 0건.
+- 커밋 `169bde3` (main). 자산 `?v=20261216owner4`, `sw.js` `showcase-shell-v2026-12-16owner4`.
+- 스크린샷: `downloads/showcase-clean-390.png`, `downloads/showcase-apply-390.png`.
+
+## 2026-12-16 — 정산 비율 정식 기준 명시 (전문가 60% : 플랫폼 40%)
+
+- 사용자 확정: **전문가 60% : 플랫폼 40%**. 「어떻게 돈이 되나?」(`#view-money`) 첫 화면에 `.fee-split` 카드 — `정산 비율 · 정식 기준` / `전문가 60% : 플랫폼 40%` / `아래 비용은 플랫폼 40%에 전액 포함됩니다` + 4항목(AI 분신 24시간 응대 · 5개국어 번역 · PG 결제망 수수료 · 고객 트래픽 유치 비용) + `현재는 무료 체험 기간이며, 위 60:40 비율은 정식 오픈 시 적용됩니다.`
+- `#settle` 정산 카드의 `플랫폼 수수료(기본 15%)` 문구를 `전문가 60% : 플랫폼 40%`로 교체. `llms.txt`에도 같은 비율·포함 내역 한 줄 추가.
+- 5개국어 사전(`assets/lang/{en,ja,vi,zh}.js`)에 신규 문구 10키 추가 — 한국어 원문 노드와 1:1 대응.
+- 검증(라이브 https://pro.aidodo.kr, 1440×900 · 390×844, ko/en/ja/vi/zh): 5개 언어 모두 카드 문구 정상, 가로 넘침 **0px**, 콘솔 에러 **0**, 페이지 오류 **0**.
+- 커밋 `39dbbfe`. 자산 `assets/i18n.js?v=20261216fee5`, `assets/lang/*.js?v=20261216fee5`, `sw.js` `aidodo-pro-v25-20261216fee5`.
+- 스크린샷: `downloads/pro-fee-6040-ko-1440.png`, `downloads/pro-fee-6040-ko-390.png`, `downloads/pro-fee-6040-en-1440.png`, `downloads/pro-fee-6040-en-390.png`.
+
+## 2026-12-16 — 담당 연락을 신청란에서 빼고 페이지 맨 뒤 한 줄로 (심플)
+
+- `#join-apply` 신청란에서 `.ja-who-inline`·`aside.ja-who` 담당 카드를 제거하고 폼만 남김(`.ja-card` 단일 열).
+- 푸터 **마지막 줄**(사업자 정보 아래)에 한 줄: `담당 정하영 본부장 · 고도희 총괄 · godori@aidodo.kr · 02-1544-7668` — 5개국어 사전(`en/ja/vi/zh`)에 `담당 정하영 본부장 · 고도희 총괄` 키 추가, 모바일에서 우하단 「AI 상담」 버튼과 겹치지 않게 `.foot-slim` 아래 여백 92px.
+- 검증(라이브, 1440×900 · 390×844, ko/en/ja): 가로 넘침 **0px**, 콘솔 에러 **0**, 페이지 오류 **0**, 담당 줄이 푸터 최하단.
+- 커밋 `31cec2c` (main). 자산 `?v=20261216owner4`, `sw.js` `aidodo-pro-v24-20261216owner4`.
+- 스크린샷: `downloads/pro-clean-390.png`, `downloads/pro-apply-390.png`.
