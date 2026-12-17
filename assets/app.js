@@ -630,6 +630,8 @@
       syncState.email = (s.user && s.user.email) || '';
       syncState.error = '';
       sessionKnown = true;
+      /* 로그인 확인 즉시 연결 키를 조용히 준비 — 사용자는 '발급' 버튼을 누를 일이 없다 (2026-12-17). */
+      scAutoIssue();
       syncBar(t('syncing'), 'sync');
       return flushQueue()
         .then(function () { return pull(0); })
@@ -3287,6 +3289,7 @@
   var aiaBtn = $('#aiAssistantBtn');
   var aiaCloseBtn = $('#aiaClose');
   var aiaTestBtn = $('#aiaTest');
+  var aiaOneClickBtn = $('#aiaOneClick');
   var aiaLast = null;
 
   function aiaClock(ts) {
@@ -3309,37 +3312,53 @@
       '<button type="button" class="aia-res-go" data-aia-go="1">' + esc(t('aiaSee')) + ' →</button>';
   }
 
-  function renderAssistant() {
-    if (!aiaEl) return;
+  function renderConnect() {
     var st = $('#aiaState');
     var stx = $('#aiaStateTx');
     var acct = $('#aiaAcct');
+    var one = $('#aiaOneClick');
+    var oneTx = $('#aiaOneClickTx');
+    var hint = $('#aiaOneClickHint');
+    var adv = $('#aiaAdv');
     var member = isMember();
-    if (st) st.setAttribute('data-state', member ? 'on' : 'off');
-    if (stx) stx.textContent = t(member ? 'aiaOn' : 'aiaOff');
-    if (acct) {
-      if (member && syncState.email) {
-        acct.textContent = t('aiaAcctMember', { email: syncState.email });
-      } else if (member) {
-        acct.textContent = t('aiaSavedSync');
-      } else {
-        acct.innerHTML = '<span>' + esc(t('aiaAcctGuest')) + '</span> <a class="aia-login" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener">' + esc(t('aiaLogin')) + '</a>';
-      }
+    var ready = member && !!(scGrant && scGrant.token);
+    var state = !member ? 'guest' : (ready ? 'on' : (scErr ? 'fail' : 'busy'));
+    /* ① 로그인만 되면 바로 「● 연결 준비 완료」 — 발급 단계는 화면에서 사라졌다 (2026-12-17). */
+    if (st) st.setAttribute('data-state', state);
+    if (stx) stx.textContent = t(state === 'on' ? 'aiaReadyOn' : state === 'busy' ? 'aiaReadyBusy' : state === 'fail' ? 'aiaReadyFail' : 'aiaReadyGuest');
+    if (one) {
+      one.setAttribute('data-state', member ? 'copy' : 'login');
+      one.disabled = !!(member && scBusy && !ready);
     }
+    if (oneTx) oneTx.textContent = t(member ? 'aiaOneClick' : 'aiaLoginCta');
+    if (hint) hint.textContent = t(member ? 'aiaOneClickHint' : 'aiaLoginHint');
+    /* 비로그인 화면에는 발급·폐기 이야기가 나오지 않게 — 버튼 하나만 남긴다. */
+    if (adv) adv.hidden = !member;
+    if (acct) {
+      acct.textContent = member
+        ? (syncState.email ? t('aiaAcctMember', { email: syncState.email }) : '')
+        : t('aiaAcctGuest');
+    }
+  }
+
+  function renderAssistant() {
+    if (!aiaEl) return;
+    renderConnect();
     renderAssistantResult();
     renderAssistantToken();
+    scAutoIssue();
   }
 
   function openAssistant() {
     if (!aiaEl) return;
     closeDrawer();
     renderAssistant();
-    if (!aiaEl.hidden) { if (aiaTestBtn) { try { aiaTestBtn.focus(); } catch (e) {} } return; }
+    if (!aiaEl.hidden) { if (aiaOneClickBtn) { try { aiaOneClickBtn.focus(); } catch (e) {} } return; }
     aiaEl.hidden = false;
     document.body.classList.add('day-modal-open');
     void aiaEl.offsetWidth;
     aiaEl.classList.add('is-on');
-    var first = aiaCloseBtn || aiaTestBtn || aiaSheet;
+    var first = aiaCloseBtn || aiaOneClickBtn || aiaSheet;
     if (first) { try { first.focus({ preventScroll: true }); } catch (e) { try { first.focus(); } catch (e2) {} } }
   }
 
@@ -3406,6 +3425,8 @@
   var scGrant = null;
   var scBusy = false;
   var scErr = '';
+  /* 자동 발급은 화면을 여는 동안 한 번만 — 실패해도 같은 화면에서 다시 부르지 않는다(무한 루프 방지). */
+  var scAutoTried = false;
 
   function scGrantLoad() {
     try {
@@ -3459,42 +3480,43 @@
     return scConnectLine(scGrant && scGrant.token);
   }
 
+  /* 고급 — 키 재발급·폐기만 이 안쪽에 남긴다. 첫 화면은 큰 버튼 하나뿐이다. */
   function renderAssistantToken() {
     var box = $('#aiaToken');
     if (!box) return;
     if (!isMember()) {
-      box.hidden = false;
       box.innerHTML = '<p class="aia-token-note">' + esc(t('aiaTokenNone')) + '</p>';
       return;
     }
-    box.hidden = false;
-    if (scGrant && scGrant.token) {
-      box.innerHTML = '' +
-        '<div class="aia-token-head"><b>' + esc(t('aiaTokenH')) + '</b>' +
-          '<span>' + esc(t('aiaTokenAllSites')) + '</span></div>' +
-        '<code class="aia-token-v" id="aiaTokenVal">' + esc(scConnectLine(scGrant.token)) + '</code>' +
-        '<div class="aia-token-acts">' +
-          '<button type="button" class="aia-token-btn" data-sc-token-copy="1">' + esc(t('aiaTokenCopy')) + '</button>' +
-          '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenAgain')) + '</button>' +
-          '<button type="button" class="aia-token-btn is-ghost" data-sc-token-revoke="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenRevoke')) + '</button>' +
-        '</div>' +
-        '<p class="aia-token-note">' + esc(t('aiaTokenNote')) + '</p>';
-      return;
-    }
+    var has = !!(scGrant && scGrant.token);
     box.innerHTML = '' +
-      '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenIssue')) + '</button>' +
+      '<div class="aia-token-head"><b>' + esc(t('aiaTokenH')) + '</b><span>' + esc(t('aiaTokenAllSites')) + '</span></div>' +
+      '<div class="aia-token-acts">' +
+        '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t(has ? 'aiaTokenAgain' : 'aiaTokenIssue')) + '</button>' +
+        (has ? '<button type="button" class="aia-token-btn is-ghost" data-sc-token-revoke="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenRevoke')) + '</button>' : '') +
+      '</div>' +
       (scErr ? '<p class="aia-token-err">' + esc(scErr) + '</p>' : '') +
       '<p class="aia-token-note">' + esc(t('aiaTokenNote')) + '</p>';
   }
 
-  /* 발급 — SSO 쿠키가 그대로 실려야 하므로 credentials:'include' */
-  function scIssueToken() {
-    if (scBusy || !isMember()) return;
+  /* 로그인만 되면 키를 조용히 미리 발급한다 — 사용자가 '발급'을 누를 일이 없다 (2026-12-17). */
+  function scAutoIssue() {
+    if (scAutoTried || scBusy) return;
+    if (!isMember()) return;
+    if (scGrant && scGrant.token) return;
+    scAutoTried = true;
+    scIssueToken(true);
+  }
+
+  /* 발급 — SSO 쿠키가 그대로 실려야 하므로 credentials:'include'
+     silent=true 면 성공 토스트를 띄우지 않는다(자동 발급·원클릭 복사는 한 번만 알린다). */
+  function scIssueToken(silent) {
+    if (scBusy || !isMember()) return Promise.resolve(false);
     scBusy = true;
     scErr = '';
+    renderConnect();
     renderAssistantToken();
-    var done = function () { scBusy = false; renderAssistantToken(); };
-    fetch(SC_API + '/v1/delegation/tokens', {
+    return fetch(SC_API + '/v1/delegation/tokens', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', accept: 'application/json' },
@@ -3510,14 +3532,22 @@
         if (r.ok && d && d.token) {
           var g = d.grant || {};
           scGrantSave({ token: d.token, jti: g.jti || '', expires_at: g.expires_at || '', scopes: g.scopes || SC_SCOPES, at: Date.now() });
-          toast(t('aiaTokenToast'));
-        } else if (r.status === 401 || r.status === 403) {
+          if (!silent) toast(t('aiaTokenToast'));
+          return true;
+        }
+        if (r.status === 401 || r.status === 403) {
           scErr = t('aiaTokenFail');
         } else {
           scErr = (d && (d.message || d.error)) || t('aiaTokenFail');
         }
+        return false;
       });
-    }).catch(function () { scErr = t('aiaTokenFail'); }).then(done);
+    }).catch(function () { scErr = t('aiaTokenFail'); return false; }).then(function (ok) {
+      scBusy = false;
+      renderConnect();
+      renderAssistantToken();
+      return ok;
+    });
   }
 
   function scRevokeToken() {
@@ -3533,15 +3563,26 @@
       scGrantSave(null);
       scBusy = false;
       toast(t('aiaTokenRevoked'));
+      renderConnect();
       renderAssistantToken();
     });
   }
 
-  /* 한 번 누르면 표준 안내문이 클립보드로 — 실제 토큰이 있으면 그 값이 들어간다. */
-  function scHandoff() {
-    var text = scGuide();
-    if (!text) { toast(t('aiaHandoffEmpty')); return; }
-    copyText(text).then(function (ok) { toast(ok ? t('aiaHandoffCopied') : t('aiaCopyFail')); });
+  /* 원클릭 — 누르면 연결 한 줄이 클립보드로. 로그인 전이면 로그인 화면으로 이어진다. */
+  function scOneClick() {
+    if (!isMember()) {
+      /* 로그인하고 돌아오면 자동 발급이 돌아 큰 버튼이 바로 '복사'로 바뀐다. */
+      var back = location.origin + location.pathname + location.search;
+      location.href = 'https://cloud.aidodo.kr/account/?next=' + encodeURIComponent(back);
+      return;
+    }
+    var copy = function () {
+      copyText(scGuide()).then(function (ok) { toast(ok ? t('aiaOneClickToast') : t('aiaCopyFail')); });
+    };
+    if (scGrant && scGrant.token) { copy(); return; }
+    scIssueToken(true).then(function (ok) {
+      if (ok) copy(); else toast(t('aiaReadyFail'));
+    });
   }
 
   /* ─────────── memo input ─────────── */
@@ -4837,7 +4878,7 @@
     });
     var syncBtn = $('#syncNow');
     if (syncBtn) syncBtn.addEventListener('click', function () { startSync(true); });
-    document.addEventListener('showcase:lang', function () { setSyncStateUI(); refreshSyncBar(); });
+    document.addEventListener('showcase:lang', function () { setSyncStateUI(); refreshSyncBar(); renderAssistant(); });
     $$('input[name="pkind"]').forEach(function (r) { r.addEventListener('change', syncKindFields); });
 
     /* 필수 기본정보 3종 — 저장·입력 표시 */
@@ -4927,8 +4968,8 @@
         copyText(b.getAttribute('data-aia-copy') || '').then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
       });
     });
-    var aiaHandoffBtn = $('#aiaHandoff');
-    if (aiaHandoffBtn) aiaHandoffBtn.addEventListener('click', scHandoff);
+    var aiaOneClickEl = $('#aiaOneClick');
+    if (aiaOneClickEl) aiaOneClickEl.addEventListener('click', scOneClick);
     if (aiaEl) {
       aiaEl.addEventListener('click', function (e) {
         var el = e.target && e.target.closest ? e.target : null;

@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261217clean1">
+<link rel="stylesheet" href="assets/styles.css?v=20261217easy1">
 
 <script type="application/ld+json">
 {
@@ -1095,33 +1095,42 @@
         <span class="aia-badge" data-i18n="aiaBadge">기본 연동</span>
       </div>
 
-      <p class="aia-state" id="aiaState" data-state="off"><i class="aia-dot" aria-hidden="true"></i><span id="aiaStateTx">연결 확인 중</span></p>
-      <p class="aia-acct" id="aiaAcct"></p>
+      <!-- 원클릭 연결 (2026-12-17) — 로그인하면 연결 키까지 자동으로 준비되고, 큰 버튼 하나만 누르면 한 줄이 복사된다.
+           발급·재발급·폐기는 접이식 「고급」 안쪽으로 숨겨 첫 화면에는 버튼 하나만 보이게 한다. -->
+      <div class="aia-connect" id="aiaConnect">
+        <p class="aia-state" id="aiaState" data-state="busy"><i class="aia-dot" aria-hidden="true"></i><span id="aiaStateTx">연결 준비 중…</span></p>
+        <p class="aia-acct" id="aiaAcct"></p>
 
-      <b class="aia-ex-h" data-i18n="aiaExH">이렇게 말해 보세요</b>
-      <div class="aia-ex">
-        <button type="button" class="aia-chip" data-aia-ex="1"><span aria-hidden="true">💬</span><span data-i18n="aiaEx1">“오늘 회의 내용 쇼케이스에 저장해 줘”</span></button>
-        <button type="button" class="aia-chip" data-aia-ex="2"><span aria-hidden="true">💬</span><span data-i18n="aiaEx2">“쇼케이스 중요 메모(핀) 요약해 줘”</span></button>
-        <button type="button" class="aia-chip" data-aia-ex="3"><span aria-hidden="true">💬</span><span data-i18n="aiaEx3">“쇼케이스에 남긴 할 일 목록 보여줘”</span></button>
-      </div>
-
-      <button type="button" class="aia-test" id="aiaTest">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-        <span data-i18n="aiaTestBtn">피클 연동 테스트 · 메모 1건 기록</span>
-      </button>
-      <p class="aia-hint" data-i18n="aiaTestHint">누르면 테스트 메모가 1건 기록됩니다. 필요 없으면 목록에서 지우면 됩니다.</p>
-
-      <div class="aia-res" id="aiaResult" hidden></div>
-
-      <!-- 「내 AI 비서에게 바로 알려주기」 — 한 번 누르면 표준 안내문이 복사된다 -->
-      <div class="aia-handoff">
-        <button type="button" class="aia-handoff-btn" id="aiaHandoff">
-          <span aria-hidden="true">🥒</span>
-          <span data-i18n="aiaHandoffBtn">연결 한 줄 복사 · 내 피클에 붙여넣기</span>
+        <button type="button" class="aia-big" id="aiaOneClick">
+          <span class="aia-big-ic" aria-hidden="true">🥒</span>
+          <span id="aiaOneClickTx" data-i18n="aiaOneClick">피클 연결 한 줄 복사 (붙여넣기만 하세요)</span>
         </button>
-        <p class="aia-hint" data-i18n="aiaHandoffHint">한 줄만 복사해 피클·ChatGPT 대화에 붙여넣으면 바로 연결됩니다. 로그인하면 연결 키까지 함께 들어갑니다.</p>
-        <div class="aia-token" id="aiaToken" hidden></div>
+        <p class="aia-hint" id="aiaOneClickHint" data-i18n="aiaOneClickHint">한 번 누르면 한 줄이 복사됩니다 — 피클 채팅창에 붙여넣기만 하세요.</p>
+
+        <details class="aia-more aia-adv" id="aiaAdv">
+          <summary data-i18n="aiaAdv">고급 — 연결 키 재발급 · 폐기</summary>
+          <div class="aia-token" id="aiaToken"></div>
+        </details>
       </div>
+
+      <!-- 이렇게 말해 보기 · 연동 테스트 — 첫 화면을 가리지 않도록 접어 둔다 -->
+      <details class="aia-more aia-try" id="aiaTryMore">
+        <summary data-i18n="aiaTry">이렇게 말해 보기 · 연동 테스트</summary>
+        <b class="aia-ex-h" data-i18n="aiaExH">이렇게 말해 보세요</b>
+        <div class="aia-ex">
+          <button type="button" class="aia-chip" data-aia-ex="1"><span aria-hidden="true">💬</span><span data-i18n="aiaEx1">“오늘 회의 내용 쇼케이스에 저장해 줘”</span></button>
+          <button type="button" class="aia-chip" data-aia-ex="2"><span aria-hidden="true">💬</span><span data-i18n="aiaEx2">“쇼케이스 중요 메모(핀) 요약해 줘”</span></button>
+          <button type="button" class="aia-chip" data-aia-ex="3"><span aria-hidden="true">💬</span><span data-i18n="aiaEx3">“쇼케이스에 남긴 할 일 목록 보여줘”</span></button>
+        </div>
+
+        <button type="button" class="aia-test" id="aiaTest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span data-i18n="aiaTestBtn">피클 연동 테스트 · 메모 1건 기록</span>
+        </button>
+        <p class="aia-hint" data-i18n="aiaTestHint">누르면 테스트 메모가 1건 기록됩니다. 필요 없으면 목록에서 지우면 됩니다.</p>
+
+        <div class="aia-res" id="aiaResult" hidden></div>
+      </details>
     </section>
 
     <section class="aia-others">
@@ -1175,9 +1184,9 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261217clean1"></script>
+<script src="assets/i18n.js?v=20261217easy1"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261217clean1"></script>
+<script src="assets/app.js?v=20261217easy1"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════
    2026-12-16 · 도입·체험 신청 + 앱 설치(PWA)
