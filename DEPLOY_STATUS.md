@@ -1,5 +1,23 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-17 — ♻️ RSI 7단계 연결: 내 일기 분류 고치기(카테고리 변경) + 「나의 미래자산」 분류 학습 수치 · 캐시 `rsi7a`
+
+- **배경**: 백엔드(`b2b-aidodo-api` 커밋 `ade3e64`)에 이미 라이브인 일기 분류 수정 학습 API 를 프론트에 연결했다. 백엔드는 **읽기만** 하고 고치지 않았다(`src/showcaseLearningApi.js`·`src/showcase.js` 확인).
+- **학습이 붙는 지점을 코드로 확인**: 회원 경로에는 '수정 관측' 엔드포인트가 따로 없다. `PATCH /v1/showcase/entries/:localId` 본문의 `meta.category` 가 확정값이고, 서버 `recordCategoryCorrection()` 이 이전 예측(`meta.learned`)과 비교해 다를 때만 `observeClassification()` 으로 원장에 수정을 남긴다(예측과 같으면 기록 없음). 그래서 화면은 **저장된 분류(meta.category)만** 보낸다.
+- **수정 — `assets/app.js`**
+  1. **분류 배지**: 기록 줄의 분류(자동 분류) 옆에 ✎ 힌트, 사용자가 고친 분류는 진한 색 + 초록 점(`.mcat.is-conf`).
+  2. **분류 고치기 UI**: 펼친 줄의 동작 줄에 `분류 고치기`(aria-expanded) → 8범주 칩(`health·pet·work·family·money·travel·thought·daily`, 서버 `CATEGORIES` 와 같은 순서). 현재 분류는 `aria-pressed` 로 선택 표시.
+  3. **한 번에 반영**: 고르면 ① 배지·목록 ② 첫 화면 칩과 「나의 미래자산」 ③ 달력 하루 카드 배지가 그 자리에서 갱신되고, 로그인 상태면 `PATCH /v1/showcase/entries/:id { meta.category }` 로 서버 학습에 넘긴다. 실패하면 큐에 넣고 `서버 저장은 다음 동기화에서 다시 시도합니다` 로 사실대로 알린다.
+  4. **학습 판독**: 고친 직후 `POST /v1/showcase/learning/classify`(이 문장을 지금 AI가 어디로 읽는지)와 `POST /v1/showcase/learning/value`(`record:false`, 학습 보정이 적용된 가치)를 다시 읽어 「나의 미래자산」 **분류 학습** 칸에 `확정한 분류 N건` · `AI가 읽는 분류 xx% · 가족 · 학습 반영` · `「문장」 → 가족 학습 반영 추정 …` 으로 보여 준다(가치식 자체는 바꾸지 않는다 — 화면 숫자와 서버 추정이 갈라지지 않게).
+  5. **게스트**: 이 기기에만 저장하고 `로그인하면 AI 학습에 반영됩니다` 를 연다는 순간의 로그인 상태로 판단해 안내(목록이 세션 확인 전에 그려져도 틀리지 않게).
+  6. **5개국어**: 새 키 21개(KO·EN·VI·JA·ZH) — `CATUI` 사전.
+- **i18n/캐시**: 새 키 21개 5개국어, 자산 `?v=20261217rsi7a`, `sw.js` `showcase-shell-v2026-12-17rsi7a`.
+- **검증**
+  - **로컬 `tools/verify_rsi7_local.py` 95/95**(모의 API): 배지·8칩·배지 즉시 변경·`PATCH meta.category=family`·토스트·localStorage·classify/value 호출·미래자산 분류 학습(1건/100%/가족·학습 반영/학습 반영 추정)·달력 배지·기존 복사/핀/수정/삭제 유지·게스트 경로(서버 요청 0)·5개국어×390/1440 넘침 0·콘솔/페이지 에러 0·번역 키 노출 0.
+  - **라이브 `tools/verify_rsi7_live.py` 52/52**(임시 SSO 회원 → 실제 저장·수정): `분류 고치기` 노출·`가족` 선택 → 배지 즉시·PATCH 200·DB `meta.category='family'`·토스트 → 같은 문장을 두 번 더 고쳐 **원장에 QA 토큰 학습 행 3개 + `cat|daily>family`(weight 2)** → 「나의 미래자산」 **`1건` · `100%` · `가족 · 학습 반영`** · 1440 KO / 390 EN 가로 넘침 0 · 콘솔/페이지 에러 0 · `☰` 레일 300px · 메뉴 12항목 · 미래자산 ①~④ · 달력 유지.
+  - **운영 데이터 정리(같은 스크립트)**: QA 기록·임시 회원·delegation 삭제, 학습 원장에서 QA 토큰과 `cat|daily>family` 삭제(`reset` 은 `tokens` 와 `keys` 를 한 요청에 같이 주면 `tokens` 만 처리하므로 두 번 호출), QA 기록 POST 가 올린 `cat|daily>ambiguous` 증가분은 그 사이 실제 사용자 증가분을 건드리지 않도록 해당 history 항목만 빼고 복구 → **원장이 테스트 전 상태(1행·weight 4)로 돌아옴**.
+  - 스크린샷: `downloads/showcase-rsi7-1440.png` · `downloads/showcase-rsi7-390.png` · `downloads/showcase-rsi7-future-1440.png`.
+
 ## 2026-12-17 — ⛔ 연결 실패의 실제 사유를 첫 화면에 (401 → 재로그인 · 5xx/타임아웃 → 자동 1회 재시도) · 캐시 `fail2`
 
 - **제보(이영복 님 @leeiyeongbog9 비서 경유, 12:47)**: 삼성 브라우저에서 새로고침 후 연결 시트를 다시 열면 `● 준비하지 못했어요 — 버튼을 한 번 더 눌러 주세요`(`aiaReadyFail`)만 보이고, `피클 연결 한 줄 복사`를 눌러도 새 키가 나오지 않았다.

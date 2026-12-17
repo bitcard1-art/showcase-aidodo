@@ -216,11 +216,16 @@ try:
         login(page)
         ver = page.evaluate("() => (document.querySelector('script[src*=app\\\\.js]') || {}).src || ''")
         check("rsi7" in ver, "라이브 셸이 새 자산(%s)" % ver)
-        member = page.evaluate("""async () => {
-          const r = await fetch('https://api.aidodo.kr/v1/account/session?probe=1', {credentials: 'include'});
-          const d = await r.json().catch(() => ({}));
-          return Boolean(d.authenticated);
-        }""")
+        member = False
+        for _ in range(4):
+            member = page.evaluate("""async () => {
+              const r = await fetch('https://api.aidodo.kr/v1/account/session?probe=1', {credentials: 'include'});
+              const d = await r.json().catch(() => ({}));
+              return Boolean(d.authenticated);
+            }""")
+            if member:
+                break
+            page.wait_for_timeout(1500)
         check(member, "통합 로그인 세션 유효")
 
         # QA 기록 1건
@@ -244,11 +249,15 @@ try:
         chips = page.eval_on_selector_all("#memoList li:first-child .catb", "els => els.map(e => e.textContent.trim())")
         check(len(chips) == 8 and CAT_FAMILY in chips, "8범주 칩 (%d)" % len(chips))
 
-        # ① 가족
+        # ① 가족 — PATCH 응답까지 기다렸다가 화면·토스트·DB 를 본다
         page.eval_on_selector_all("#memoList li:first-child .catb",
                                   "(els, c) => { const b = els.find(e => e.textContent.trim() === c); if (b) b.click(); }",
                                   CAT_FAMILY)
-        page.wait_for_timeout(2000)
+        for _ in range(30):
+            if patched:
+                break
+            page.wait_for_timeout(500)
+        page.wait_for_timeout(800)
         badges = page.eval_on_selector_all("#memoList .mcat", "els => els.map(e => e.textContent.trim())")
         check(badges and badges[0].startswith(CAT_FAMILY), "배지 즉시 '가족' (%s)" % (badges[:1]))
         toast = page.eval_on_selector("#toast", "e => e.textContent")
@@ -257,8 +266,13 @@ try:
         if patched:
             pb = json.loads(patched[0]["body"] or "{}")
             check((pb.get("meta") or {}).get("category") == "family", "PATCH meta.category=family")
-        st, ent = sb("/rest/v1/showcase_entries?member_id=eq.%s&select=local_id,meta" % uid)
-        saved = [r for r in (ent or []) if str((r.get("meta") or {}).get("category")) == "family"] if isinstance(ent, list) else []
+        saved = []
+        for _ in range(12):
+            st, ent = sb("/rest/v1/showcase_entries?member_id=eq.%s&select=local_id,meta" % uid)
+            saved = [r for r in (ent or []) if str((r.get("meta") or {}).get("category")) == "family"] if isinstance(ent, list) else []
+            if saved:
+                break
+            time.sleep(1)
         check(len(saved) == 1, "DB meta.category='family' 저장 (%d행)" % len(saved))
 
         # ② 일상 → ③ 다시 가족 (두 번째 수정이면 학습 사전이 붙는다)
@@ -285,6 +299,8 @@ try:
         check("100%" in fut, "AI 판독 신뢰도 100%")
         check("학습 반영 추정" in fut, "학습 반영 추정 금액 줄")
         check(page_overlay(page) == 0, "1440 미래자산 가로 넘침 0 (%dpx)" % page_overlay(page))
+        page.eval_on_selector("#futBody .fut-learn", "e => e && e.scrollIntoView({block:'center'})")
+        page.wait_for_timeout(600)
         page.screenshot(path=os.path.join(SHOTS, "showcase-rsi7-future-1440.png"))
 
         # 스크린샷 1440 — 고친 배지 + 선택 UI
