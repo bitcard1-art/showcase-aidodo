@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261217entry1">
+<link rel="stylesheet" href="assets/styles.css?v=20261217clean1">
 
 <script type="application/ld+json">
 {
@@ -129,33 +129,12 @@
     </button>
   </div>
   <nav class="drawer-nav" aria-labelledby="drawerTitle">
-    <!-- 💎 나의 미래자산 — 누적 기록으로 계산한 내 판단 자산의 추정 기업가치 (DCF + 멀티플) -->
-    <button type="button" class="dnav is-wealth" data-view="future">
-      <span class="dnav-ic" aria-hidden="true">💎</span>
+    <!-- ✍️ 기록 — 메모하기 · 월간 일기 · 오늘의 판단 리포트를 하나로 (2026-12-17 메뉴 정리) -->
+    <button type="button" class="dnav is-record" data-view="memo" data-group="record">
+      <span class="dnav-ic" aria-hidden="true">✍️</span>
       <span class="dnav-tx">
-        <b data-i18n="drawerFuture">나의 미래자산</b>
-        <span data-i18n="drawerFutureSub">기업가치 분석(DCF·멀티플)으로 본 내 판단 자산의 추정 가치</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <p class="drawer-lbl" data-i18n="drawerGroupRecord">기록</p>
-
-    <!-- AI 비서(피클) 연결 — 서랍에서 바로 여는 연결 시트 -->
-    <button type="button" class="dnav is-ai" id="aiAssistantBtn" data-ai-open="1" aria-haspopup="dialog" aria-controls="aiAssistantModal">
-      <span class="dnav-ic" aria-hidden="true">🥒</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerAi">AI 비서 연결하기</b>
-        <span data-i18n="drawerAiSub">피클 등 내 AI 비서와 대화한 중요 메모를 자동으로 쇼케이스에 기록하고 동기화합니다</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <button type="button" class="dnav" data-view="calendar">
-      <span class="dnav-ic" aria-hidden="true">📅</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerDaily">월간 일기</b>
-        <span data-i18n="drawerDailySub">달력에서 날짜를 눌러 그날의 사진·일기를 봅니다</span>
+        <b data-i18n="drawerRecord">기록</b>
+        <span data-i18n="drawerRecordSub">메모하기 · 월간 일기 · 오늘의 판단 리포트</span>
       </span>
       <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
@@ -169,11 +148,12 @@
       <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
 
-    <button type="button" class="dnav" data-view="wallet">
-      <span class="dnav-ic" aria-hidden="true">👛</span>
+    <!-- 💎 보상 설명 — 나의 미래자산 · 포인트 지갑(준비 중) · 어떻게 돈이 되나를 하나로 -->
+    <button type="button" class="dnav is-wealth" data-view="future" data-group="reward">
+      <span class="dnav-ic" aria-hidden="true">💎</span>
       <span class="dnav-tx">
-        <b data-i18n="drawerWallet">내 포인트 지갑 · 정산</b>
-        <span data-i18n="drawerWalletSub">적립한 포인트 · 크레딧 전환 · 계좌 정산</span>
+        <b data-i18n="drawerReward">보상 설명</b>
+        <span data-i18n="drawerRewardSub">나의 미래자산 · 포인트 지갑(준비 중) · 어떻게 돈이 되나</span>
       </span>
       <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
@@ -189,19 +169,9 @@
 
     <p class="drawer-lbl" data-i18n="drawerGroupViews">기본 화면</p>
 
-    <button type="button" class="dnav is-small" data-view="memo">
-      <span class="dnav-ic" aria-hidden="true">✍️</span>
-      <span class="dnav-tx"><b data-i18n="navMemo">메모하기</b></span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
     <button type="button" class="dnav is-small" data-view="cases">
       <span class="dnav-ic" aria-hidden="true">🧭</span>
       <span class="dnav-tx"><b data-i18n="drawerCases">무엇을 포기하고 무엇을 골랐나</b></span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-    <button type="button" class="dnav is-small" data-view="money">
-      <span class="dnav-ic" aria-hidden="true">💡</span>
-      <span class="dnav-tx"><b data-i18n="navMoney">어떻게 돈이 되나?</b></span>
       <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
     <button type="button" class="dnav is-small" data-view="later">
@@ -209,58 +179,49 @@
       <span class="dnav-tx"><b data-i18n="navLater">나중에 어떻게 쓰나?</b></span>
       <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
     </button>
+
+    <p class="drawer-lbl" data-i18n="drawerGroupMore">오늘</p>
+
+    <!-- AI 비서(피클) 연결 — 아직 실제 자동 연결 전이라 이름에 (준비 중) 표기 -->
+    <button type="button" class="dnav is-ai" id="aiAssistantBtn" data-ai-open="1" aria-haspopup="dialog" aria-controls="aiAssistantModal">
+      <span class="dnav-ic" aria-hidden="true">🥒</span>
+      <span class="dnav-tx">
+        <b data-i18n="drawerAiSoon">AI 비서 연결하기 (준비 중)</b>
+        <span data-i18n="drawerAiSub">피클 등 내 AI 비서와 대화한 중요 메모를 자동으로 쇼케이스에 기록하고 동기화합니다</span>
+      </span>
+      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+
+    <button type="button" class="dnav" data-view="benefits">
+      <span class="dnav-ic" aria-hidden="true">🎁</span>
+      <span class="dnav-tx">
+        <b data-i18n="drawerBenefitsSoon">오늘의 연결 · 혜택 (준비 중)</b>
+        <span data-i18n="drawerBenefitsSub">내 기록과 맞는 미션 · 연결된 서비스</span>
+      </span>
+      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+
+    <p class="drawer-lbl" data-i18n="drawerGroupJoin">함께 하기</p>
+
+    <!-- 기업 파일럿 신청 — 상단 헤더 CTA(721px 이상)와 같은 폼. 좁은 화면에서는 이 항목이 대신한다 -->
+    <button type="button" class="dnav is-apply" data-view="memo" id="drawerApply" aria-controls="apply">
+      <span class="dnav-ic" aria-hidden="true">📩</span>
+      <span class="dnav-tx">
+        <b data-i18n="drawerApply">기업 파일럿 신청</b>
+        <span data-i18n="drawerApplySub">기업 파일럿 · 제휴 — 1영업일 내 회신</span>
+      </span>
+      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+
+    <!-- 앱 설치(PWA) — 홈 화면에 추가 (푸터 중복 제거 · 여기 하나만) -->
+    <button type="button" class="dnav is-small is-install" id="drawerInstall">
+      <span class="dnav-ic" aria-hidden="true">📲</span>
+      <span class="dnav-tx">
+        <b data-i18n="drawerInstall">앱 설치</b>
+        <span data-i18n="drawerInstallSub">홈 화면에 추가 · 안드로이드 · 아이폰</span>
+      </span>
+    </button>
   </nav>
-  <p class="drawer-lbl" data-i18n="drawerGroupMore">오늘</p>
-
-  <button type="button" class="dnav" data-view="digest">
-    <span class="dnav-ic" aria-hidden="true">🗂️</span>
-    <span class="dnav-tx">
-      <b data-i18n="reportTitle">오늘의 내 판단 리포트</b>
-      <span data-i18n="drawerDigestSub">남긴 메모에서 반복되는 기준과 내 PPR 규칙을 모아 봅니다</span>
-    </span>
-    <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
-
-  <button type="button" class="dnav" data-view="benefits">
-    <span class="dnav-ic" aria-hidden="true">🎁</span>
-    <span class="dnav-tx">
-      <b data-i18n="promoTitle">오늘의 연결 · 혜택</b>
-      <span data-i18n="drawerBenefitsSub">내 기록과 맞는 미션 · 연결된 서비스</span>
-    </span>
-    <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
-
-  <p class="drawer-lbl" data-i18n="drawerGroupJoin">함께 하기</p>
-
-  <!-- 도입 · 체험 신청 — 기업·개인 방문자가 서랍에서 한 번에 접수 -->
-  <button type="button" class="dnav is-apply" data-view="memo" id="drawerApply" aria-controls="apply">
-    <span class="dnav-ic" aria-hidden="true">📩</span>
-    <span class="dnav-tx">
-      <b data-i18n="drawerApply">기업 파일럿 신청</b>
-      <span data-i18n="drawerApplySub">기업 파일럿 · 제휴 — 1영업일 내 회신</span>
-    </span>
-    <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
-
-  <!-- 앱 설치(PWA) — 홈 화면에 추가 -->
-  <button type="button" class="dnav is-small is-install" id="drawerInstall">
-    <span class="dnav-ic" aria-hidden="true">📲</span>
-    <span class="dnav-tx">
-      <b data-i18n="drawerInstall">앱 설치</b>
-      <span data-i18n="drawerInstallSub">홈 화면에 추가 · 안드로이드 · 아이폰</span>
-    </span>
-  </button>
-
-  <a class="drawer-acct" href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-aidodo-drawer-link>
-    <span class="da-ic" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0114.4 0"/></svg>
-    </span>
-    <span class="da-tx">
-      <b data-i18n="drawerAccount">내 계정 (AIDODO 통합 회원)</b>
-      <span data-i18n="drawerAccountSub">회원 정보·본인인증·정산 정보는 여기서 관리합니다</span>
-    </span>
-    <svg class="da-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 19V7.5A1.5 1.5 0 015.5 6H10"/></svg>
-  </a>
   <p class="drawer-note" id="drawerNote" data-i18n="drawerNote">입력한 내용과 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</p>
 </aside>
 
@@ -269,6 +230,24 @@
 <!-- ═══════════════ 1 · 메모 ═══════════════ -->
 <section class="view is-on" data-view="memo" id="view-memo">
   <div class="wrap">
+    <!-- 경험 메모 → PANC 명함 → PRO 입구 — 역할 설명을 첫 화면 맨 위로 (개인정보 입력 요청보다 먼저 · 2026-12-17) -->
+    <section class="path-strip" aria-labelledby="pathTitle">
+      <p class="ps-k" id="pathTitle" data-i18n="psK">이곳의 역할</p>
+      <p class="ps-t" data-i18n="psT">경험 메모 → PANC 명함 → PRO 상담</p>
+      <p class="ps-d" data-i18n="psD">오늘의 경험을 한 줄로 남기면 하루 일기가 되고, 그 판단이 내 PANC 명함으로 이어지고, 깊은 상담은 pro.aidodo.kr에서 이어집니다.</p>
+      <div class="ps-acts">
+        <a href="https://panc.krsys.net/" target="_blank" rel="noopener" data-i18n="psPanc">PANC 명함 보기 →</a>
+        <a class="is-go" href="https://pro.aidodo.kr/" target="_blank" rel="noopener" data-i18n="psPro">PRO 상담 보기 →</a>
+      </div>
+    </section>
+
+    <!-- 기록 탭 — 메모하기 · 월간 일기 · 오늘의 판단 리포트 (메뉴 하나로 묶음) -->
+    <nav class="gtabs" aria-label="기록" data-i18n-aria="gtRecordAria">
+      <button type="button" class="gtab" data-goto="memo" data-i18n="gtMemo">메모</button>
+      <button type="button" class="gtab" data-goto="calendar" data-i18n="gtDaily">월간 일기</button>
+      <button type="button" class="gtab" data-goto="digest" data-i18n="gtReport">오늘의 내 판단 리포트</button>
+    </nav>
+
     <!-- 필수 3종(생년월일·지역·성별) 미입력 — 기업 매칭 전 선입력 안내 -->
     <section class="req-gate" id="memoGate" hidden>
       <span class="rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5M12 17h.01"/><path d="M10.3 3.9L2.6 17.4A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3.1L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span>
@@ -342,17 +321,6 @@
       <svg class="fc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
     <p class="fut-est" id="futureEst" hidden data-i18n="futEst">기업 파일럿 검증 전 추정 참고치이며 확정 보상이 아닙니다.</p>
-
-    <!-- 경험 메모 → PANC 명함 → PRO 입구 (역할 축소 · 2026-12-17) -->
-    <section class="path-strip" aria-labelledby="pathTitle">
-      <p class="ps-k" id="pathTitle" data-i18n="psK">이곳의 역할</p>
-      <p class="ps-t" data-i18n="psT">경험 메모 → PANC 명함 → PRO 상담</p>
-      <p class="ps-d" data-i18n="psD">오늘의 경험을 한 줄로 남기면 하루 일기가 되고, 그 판단이 내 PANC 명함으로 이어지고, 깊은 상담은 pro.aidodo.kr에서 이어집니다.</p>
-      <div class="ps-acts">
-        <a href="https://panc.krsys.net/" target="_blank" rel="noopener" data-i18n="psPanc">PANC 명함 보기 →</a>
-        <a class="is-go" href="https://pro.aidodo.kr/" target="_blank" rel="noopener" data-i18n="psPro">PRO 상담 보기 →</a>
-      </div>
-    </section>
 
     <p class="sync-line" id="syncLine">
       <span class="sync-chip" id="syncChip">미로그인</span>
@@ -444,6 +412,12 @@
 <!-- ═══════════════ 1e · 💎 나의 미래자산 (기업가치 분석 · ☰ 메뉴) ═══════════════ -->
 <section class="view" data-view="future" id="view-future">
   <div class="wrap-wide">
+    <!-- 보상 설명 탭 — 나의 미래자산 · 포인트 지갑(준비 중) · 어떻게 돈이 되나 (메뉴 하나로 묶음) -->
+    <nav class="gtabs" aria-label="보상 설명" data-i18n-aria="gtRewardAria">
+      <button type="button" class="gtab" data-goto="future" data-i18n="gtFuture">나의 미래자산</button>
+      <button type="button" class="gtab" data-goto="wallet" data-i18n="gtWalletSoon">포인트 지갑 (준비 중)</button>
+      <button type="button" class="gtab" data-goto="money" data-i18n="gtMoney">어떻게 돈이 되나</button>
+    </nav>
     <div class="page-head fut-head">
       <p class="kicker" data-i18n="futKicker">MY FUTURE ASSETS · VALUATION</p>
       <h2 data-i18n="futH2">내 판단이 <em>얼마짜리 자산</em>이 되는가</h2>
@@ -457,6 +431,11 @@
 <!-- ═══════════════ 1c · 오늘의 정리 (햄버거 메뉴 ☰) ═══════════════ -->
 <section class="view" data-view="digest" id="view-digest">
   <div class="wrap">
+    <nav class="gtabs" aria-label="기록" data-i18n-aria="gtRecordAria">
+      <button type="button" class="gtab" data-goto="memo" data-i18n="gtMemo">메모</button>
+      <button type="button" class="gtab" data-goto="calendar" data-i18n="gtDaily">월간 일기</button>
+      <button type="button" class="gtab" data-goto="digest" data-i18n="gtReport">오늘의 내 판단 리포트</button>
+    </nav>
     <!-- ══ 오늘의 내 판단 리포트 — 남긴 메모에서 반복되는 기준만 세어 1장으로 정리한다 ══ -->
     <section class="report" id="report" aria-labelledby="repTitle">
       <div class="rep-head">
@@ -549,6 +528,11 @@
 <!-- ═══════════════ 2 · 월간 일기 ═══════════════ -->
 <section class="view" data-view="calendar" id="view-calendar">
   <div class="wrap-wide">
+    <nav class="gtabs" aria-label="기록" data-i18n-aria="gtRecordAria">
+      <button type="button" class="gtab" data-goto="memo" data-i18n="gtMemo">메모</button>
+      <button type="button" class="gtab" data-goto="calendar" data-i18n="gtDaily">월간 일기</button>
+      <button type="button" class="gtab" data-goto="digest" data-i18n="gtReport">오늘의 내 판단 리포트</button>
+    </nav>
     <div class="page-head">
       <p class="kicker" data-i18n="calKicker">MONTHLY DIARY</p>
       <h2 data-i18n="calH2">한 달이 <em>달력</em> 한 장에 남습니다.</h2>
@@ -583,7 +567,14 @@
 <!-- ═══════════════ 3 · 내 기초정보 ═══════════════ -->
 <section class="view" data-view="profile" id="view-profile">
   <div class="wrap">
-    <!-- ══ 필수 기본정보 3종 — 기업 매칭 기준(상단 고정 카드) ══ -->
+    <!-- 2026-12-17: 설명을 먼저, 생년월일·지역·성별 입력 요청은 그 뒤로 -->
+    <div class="page-head">
+      <p class="kicker" data-i18n="profKicker">MY BASELINE</p>
+      <h2 data-i18n="profH2">한 번만 넣어 두면, <em>매일</em>이 정확해집니다.</h2>
+      <p class="lead" data-i18n="profLead">먹는 약, 반려동물, 식단·알레르기, 하는 일과 관심사. 한 번 넣어 두면 쇼케이스가 메모와 사진을 정리할 때 함께 읽습니다.</p>
+    </div>
+
+    <!-- ══ 필수 기본정보 3종 — 기업 매칭 기준 (설명 뒤 카드) ══ -->
     <section class="req-card" id="reqCard" aria-labelledby="reqTitle">
       <div class="rc-head">
         <b id="reqTitle" data-i18n="reqTitle">필수 기본정보 · 기업 매칭 기준</b>
@@ -619,12 +610,6 @@
       </form>
       <p class="rc-priv" data-i18n="reqPriv">로그인하면 내 계정에만 암호화되어 저장되고, 동의 없이는 기업에 제공되지 않습니다. 언제든 고치거나 지울 수 있습니다.</p>
     </section>
-
-    <div class="page-head">
-      <p class="kicker" data-i18n="profKicker">MY BASELINE</p>
-      <h2 data-i18n="profH2">한 번만 넣어 두면, <em>매일</em>이 정확해집니다.</h2>
-      <p class="lead" data-i18n="profLead">먹는 약, 반려동물, 식단·알레르기, 하는 일과 관심사. 한 번 넣어 두면 쇼케이스가 메모와 사진을 정리할 때 함께 읽습니다.</p>
-    </div>
 
     <!-- 로그인 상태 — 기초정보를 채워야 데이터 가치가 높아진다는 안내 -->
     <p class="prof-value" id="profValue" hidden><b data-i18n="profValueB">기초정보를 채우면 데이터의 가치가 높아집니다.</b> <span data-i18n="profValueD">약·알레르기·체류지·관심사를 미리 넣어 두면 AI가 내 상황을 정확히 이해하고, 일기와 문답을 나에게 맞게 정리하며, 쌓인 기록이 값어치 있는 나만의 데이터가 됩니다.</span></p>
@@ -722,6 +707,11 @@
 <!-- ═══════════════ 4 · 내 포인트 지갑 · 정산 ═══════════════ -->
 <section class="view" data-view="wallet" id="view-wallet">
   <div class="wrap">
+    <nav class="gtabs" aria-label="보상 설명" data-i18n-aria="gtRewardAria">
+      <button type="button" class="gtab" data-goto="future" data-i18n="gtFuture">나의 미래자산</button>
+      <button type="button" class="gtab" data-goto="wallet" data-i18n="gtWalletSoon">포인트 지갑 (준비 중)</button>
+      <button type="button" class="gtab" data-goto="money" data-i18n="gtMoney">어떻게 돈이 되나</button>
+    </nav>
     <!-- 필수 3종(생년월일·지역·성별) 미입력 — 기업 매칭 전 선입력 안내 -->
     <section class="req-gate" id="walletGate" hidden>
       <span class="rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5M12 17h.01"/><path d="M10.3 3.9L2.6 17.4A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3.1L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span>
@@ -873,6 +863,11 @@
 <!-- ═══════════════ 6 · 어떻게 돈이 되나 ═══════════════ -->
 <section class="view" data-view="money" id="view-money">
   <div class="wrap-wide">
+    <nav class="gtabs" aria-label="보상 설명" data-i18n-aria="gtRewardAria">
+      <button type="button" class="gtab" data-goto="future" data-i18n="gtFuture">나의 미래자산</button>
+      <button type="button" class="gtab" data-goto="wallet" data-i18n="gtWalletSoon">포인트 지갑 (준비 중)</button>
+      <button type="button" class="gtab" data-goto="money" data-i18n="gtMoney">어떻게 돈이 되나</button>
+    </nav>
     <div class="page-head">
       <p class="kicker" data-i18n="moneyKicker">WHY IT PAYS</p>
       <h2 data-i18n="moneyH2">메모는 <em>혼자서는</em> 돈이 안 됩니다.<br>같은 메모가 모이면 달라집니다.</h2>
@@ -1055,14 +1050,14 @@
   <div class="foot-in">
     <div class="foot-top">
       <span class="foot-brand">SHOWCASE <span>AIDODO</span></span>
+      <!-- 2026-12-17 메뉴 정리: 내 계정(상단 로그인·계정 위젯)과 앱 설치(서랍 메뉴)의 중복을 빼고,
+           계정 삭제는 도착 화면 이름(계정 삭제 요청)과 맞추고, 신청은 기업 파일럿 신청 하나로 통일 -->
       <nav class="foot-links" aria-label="푸터 링크" data-i18n-aria="footLinksAria">
         <a href="privacy.html" data-i18n="bizPrivacy">개인정보처리방침</a>
         <a href="terms.html" data-i18n="bizTerms">이용약관</a>
-        <a href="https://cloud.aidodo.kr/account/delete/" target="_blank" rel="noopener" data-i18n="footDelete">계정·개인정보 삭제</a>
-        <a href="https://cloud.aidodo.kr/account/" target="_blank" rel="noopener" data-i18n="footAccount">내 계정</a>
+        <a href="https://cloud.aidodo.kr/account/delete/" target="_blank" rel="noopener" data-i18n="footDelete">계정 삭제 요청</a>
         <a href="https://panc.krsys.net/" target="_blank" rel="noopener">판크(PANC)</a>
-        <a href="#apply" id="footApply" data-i18n="footApply">도입 · 체험 신청</a>
-        <a href="#" id="footInstall" data-i18n="footInstall">앱 설치</a>
+        <a href="#apply" id="footApply" data-i18n="footApply">기업 파일럿 신청</a>
       </nav>
     </div>
     <p class="foot-biz">주식회사 케이알시스 (KRSYS Inc.) · 대표 이영도 · 사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호 · 경기도 광명시 하안로 60, B동 1008호 · © 2026 KRSYS Inc.</p>
@@ -1180,9 +1175,9 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261217entry2"></script>
+<script src="assets/i18n.js?v=20261217clean1"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261217entry1"></script>
+<script src="assets/app.js?v=20261217clean1"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════
    2026-12-16 · 도입·체험 신청 + 앱 설치(PWA)

@@ -3224,6 +3224,9 @@
   }
 
   /* ─────────── views + drawer ─────────── */
+  /* 2026-12-17 메뉴 정리 — 서랍의 「기록」·「보상 설명」 하나로 묶인 화면들 */
+  var VIEW_GROUP = { memo: 'record', calendar: 'record', digest: 'record', future: 'reward', wallet: 'reward', money: 'reward' };
+
   function setView(name) {
     if (VIEWS.indexOf(name) === -1) name = 'memo';
     $$('.view').forEach(function (v) { v.classList.toggle('is-on', v.dataset.view === name); });
@@ -3232,7 +3235,16 @@
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    $$('.dnav').forEach(function (b) { b.classList.toggle('is-on', b.dataset.view === name); });
+    $$('.dnav').forEach(function (b) {
+      var g = b.getAttribute('data-group');
+      var on = g ? g === (VIEW_GROUP[name] || name) : b.dataset.view === name;
+      b.classList.toggle('is-on', on);
+    });
+    $$('.gtab').forEach(function (b) {
+      var on = b.dataset.goto === name;
+      b.classList.toggle('is-on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
     if (location.hash !== '#' + name) {
       try { history.replaceState(null, '', '#' + name); } catch (e) {}
     }
@@ -3964,14 +3976,18 @@
       cells.push({ d: nd, out: true });
     }
 
-    var monthRecords = 0, monthDays = 0;
+    /* 2026-12-17: 예시 기록과 내 기록을 따로 센다 — 처음 방문에 예시가 내 기록처럼 집계되지 않게 */
+    var mineRecords = 0, mineDays = 0, sampleRecCount = 0, sampleDays = 0;
     var gridHtml = cells.map(function (cell) {
       var k = keyOf(cell.d);
       var entry = map[k];
       var mine = entry ? entry.mine : [];
       var samp = entry ? entry.sample : [];
       var total = mine.length + samp.length;
-      if (!cell.out && total) { monthDays++; monthRecords += total; }
+      if (!cell.out) {
+        if (mine.length) { mineDays++; mineRecords += mine.length; }
+        if (samp.length) { sampleDays++; sampleRecCount += samp.length; }
+      }
       var cls = ['cal-day'];
       if (cell.out) cls.push('is-out');
       if (total) cls.push('is-has');
@@ -3988,7 +4004,11 @@
       } else if (samp.length) {
         sum = t('calSampleTag');
       }
-      var aria = t('calDayAria', { date: fullDateLabel(L, cell.d), n: total });
+      var aria = (samp.length && !mine.length)
+        ? t('calDayAriaSample', { date: fullDateLabel(L, cell.d), n: samp.length })
+        : (mine.length && samp.length)
+          ? t('calDayAriaMix', { date: fullDateLabel(L, cell.d), m: mine.length, s: samp.length })
+          : t('calDayAria', { date: fullDateLabel(L, cell.d), n: total });
       return '<button type="button" class="' + cls.join(' ') + '" data-day="' + k + '"' +
         (total ? '' : ' tabindex="-1"') + ' aria-label="' + esc(aria) + '"' +
         (k === calState.sel ? ' aria-current="date"' : '') + '>' +
@@ -3999,9 +4019,10 @@
     }).join('');
     $('#calGrid').innerHTML = gridHtml;
 
-    $('#calCount').textContent = monthDays
-      ? t1('calDays', monthDays, { d: monthDays }) + ' · ' + t1('calRecords', monthRecords, { n: monthRecords })
-      : t('calCountNone');
+    var cntParts = [];
+    if (mineDays) cntParts.push(t('calCountMinePart', { d: mineDays, n: mineRecords }));
+    if (sampleDays) cntParts.push(t('calCountSamplePart', { d: sampleDays, n: sampleRecCount }));
+    $('#calCount').textContent = cntParts.length ? cntParts.join(' · ') : t('calCountNone');
 
     $$('#calGrid .cal-day').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -4058,10 +4079,11 @@
     var items = all.map(function (r) {
       var w = fmtWhen(r.ts, L);
       var c = classify(r.text || '', r.ts, L);
-      return '<li class="dp-item">' +
+      var sampleTag = r.sample ? '<span class="dp-badge dp-sample">' + esc(t('calSampleTag')) + '</span> ' : '';
+      return '<li class="dp-item' + (r.sample ? ' is-sample' : '') + '">' +
         '<span class="dp-time">' + esc(w.clock) + '</span>' +
         '<div class="dp-body">' +
-          '<p class="dp-text">' + esc(r.text || t('photoOnlyShort')) + '</p>' +
+          '<p class="dp-text">' + sampleTag + esc(r.text || t('photoOnlyShort')) + '</p>' +
           (r.photo ? '<div class="dp-thumbs"><img src="' + esc(r.photo) + '" alt="' + esc(t('photoAlt')) + '" loading="lazy"></div>' : '') +
           '<div class="dp-tags">' + c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
         '</div>' +
@@ -4857,6 +4879,9 @@
 
     $$('.tab').forEach(function (b) {
       b.addEventListener('click', function () { setView(b.dataset.view); });
+    });
+    $$('.gtab').forEach(function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.goto); });
     });
     $$('.dnav').forEach(function (b) {
       b.addEventListener('click', function () {
