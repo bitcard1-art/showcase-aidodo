@@ -19,6 +19,7 @@
   - `tools/verify_connect_fail_local.py`(모의 API) **39/39**: ① 503→자동 재시도로 성공(요청 정확히 2회) ② 계속 503 → `HTTP 503`+`store_unavailable` 첫 화면 표시·버튼 복사·2회에서 멈춤 ③ 401+로그아웃 → 게스트·`로그인이 풀렸어요`·재시도 0 ④ 401+로그인 유지 → 2회 뒤 `다시 로그인`(`data-state=relogin`) ⑤ 네트워크 실패 → `서버에 닿지 못했어요` ⑥ 성공→`연결 준비 완료`·사유줄 숨김·원클릭 복사 ⑦ EN·VI·JA·ZH 문구 치환·390 넘침 0.
   - `tools/verify_cookie_issue_live.py`(실서버·임시 SSO 회원) **30/30**: 쿠키 로그인 → 발급 **201** → `dt_` · `/verify` allow · **DB 행(verified_by=sso)** · 화면 `연결 준비 완료` · 원클릭 복사 · 390/1440 넘침 0·에러 0 · **새로고침 후 같은 키 유지**.
   - `tools/verify_token_flow_live.py` **37/37**: 이영복 님 사례(죽은 옛 키 `dt_MXQUJJ…92C3BE` 를 쥐고 새로고침) 자동 교체·복사까지 재확인.
+  - `tools/verify_cookie_blocked_live.py`(실서버·쿠키 차단 재현) **13/13**: ① 일반 상태 정상 ② 사이트 데이터 차단(쿠키 없음) → **guest + 로그인 CTA** ③ 로그인 확인(GET)은 되고 발급 POST 만 401 → **2회에서 멈추고** `HTTP 401` 사유 + **다시 로그인** 버튼 → 누르면 `cloud.aidodo.kr/account` 로 이동(이미 로그인 상태면 ?next= 로 되돌아옴).
   - 회귀: `verify_token_flow_local.py` 44/44 · `verify_sw_cache_local.py` 5/5(캐시 이름 fail2 로 갱신).
   - 스크린샷: `screenshots/connect-fail-2026-12-17/{fail-503-390,logged-out-390,auth-401-390,ready-1440,fail-503-390-en}.png` · `screenshots/cookie-issue-2026-12-17/{ready-390,ready-1440,after-reload-390}.png`.
 - **같은 계열 점검(다른 사이트)**: `pro-aidodo`·`kamf-aidodo` 도 같은 발급 경로에 **타임아웃이 없어** 응답이 없으면 버튼이 영구히 잠기고, 실패 사유에 HTTP 상태가 없었다 → 각각 `ccFetch`·`pickleFetch`(15초) + `HTTP 상태` 표시로 수정·배포(`dee08f8`, `55336d9`). 스모크 10/10. 남은 과제: 두 사이트는 아직 `버튼을 한 번 더` 문구·재로그인 CTA·죽은 키 사전 검증(`/verify`)이 쇼케이스와 같지 않다.
