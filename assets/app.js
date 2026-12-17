@@ -3253,6 +3253,8 @@
       var g = b.getAttribute('data-group');
       var on = g ? g === (VIEW_GROUP[name] || name) : b.dataset.view === name;
       b.classList.toggle('is-on', on);
+      /* 좌측 레일 — 화면 보조기기도 현재 위치를 알 수 있게 (2026-12-17) */
+      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     });
     $$('.gtab').forEach(function (b) {
       var on = b.dataset.goto === name;

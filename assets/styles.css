@@ -2284,8 +2284,8 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
 }
 .sc-rail .rail-a > span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .sc-rail .rail-a:hover{background:#F3F0E8;color:var(--green-deep)}
-.sc-rail .dnav.is-on{background:var(--green-soft);color:var(--green-deep);font-weight:800;box-shadow:none;border-color:transparent}
-.sc-rail .dnav.is-on > b{color:var(--gold)}
+.sc-rail .dnav.is-on,.sc-rail .dnav[aria-current="true"]{background:var(--green-soft);color:var(--green-deep);font-weight:800;box-shadow:none;border-color:transparent}
+.sc-rail .dnav.is-on > b,.sc-rail .dnav[aria-current="true"] > b{color:var(--gold)}
 .sc-rail .rail-plat{display:flex;flex-direction:column;gap:4px;padding:6px 9px 7px;border-radius:9px}
 .sc-rail .rail-plat:hover{background:#F7F4EE}
 .sc-rail .rail-plat-k{display:block;font-size:11.2px;font-weight:800;color:#7C8A86;letter-spacing:.02em;line-height:1.5}
