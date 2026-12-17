@@ -1,5 +1,25 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-17 — 🔑 연결 키 폐기·재발급이 실제로 교체되게 (서버 확인 후 자동 재발급 · 요청 타임아웃 · 셸 캐시 네트워크 우선)
+
+- **제보(이영복 님 @leeiyeongbog9 비서 경유, 11:02)**: 오전 10:05 발급한 키(`jti: dt_MXQUJJ2C5552BC828292C3BE`)가 5분 만에 MCP 에서 `grant_not_found` → 삼성 브라우저에서 `고급 — 연결 키 재발급 · 폐기`의 **폐기·다시 발급을 눌러도 같은 키가 계속 복사**되고, 홈 화면 설치 앱(PWA)에는 구버전 UI 가 남아 있었다.
+- **원인 ①(백엔드, 범위 밖)**: `POST /v1/delegation/tokens` 응답의 `storage` 가 **`memory`** — Supabase `delegation_grants` 에 행이 없다(`[]`). `GET /v1/delegation/health` 의 `store.memory.grants` 가 발급할 때마다 2→4 로 늘었다. `store.insertGrant` 가 Supabase REST 6초 타임아웃 등으로 실패하면 조용히 메모리로 폴백하고(`handleFailure`), 재기동·인스턴스 교체 때 키가 사라져 `grant_not_found` 가 된다. 스키마 문제는 아님(같은 전체 컬럼 수동 INSERT 201 · 제약 `delegation_grants_token_hash_check` 은 64자 sha256). **프론트로는 못 막는 부분 — b2b-aidodo-api 수정 필요(메인에 보고).**
+- **원인 ②(프론트)**: 클라이언트가 `localStorage` 의 키를 **서버에 물어보지 않았다.** 이미 죽은 키를 쥐고 있으면 ①`scIssueToken` 이 실패해도 옛 키가 그대로 남고 ②요청에 타임아웃이 없어 응답이 없으면 `scBusy` 가 잠겨 폐기·재발급 버튼이 먹통이 되고 ③셸 캐시가 **캐시 우선**이라 설치형 앱이 옛 `app.js` 를 계속 열었다.
+- **수정 — `assets/app.js`**
+  1. **`scRevokeToken()`**: 이 브라우저에서 **먼저 즉시 지우고** 화면을 바꾼 뒤, 서버 폐기(`POST /v1/delegation/tokens/:jti/revoke`)는 뒤따라 보낸다. 200(폐기 완료)과 404(`grant_not_found` = 이미 없음)를 모두 성공으로 본다. 실패하면 `이 브라우저에서만 지웠습니다` + **[서버 폐기 다시 시도]** 버튼(`scRevokeOnServer`)으로 남겨 폐기했다고 속이지 않는다.
+  2. **`scIssueToken()`**: 새 `dt_` 는 항상 기존 값을 **덮어쓴다**. 모든 위임 요청에 `AbortController` **15초 타임아웃**(`scFetch`), 성공·실패 어느 쪽이든 `scBusy` 를 푼다. 실패는 `HTTP 상태 + 서버 메시지` 를 고급 상자에 그대로 보인다. 저장이 막힌 브라우저(시크릿 모드)면 `aiaTokenSaveFail` 로 알린다.
+  3. **서버 확인·자동 교체(`scVerifyToken`·`scEnsureFresh`·`scAutoIssue`)**: 로그인 확인 직후·시트를 열 때·원클릭 복사 직전에 `POST /v1/delegation/verify`(공개·부작용 없음)로 **1회** 확인한다. `active` 면 그대로, `grant_not_found`·`revoked`·`expired`·`bad_format`·서명 불일치면 로컬을 비우고 **새 키를 자동 발급해 새 한 줄을 복사**한다(고급에 `서버에서 사라진 옛 키(끝 92C3BE)를 지우고 새 키를 발급했습니다`). 서버가 5xx·네트워크로 답하지 못하면 **키를 지우지 않고** 그대로 복사한다(살아 있는 키를 오판해 없애지 않는다).
+  4. **키 신원 표시**: 고급 상자에 `키 끝 ST0002 · 발급 2026-12-17 11:42` · `서버 확인: 지금 사용할 수 있는 키입니다` 를 넣어 **교체가 눈에 보이게** 했다. 다른 탭이 발급·폐기하면 `storage` 이벤트로 이 탭도 즉시 갱신.
+  5. **상태 문구**: 명시적 폐기 뒤에는 `연결 키가 없습니다 — 위 버튼을 누르면 새 키를 만들고 한 줄을 복사합니다`(자동 발급으로 지운 키를 몰래 되살리지 않음, `scNoAuto`).
+- **수정 — `sw.js` / `index.html`**: 캐시 `showcase-shell-v2026-12-17token1`, 셸 자산을 **네트워크 우선**(온라인이면 항상 새 파일, 오프라인일 때만 캐시). `install` 은 `cache: 'reload'`, 등록은 `updateViaCache: 'none'` + `reg.update()`, 기존 컨트롤러가 새 셸로 바뀌면(`controllerchange`) **한 번만 새로고침** — 설치형 앱이 구버전 UI 에 갇히지 않는다. 자산 `?v=20261217token1`.
+- **i18n** — 새 키 14개(`aiaReadyNone` · `aiaTokenMeta/Tail/Live/Dead/VerifyFail/Stale/Replaced/Timeout/SaveFail/RevokedLocal/RevokedServerOk/RevokedServer/RevokeRetry`) KO·EN·VI·JA·ZH.
+- **검증(로컬 `tools/verify_token_flow_local.py` · 모의 API · 44/44)**: 폐기 직후 localStorage 삭제·상태 문구·서버 원장 폐기, 재발급 시 저장소·화면 한 줄 동시 교체, 죽은 키 자동 교체 + 옛 꼬리 안내, 원클릭 복사가 새 키, **서버 503 이면 키 유지·그대로 복사·발급 0회**, 서버 폐기 실패 → 다시 시도 성공, 390·1440 넘침 0·에러 0, EN 키 노출 0.
+- **검증(로컬 `tools/verify_sw_cache_local.py` · 실제 서비스워커 · 5/5)**: 캐시에 옛 복사본(`/*STALECOPY*/`)을 심어도 온라인에서는 새 `app.js` 를 준다 · 옛 캐시(`copyfix1`) 삭제 · 오프라인에서 화면 열림.
+- **검증(라이브 `tools/verify_token_flow_live.py` · 임시 SSO 회원 · 37/37)**: 실서버에서 발급→`verify` allow, 폐기→`revoked` 거부·`서버 폐기까지 확인`, 재발급→새 `dt_`·이전 키 거부, **이영복 님 사례 그대로**(옛 `dt_MXQUJJ…92C3BE` 를 심고 새로고침 → 자동 교체·`끝 92C3BE` 안내·복사한 한 줄이 새 키) 390·1440 넘침 0·에러 0. 제보된 옛 키는 지금 `401 decision=deny`(`reason: bad_format` — 서명부 없는 옛 형식)로 거부된다.
+- **검증(기존 회귀)**: `tools/verify_menu_clean.py local` 162/166 — 실패 4건은 이번 변경과 무관한 기존 기대값(서랍 라벨 `(준비 중)` 제거를 커밋 `91b6c9e` 에서 이미 반영; 수정 전 HEAD 에서도 동일하게 4건 실패).
+- **스크린샷**: `screenshots/token-2026-12-17/{revoked,reissued}-{390,1440}.png` · `stale-replaced-390.png` · `revoke-retry-390.png` · `screenshots/token-live-2026-12-17/stale-replaced-live-{390,1440}.png`(라이브).
+- **남은 일(백엔드)**: `work/b2b-aidodo-api` 의 `delegation/store.js` — Supabase 저장 실패 시 **메모리 폴백을 막고** 5xx 로 정직하게 반환 + 타임아웃 상향(`request(..., timeout: 6000)`). 이게 고쳐져야 새로 발급한 키가 재기동 뒤에도 살아남는다.
+
 ## 2026-12-17 — 🥒 피클 연결 원클릭: 로그인만 하면 키 자동 발급 · 큰 버튼 하나로 한 줄 복사
 
 - **지시**: 대표님 — 작은형님 피클('치프')의 쇼케이스 연동 실패(`grant_not_found`) 화면을 보내며 **“쉽게 만들어”**.
