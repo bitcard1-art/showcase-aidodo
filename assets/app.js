@@ -3334,10 +3334,10 @@
     var adv = $('#aiaAdv');
     var member = isMember();
     var ready = member && !!(scGrant && scGrant.token);
-    var state = !member ? 'guest' : (ready ? 'on' : (scErr ? 'fail' : 'busy'));
+    var state = !member ? 'guest' : (ready ? 'on' : (scErr ? 'fail' : (scBusy ? 'busy' : ((scNoAuto || scAutoTried) ? 'none' : 'busy'))));
     /* ① 로그인만 되면 바로 「● 연결 준비 완료」 — 발급 단계는 화면에서 사라졌다 (2026-12-17). */
     if (st) st.setAttribute('data-state', state);
-    if (stx) stx.textContent = t(state === 'on' ? 'aiaReadyOn' : state === 'busy' ? 'aiaReadyBusy' : state === 'fail' ? 'aiaReadyFail' : 'aiaReadyGuest');
+    if (stx) stx.textContent = t(state === 'on' ? 'aiaReadyOn' : state === 'busy' ? 'aiaReadyBusy' : state === 'fail' ? 'aiaReadyFail' : state === 'none' ? 'aiaReadyNone' : 'aiaReadyGuest');
     if (one) {
       one.setAttribute('data-state', member ? 'copy' : 'login');
       one.disabled = !!(member && scBusy && !ready);
@@ -3434,11 +3434,27 @@
   var SC_SCOPES = ['kamf:book', 'kamf:store', 'showcase:memo', 'pro:knowledge', 'b2b:rfq', 'bpo:submit', 'sales:draft'];
   /* 백엔드 지원 최장(720시간 = 30일). 화면에는 기간 안내를 두지 않는다 — 2026-12-16 의장 지시(무제한). */
   var SC_TTL_HOURS = 720;
+  /* 요청은 스스로 끝나야 한다 — 응답이 없는데 busy 가 남아 버튼이 죽는 일을 막는다 (2026-12-17). */
+  var SC_REQ_TIMEOUT = 15000;
+  /* 서버 원장에서 이 키가 아직 살아 있는지 확인할 때 쓰는 업무 범위. */
+  var SC_VERIFY_SCOPE = 'showcase:memo';
   var scGrant = null;
   var scBusy = false;
   var scErr = '';
+  var scNote = '';
+  /* '' | 'active' | 'dead' | 'error' — 서버에 물어본 결과(고급 상자에 그대로 보인다). */
+  var scCheck = '';
   /* 자동 발급은 화면을 여는 동안 한 번만 — 실패해도 같은 화면에서 다시 부르지 않는다(무한 루프 방지). */
   var scAutoTried = false;
+  /* 사용자가 직접 폐기한 뒤에는 자동 발급하지 않는다(지운 키를 몰래 다시 만들지 않는다). */
+  var scNoAuto = false;
+  /* 이미 서버에 물어본 jti — 같은 키를 두 번 확인하지 않는다. */
+  var scVerifyJti = '';
+  var scVerifyPending = null;
+  /* 서버 폐기를 확인하지 못한 키 — 화면에 「다시 시도」로 남긴다. */
+  var scPendingRevoke = null;
+  /* 이 브라우저에 키를 저장하지 못했는가(시크릿 모드·용량) — 저장한 척하지 않는다. */
+  var scStoreFail = false;
 
   function scGrantLoad() {
     try {
@@ -3452,11 +3468,86 @@
       scGrant = g;
     } catch (e) { scGrant = null; }
   }
+  /* 저장 결과를 그대로 돌려준다 — 저장이 막힌 브라우저(시크릿 모드)에서는 화면이 정직하게 알린다. */
   function scGrantSave(g) {
     scGrant = g;
-    try { if (g) localStorage.setItem(SC_TOKEN_KEY, JSON.stringify(g)); else localStorage.removeItem(SC_TOKEN_KEY); } catch (e) {}
+    scVerifyJti = '';
+    var ok = true;
+    try {
+      if (g) localStorage.setItem(SC_TOKEN_KEY, JSON.stringify(g));
+      else localStorage.removeItem(SC_TOKEN_KEY);
+      ok = g ? !!localStorage.getItem(SC_TOKEN_KEY) : !localStorage.getItem(SC_TOKEN_KEY);
+    } catch (e) { ok = false; }
+    scStoreFail = !ok;
+    return ok;
   }
   scGrantLoad();
+
+  /* 시간이 지나면 스스로 끊는 fetch — 서버가 답하지 않아도 화면이 잠기지 않는다. */
+  function scFetch(url, opts, ms) {
+    var o = opts || {};
+    var timer = 0, ctl = null;
+    if (typeof AbortController !== 'undefined') {
+      ctl = new AbortController();
+      o = Object.assign({}, o, { signal: ctl.signal });
+      timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || SC_REQ_TIMEOUT);
+    }
+    var off = function () { if (timer) { clearTimeout(timer); timer = 0; } };
+    return fetch(url, o).then(function (r) { off(); return r; }, function (e) { off(); throw e; });
+  }
+
+  /* 이 키가 서버 원장에서 아직 살아 있는지 1회 확인한다 (2026-12-17).
+     · POST /v1/delegation/verify — 공개·부작용 없음. 서명·만료·폐기를 서버가 판정한다.
+     · 'active' 살아 있음 / 'dead' 서버에 없거나(revoked·expired) 실행 불가 / 'error' 물어보지 못함(키는 그대로 둔다). */
+  function scVerifyToken() {
+    if (!scGrant || !scGrant.token) return Promise.resolve('missing');
+    if (scVerifyPending) return scVerifyPending;
+    var tok = scGrant.token;
+    var done = function (state) { scVerifyPending = null; scCheck = state; return state; };
+    scVerifyPending = scFetch(SC_API + '/v1/delegation/verify', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ token: tok, scope: SC_VERIFY_SCOPE })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (r.ok && d && d.ok) return 'active';
+        var reason = String((d && (d.reason || d.error)) || '');
+        if (reason === 'grant_not_found' || reason === 'revoked' || reason === 'expired' || reason === 'uses_exhausted' || reason === 'missing_token') return 'dead';
+        /* 서명·발급자·버전이 맞지 않는 키도 이 계정에서 쓸 수 없다 — 죽은 키로 본다. */
+        var alive = { scope_denied: 1, store_out_of_scope: 1, store_not_consented: 1, limit_exceeded: 1, forbidden_scope: 1, unknown_scope: 1, agent_mismatch: 1 };
+        if (r.status === 401 && d && d.decision === 'deny' && !alive[reason]) return 'dead';
+        /* 서버가 판정을 못 한 경우(5xx·게이트 오류)는 키를 지우지 않는다. */
+        if (r.status >= 500 || r.status === 0) return 'error';
+        return 'error';
+      });
+    }, function () { return 'error'; }).then(done, function () { return done('error'); });
+    return scVerifyPending;
+  }
+
+  /* 복사·발급 전에 부른다 — 죽은 키를 들고 있으면 조용히 지우고 새 키로 바꾼 뒤 진행한다.
+     · 서버에 물어보지 못했으면(offline·5xx) 기존 키를 지우지 않는다. */
+  function scEnsureFresh() {
+    if (!isMember()) return Promise.resolve(false);
+    if (!scGrant || !scGrant.token) return scIssueToken(true);
+    var had = scGrant;
+    return scVerifyToken().then(function (state) {
+      if (state !== 'dead') return true;
+      if (!scGrant || scGrant.token !== had.token) return true; /* 다른 탭이 이미 바꿨다 */
+      var tail = String(had.token).slice(-6);
+      scGrantSave(null);
+      renderConnect();
+      renderAssistantToken();
+      return scIssueToken(true).then(function (ok) {
+        if (ok) {
+          scNote = t('aiaTokenStale', { tail: tail });
+          renderAssistantToken();
+          toast(t('aiaTokenReplaced'));
+        }
+        return ok;
+      });
+    });
+  }
 
   function scDate(iso) {
     if (!iso) return '';
@@ -3501,14 +3592,21 @@
       return;
     }
     var has = !!(scGrant && scGrant.token);
+    var tail = has ? String(scGrant.token).slice(-6) : '';
+    var meta = has && scGrant.at ? t('aiaTokenMeta', { tail: tail, when: scDate(new Date(scGrant.at).toISOString()) }) : (has ? t('aiaTokenTail', { tail: tail }) : '');
+    var stateTx = scCheck === 'active' ? t('aiaTokenLive') : scCheck === 'dead' ? t('aiaTokenDead') : scCheck === 'error' ? t('aiaTokenVerifyFail') : '';
     box.innerHTML = '' +
       '<div class="aia-token-head"><b>' + esc(t('aiaTokenH')) + '</b><span>' + esc(t('aiaTokenAllSites')) + '</span></div>' +
       (has ? '<textarea class="aia-token-v aia-line" id="aiaLine" readonly rows="2" spellcheck="false" aria-label="' + esc(t('aiaTokenH')) + '">' + esc(scGuide()) + '</textarea>' : '') +
+      (meta ? '<p class="aia-token-note" id="aiaTokenMeta">' + esc(meta) + '</p>' : '') +
+      (stateTx ? '<p class="aia-token-note" id="aiaTokenState" data-state="' + esc(scCheck) + '">' + esc(stateTx) + '</p>' : '') +
       '<div class="aia-token-acts">' +
         '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t(has ? 'aiaTokenAgain' : 'aiaTokenIssue')) + '</button>' +
         (has ? '<button type="button" class="aia-token-btn is-ghost" data-sc-token-revoke="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenRevoke')) + '</button>' : '') +
+        (scPendingRevoke ? '<button type="button" class="aia-token-btn is-ghost" data-sc-token-revoke-retry="1">' + esc(t('aiaTokenRevokeRetry')) + '</button>' : '') +
       '</div>' +
       (scErr ? '<p class="aia-token-err">' + esc(scErr) + '</p>' : '') +
+      (scNote ? '<p class="aia-token-note">' + esc(scNote) + '</p>' : '') +
       '<p class="aia-token-note">' + esc(t('aiaTokenNote')) + '</p>';
   }
 
@@ -3517,9 +3615,17 @@
      · 다른 탭이 먼저 발급해 저장했을 수 있으니 잠깐(350ms) 기다렸다가 저장소를 다시 읽고,
        키가 없을 때만 발급한다(탭을 여러 개 열어도 토큰이 쌓이지 않게). */
   function scAutoIssue() {
-    if (scAutoTried || scBusy) return;
-    if (!isMember()) return;
-    if (scGrant && scGrant.token) return;
+    if (scBusy || !isMember() || scNoAuto) return;
+    /* 이미 키가 있으면 「서버에 살아 있는 키인지」를 화면당 한 번만 확인한다 —
+       서버에서 사라진 옛 키를 쥐고 있으면 여기서 조용히 새 키로 바꾼다 (2026-12-17). */
+    if (scGrant && scGrant.token) {
+      var mine = scGrant.jti || scGrant.token;
+      if (scVerifyJti === mine) return;
+      scVerifyJti = mine;
+      scEnsureFresh();
+      return;
+    }
+    if (scAutoTried) return;
     scAutoTried = true;
     setTimeout(function () {
       if (scBusy || !isMember()) return;
@@ -3535,9 +3641,17 @@
     if (scBusy || !isMember()) return Promise.resolve(false);
     scBusy = true;
     scErr = '';
+    scNote = '';
     renderConnect();
     renderAssistantToken();
-    return fetch(SC_API + '/v1/delegation/tokens', {
+    /* 성공이든 실패든 busy 는 반드시 풀린다 — 버튼이 죽은 채 남지 않게. */
+    var done = function (ok) {
+      scBusy = false;
+      renderConnect();
+      renderAssistantToken();
+      return ok;
+    };
+    return scFetch(SC_API + '/v1/delegation/tokens', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', accept: 'application/json' },
@@ -3550,42 +3664,67 @@
       })
     }).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (d) {
-        if (r.ok && d && d.token) {
+        if (r.ok && d && /^dt_/.test(String(d.token || ''))) {
           var g = d.grant || {};
-          scGrantSave({ token: d.token, jti: g.jti || '', expires_at: g.expires_at || '', scopes: g.scopes || SC_SCOPES, at: Date.now() });
-          if (!silent) toast(t('aiaTokenToast'));
+          /* 새 키는 항상 기존 키를 덮어쓴다 — 발급에 성공했는데 옛 키가 남는 일은 없다. */
+          var savedOk = scGrantSave({ token: d.token, jti: g.jti || '', expires_at: g.expires_at || '', scopes: g.scopes || SC_SCOPES, at: Date.now() });
+          scPendingRevoke = null;
+          scVerifyJti = g.jti || d.token; /* 방금 발급받은 키 — 서버 원장에 있다 */
+          scCheck = 'active';
+          scErr = savedOk ? '' : t('aiaTokenSaveFail');
+          if (savedOk && !silent) toast(t('aiaTokenToast'));
           return true;
         }
-        if (r.status === 401 || r.status === 403) {
-          scErr = t('aiaTokenFail');
-        } else {
-          scErr = (d && (d.message || d.error)) || t('aiaTokenFail');
-        }
+        if (r.status === 401 || r.status === 403) scErr = t('aiaTokenFail') + ' (HTTP ' + r.status + ')';
+        else if (r.status) scErr = t('aiaTokenFail') + ' (HTTP ' + r.status + ') ' + String((d && (d.message || d.error)) || '').slice(0, 80);
+        else scErr = t('aiaTokenFail');
         return false;
       });
-    }).catch(function () { scErr = t('aiaTokenFail'); return false; }).then(function (ok) {
-      scBusy = false;
-      renderConnect();
-      renderAssistantToken();
-      return ok;
-    });
+    }, function () {
+      scErr = t('aiaTokenTimeout');
+      return false;
+    }).then(done, function () { scErr = t('aiaTokenFail'); return done(false); });
   }
 
+  /* 폐기 — ① 이 브라우저에서 먼저 지우고 화면을 바로 바꾼다 ② 서버 폐기는 뒤따라 보낸다.
+     서버가 이미 모르는 키(grant_not_found, 404)도 성공으로 본다. 서버 폐기를 확인하지 못하면
+     「서버 폐기 다시 시도」 버튼을 남겨 폐기했다고 속이지 않는다 (2026-12-17). */
   function scRevokeToken() {
-    if (!scGrant || scBusy) return;
-    scBusy = true;
+    if (!scGrant) return;
+    var jti = String(scGrant.jti || '');
+    scGrantSave(null);
+    scErr = '';
+    scCheck = '';
+    scNoAuto = true; /* 사용자가 지운 키를 자동 발급으로 되살리지 않는다 */
+    scNote = t('aiaTokenRevokedLocal');
+    scPendingRevoke = jti ? { jti: jti } : null;
+    renderConnect();
     renderAssistantToken();
-    var jti = encodeURIComponent(scGrant.jti || '');
-    var p = jti ? fetch(SC_API + '/v1/delegation/tokens/' + jti + '/revoke', {
+    toast(t('aiaTokenRevoked'));
+    if (!jti) return;
+    scRevokeOnServer(jti);
+  }
+
+  function scRevokeOnServer(jti) {
+    if (!jti) return Promise.resolve(false);
+    return scFetch(SC_API + '/v1/delegation/tokens/' + encodeURIComponent(jti) + '/revoke', {
       method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason: 'showcase-ui: 사용자가 화면에서 폐기' })
-    }).catch(function () { return null; }) : Promise.resolve(null);
-    p.then(function () {
-      scGrantSave(null);
-      scBusy = false;
-      toast(t('aiaTokenRevoked'));
-      renderConnect();
+    }, 12000).then(function (r) {
+      /* 200 폐기 완료 · 404 이미 없음 — 둘 다 서버에 이 키가 없다는 뜻이다. */
+      if (r.ok || r.status === 404) {
+        scPendingRevoke = null;
+        scNote = t('aiaTokenRevokedServerOk');
+        return true;
+      }
+      scNote = t('aiaTokenRevokedServer');
+      return false;
+    }, function () {
+      scNote = t('aiaTokenRevokedServer');
+      return false;
+    }).then(function (ok) {
       renderAssistantToken();
+      return ok;
     });
   }
 
@@ -3657,10 +3796,13 @@
       location.href = 'https://cloud.aidodo.kr/account/?next=' + encodeURIComponent(back);
       return;
     }
+    if (scBusy) return;
     var copy = function () { scCopyLine(scOneFeedback); };
-    if (scGrant && scGrant.token) { copy(); return; }
-    scIssueToken(true).then(function (ok) {
-      if (ok) copy(); else toast(t('aiaReadyFail'));
+    /* 복사 직전에 서버에 1회 확인 — 죽은 키면 새 키로 바꾼 뒤 새 한 줄을 복사한다 (2026-12-17). */
+    scEnsureFresh().then(function (ok) {
+      if (ok && scGrant && scGrant.token) { copy(); return; }
+      toast(t('aiaReadyFail'));
+      scRevealLine();
     });
   }
 
@@ -5059,6 +5201,11 @@
           copyText(scConnectLine(scGrant && scGrant.token)).then(function (ok) { toast(ok ? t('aiaCopied') : t('aiaCopyFail')); });
           return;
         }
+        if (el.closest('[data-sc-token-revoke-retry]')) {
+          e.preventDefault();
+          if (scPendingRevoke && scPendingRevoke.jti) scRevokeOnServer(scPendingRevoke.jti);
+          return;
+        }
         if (el.closest('[data-sc-token-revoke]')) { e.preventDefault(); scRevokeToken(); return; }
       });
     }
@@ -5280,9 +5427,30 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
+        /* 홈 화면에 설치한 앱이 구버전 UI 에 갇히지 않게 — 새 셸로 바뀌면 한 번만 새로고침한다 (2026-12-17). */
+        var hadController = !!navigator.serviceWorker.controller;
+        var reloaded = false;
+        if (hadController) {
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (reloaded) return;
+            reloaded = true;
+            try { location.reload(); } catch (e) {}
+          });
+        }
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          try { reg.update(); } catch (e) {}
+        }).catch(function () {});
       });
     }
+    /* 다른 탭에서 새 키를 발급·폐기해도 이 탭 화면이 옛 키를 계속 보여 주지 않게. */
+    window.addEventListener('storage', function (e) {
+      if (e.key !== SC_TOKEN_KEY && e.key !== null) return;
+      scGrantLoad();
+      scCheck = '';
+      scVerifyJti = '';
+      renderConnect();
+      renderAssistantToken();
+    });
   }
 
   if (document.readyState === 'loading') {
