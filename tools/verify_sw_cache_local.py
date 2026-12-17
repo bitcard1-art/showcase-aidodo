@@ -5,7 +5,7 @@
 수정 후 sw.js 는 셸 자산도 「네트워크 우선」이라, 온라인에서는 캐시에 옛 복사본이 있어도
 항상 서버의 새 파일을 쓴다. 이 스크립트가 그 사실을 실제 브라우저 SW 로 확인한다.
 
-  A. SW 가 등록·활성화되고 캐시 이름이 새 버전(showcase-shell-v2026-12-17token1)이다
+  A. SW 가 등록·활성화되고 캐시 이름이 새 버전(showcase-shell-v2026-12-17fail2)이다
   B. 현재 URL 의 복사본을 일부러 「옛 파일」로 바꿔 두어도 새로고침하면 새 파일을 쓴다
   C. 옛 캐시(showcase-shell-v2026-12-17copyfix1)는 activate 에서 지워진다
   D. 오프라인이 되면 캐시로 화면이 열린다(설치형 앱 오프라인 동작 유지)
@@ -27,7 +27,7 @@ SRC = '/workspace/work/showcase-aidodo'
 ROOT = '/workspace/work/_tokenqa/sw-site'
 PORT = 8842
 BASE = 'http://127.0.0.1:%d/' % PORT
-CACHE_NEW = 'showcase-shell-v2026-12-17token1'
+CACHE_NEW = 'showcase-shell-v2026-12-17fail2'
 CACHE_OLD = 'showcase-shell-v2026-12-17copyfix1'
 
 
@@ -94,14 +94,14 @@ def main():
         page.evaluate("""
           async () => {
             const c = await caches.open('%s');
-            await c.put('/assets/app.js?v=20261217token1',
+            await c.put('/assets/app.js?v=20261217fail2',
               new Response('/*STALECOPY*/ window.__stale=true;', {headers: {'content-type': 'text/javascript'}}));
-            const hit = await c.match('/assets/app.js?v=20261217token1');
+            const hit = await c.match('/assets/app.js?v=20261217fail2');
             return hit ? await hit.text() : 'none';
           }
         """ % CACHE_NEW)
         body = page.evaluate("""async () => {
-            const r = await fetch('/assets/app.js?v=20261217token1');
+            const r = await fetch('/assets/app.js?v=20261217fail2');
             return await r.text();
         }""")
         check('STALECOPY' not in body and 'scRevokeToken' in body,

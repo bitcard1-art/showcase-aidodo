@@ -3324,26 +3324,36 @@
       '<button type="button" class="aia-res-go" data-aia-go="1">' + esc(t('aiaSee')) + ' →</button>';
   }
 
+  function scNeedRelogin() { return isMember() && scErrKind === 'auth'; }
+
   function renderConnect() {
     var st = $('#aiaState');
     var stx = $('#aiaStateTx');
     var acct = $('#aiaAcct');
+    var note = $('#aiaStateNote');
     var one = $('#aiaOneClick');
     var oneTx = $('#aiaOneClickTx');
     var hint = $('#aiaOneClickHint');
     var adv = $('#aiaAdv');
     var member = isMember();
     var ready = member && !!(scGrant && scGrant.token);
+    var relogin = scNeedRelogin();
     var state = !member ? 'guest' : (ready ? 'on' : (scErr ? 'fail' : (scBusy ? 'busy' : ((scNoAuto || scAutoTried) ? 'none' : 'busy'))));
     /* ① 로그인만 되면 바로 「● 연결 준비 완료」 — 발급 단계는 화면에서 사라졌다 (2026-12-17). */
     if (st) st.setAttribute('data-state', state);
     if (stx) stx.textContent = t(state === 'on' ? 'aiaReadyOn' : state === 'busy' ? 'aiaReadyBusy' : state === 'fail' ? 'aiaReadyFail' : state === 'none' ? 'aiaReadyNone' : 'aiaReadyGuest');
+    /* 실패 사유(HTTP 상태·재로그인 안내)는 접힌 「고급」이 아니라 첫 화면에 그대로 — "버튼을 한 번 더"만 보이던 문제 (2026-12-17). */
+    if (note) {
+      note.textContent = scErr || '';
+      note.hidden = !scErr;
+      note.setAttribute('data-kind', scErrKind || '');
+    }
     if (one) {
-      one.setAttribute('data-state', member ? 'copy' : 'login');
+      one.setAttribute('data-state', member ? (relogin ? 'relogin' : 'copy') : 'login');
       one.disabled = !!(member && scBusy && !ready);
     }
-    if (oneTx && !aiaFbTimer) oneTx.textContent = t(member ? 'aiaOneClick' : 'aiaLoginCta');
-    if (hint) hint.textContent = t(member ? 'aiaOneClickHint' : 'aiaLoginHint');
+    if (oneTx && !aiaFbTimer) oneTx.textContent = t(relogin ? 'aiaRelogin' : member ? 'aiaOneClick' : 'aiaLoginCta');
+    if (hint) hint.textContent = t(relogin ? 'aiaReloginHint' : member ? 'aiaOneClickHint' : 'aiaLoginHint');
     /* 비로그인 화면에는 발급·폐기 이야기가 나오지 않게 — 버튼 하나만 남긴다. */
     if (adv) adv.hidden = !member;
     if (acct) {
@@ -3441,6 +3451,11 @@
   var scGrant = null;
   var scBusy = false;
   var scErr = '';
+  /* 실패의 종류 — '' | 'auth'(로그인 문제) | 'server'(5xx) | 'network'(닿지 못함) | 'limit'(429) | 'client'(기타 4xx) | 'store'(브라우저 저장 실패).
+     종류마다 첫 화면의 문구·버튼이 달라진다(2026-12-17) — 모든 실패를 "버튼을 한 번 더"로 뭉뚱그리지 않는다. */
+  var scErrKind = '';
+  /* 마지막 발급 시도 시각 — 화면을 다시 열었을 때 한 번만 자동 재시도하려고 쓴다. */
+  var scLastTryAt = 0;
   var scNote = '';
   /* '' | 'active' | 'dead' | 'error' — 서버에 물어본 결과(고급 상자에 그대로 보인다). */
   var scCheck = '';
@@ -3532,6 +3547,11 @@
     if (!scGrant || !scGrant.token) return scIssueToken(true);
     var had = scGrant;
     return scVerifyToken().then(function (state) {
+      if (state === 'active') {
+        /* 서버가 이 키를 살아 있다고 했다 — 지난 실패 문구를 지운다(성공한 화면에 실패 사유를 남기지 않는다). */
+        if (scErr) { scErr = ''; scErrKind = ''; renderConnect(); renderAssistantToken(); }
+        return true;
+      }
       if (state !== 'dead') return true;
       if (!scGrant || scGrant.token !== had.token) return true; /* 다른 탭이 이미 바꿨다 */
       var tail = String(had.token).slice(-6);
@@ -3616,6 +3636,11 @@
        키가 없을 때만 발급한다(탭을 여러 개 열어도 토큰이 쌓이지 않게). */
   function scAutoIssue() {
     if (scBusy || !isMember() || scNoAuto) return;
+    /* 지난번 실패가 서버·연결 문제였다면, 화면을 다시 열었을 때 한 번만 다시 시도한다.
+       (같은 화면에서 반복 호출하지는 않는다 — 로그인 문제는 재시도해도 달라지지 않으므로 건너뛴다.) */
+    if (!scGrant && scErr && scAutoTried && scErrKind !== 'auth' && scErrKind !== 'store' && Date.now() - scLastTryAt > 4000) {
+      scAutoTried = false;
+    }
     /* 이미 키가 있으면 「서버에 살아 있는 키인지」를 화면당 한 번만 확인한다 —
        서버에서 사라진 옛 키를 쥐고 있으면 여기서 조용히 새 키로 바꾼다 (2026-12-17). */
     if (scGrant && scGrant.token) {
@@ -3635,26 +3660,115 @@
     }, 350);
   }
 
-  /* 발급 — SSO 쿠키가 그대로 실려야 하므로 credentials:'include'
-     silent=true 면 성공 토스트를 띄우지 않는다(자동 발급·원클릭 복사는 한 번만 알린다). */
+  /* 이 화면의 저장소에 로그인 토큰(Supabase access token)이 남아 있는 환경(앱 WebView 등)에서는
+     Authorization: Bearer 도 함께 보낸다 — SSO 쿠키가 브라우저 정책으로 실리지 않아도 서버가 사람을 확인한다.
+     (쿠키가 있으면 서버는 쿠키를 먼저 보고, 이 헤더는 보조 수단이다.) */
+  var SC_AUTH_KEYS = ['aidodo.sso.session', 'aidodo.sso.access', 'aidodo.access.token'];
+  function scBearer() {
+    for (var i = 0; i < SC_AUTH_KEYS.length; i++) {
+      var raw = null;
+      try { raw = localStorage.getItem(SC_AUTH_KEYS[i]); } catch (e) { raw = null; }
+      if (!raw) { try { raw = sessionStorage.getItem(SC_AUTH_KEYS[i]); } catch (e) { raw = null; } }
+      if (!raw) continue;
+      var tok = String(raw);
+      if (tok.charAt(0) === '{') {
+        try {
+          var j = JSON.parse(tok);
+          tok = String((j && (j.access_token || (j.session && j.session.access_token))) || '');
+        } catch (e) { tok = ''; }
+      }
+      if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(tok)) return tok;
+    }
+    return '';
+  }
+  function scAuthHeaders(extra) {
+    var h = Object.assign({ 'Content-Type': 'application/json', accept: 'application/json' }, extra || {});
+    var b = scBearer();
+    if (b) h.Authorization = 'Bearer ' + b;
+    return h;
+  }
+
+  /* 실패 문구 — 종류별로 원인과 다음 행동이 다르다 (2026-12-17). */
+  function scErrText(kind, status, detail) {
+    var msg = '';
+    if (kind === 'auth') msg = t('aiaErrAuth', { status: status || 401 });
+    else if (kind === 'server') msg = t('aiaErrServer', { status: status || 500 });
+    else if (kind === 'limit') msg = t('aiaErrLimited', { status: status || 429 });
+    else if (kind === 'network') msg = t('aiaErrNetwork');
+    else msg = t('aiaErrClient', { status: status || 0 });
+    var tail = String(detail || '').replace(/\s+/g, ' ').trim();
+    if (tail && tail.length <= 80) msg += ' (' + tail + ')';
+    return msg;
+  }
+
+  /* 지금 이 브라우저가 정말 로그인 상태인지 서버에 물어본다 — true / false / null(물어보지 못함). */
+  function scProbeSession() {
+    var h = { accept: 'application/json' };
+    var b = scBearer();
+    if (b) h.Authorization = 'Bearer ' + b;
+    return scFetch(SC_API + '/v1/account/session?probe=1', {
+      method: 'GET', credentials: 'include', cache: 'no-store', headers: h
+    }, 8000).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        return !!(r.ok && d && d.authenticated);
+      });
+    }, function () { return null; });
+  }
+
+  /* 서버가 '로그인 아님'이라고 하면 화면도 게스트로 내린다 — '준비하지 못했어요'로 붙잡아 두지 않는다. */
+  function scMarkLoggedOut() {
+    sessionKnown = true;
+    syncState.status = 'guest';
+    syncState.memberId = null;
+    syncState.userName = '';
+    syncState.email = '';
+    scAutoTried = true;
+    try { refreshSyncBar(); } catch (e) {}
+    try { applyProLinks(); } catch (e) {}
+    try { renderWallet(); } catch (e) {}
+  }
+
+  /* 발급 — SSO 쿠키가 그대로 실려야 하므로 credentials:'include' (+ 있으면 Bearer)
+     silent=true 면 성공 토스트를 띄우지 않는다(자동 발급·원클릭 복사는 한 번만 알린다).
+     실패는 종류별로 기록하고, 일시 장애(5xx·닿지 않음)는 스스로 한 번 더 시도한다. */
   function scIssueToken(silent) {
     if (scBusy || !isMember()) return Promise.resolve(false);
     scBusy = true;
     scErr = '';
+    scErrKind = '';
     scNote = '';
+    scLastTryAt = Date.now();
     renderConnect();
     renderAssistantToken();
     /* 성공이든 실패든 busy 는 반드시 풀린다 — 버튼이 죽은 채 남지 않게. */
-    var done = function (ok) {
+    var finish = function (ok) {
       scBusy = false;
       renderConnect();
       renderAssistantToken();
       return ok;
     };
+    return scIssueAttempt(silent, 0).then(finish, function () {
+      if (!scErr) { scErrKind = 'client'; scErr = scErrText('client', 0, ''); }
+      return finish(false);
+    });
+  }
+
+  function scIssueAttempt(silent, attempt) {
+    /* 일시 장애는 900ms 뒤 한 번 더 — 사용자에게 '버튼 한 번 더'를 떠넘기지 않는다. */
+    var retryLater = function (kind, status, detail) {
+      if ((kind === 'server' || kind === 'network') && attempt < 1) {
+        return new Promise(function (res) { setTimeout(res, 900); }).then(function () {
+          return scIssueAttempt(silent, attempt + 1);
+        });
+      }
+      scErrKind = kind;
+      scErr = scErrText(kind, status, detail);
+      return false;
+    };
     return scFetch(SC_API + '/v1/delegation/tokens', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+      headers: scAuthHeaders(),
       body: JSON.stringify({
         agent: { id: 'pickle', name: '피클', vendor: 'AIDODO' },
         scopes: SC_SCOPES,
@@ -3671,19 +3785,42 @@
           scPendingRevoke = null;
           scVerifyJti = g.jti || d.token; /* 방금 발급받은 키 — 서버 원장에 있다 */
           scCheck = 'active';
+          scErrKind = '';
           scErr = savedOk ? '' : t('aiaTokenSaveFail');
+          if (!savedOk) scErrKind = 'store';
           if (savedOk && !silent) toast(t('aiaTokenToast'));
           return true;
         }
-        if (r.status === 401 || r.status === 403) scErr = t('aiaTokenFail') + ' (HTTP ' + r.status + ')';
-        else if (r.status) scErr = t('aiaTokenFail') + ' (HTTP ' + r.status + ') ' + String((d && (d.message || d.error)) || '').slice(0, 80);
-        else scErr = t('aiaTokenFail');
-        return false;
+        var detail = String((d && (d.message || d.error)) || '').slice(0, 80);
+        /* 401·403 — 로그인 문제다. 정말 로그아웃인지 서버에 한 번 물어본 뒤, 그에 맞는 화면으로 보낸다. */
+        if (r.status === 401 || r.status === 403) {
+          return scProbeSession().then(function (auth) {
+            if (auth === false) {
+              scMarkLoggedOut();
+              scErrKind = 'auth';
+              scErr = t('aiaErrLoggedOut');
+              return false;
+            }
+            if (auth === null) return retryLater('network', r.status, detail);
+            /* 로그인은 살아 있는데 서버가 확인하지 못한 경우 — 한 번 더 시도하고, 그래도 안 되면 재로그인 안내. */
+            if (attempt < 1) {
+              return new Promise(function (res) { setTimeout(res, 900); }).then(function () {
+                return scIssueAttempt(silent, attempt + 1);
+              });
+            }
+            scErrKind = 'auth';
+            scErr = scErrText('auth', r.status, detail);
+            return false;
+          });
+        }
+        if (r.status === 429) return retryLater('limit', 429, detail);
+        if (r.status >= 500) return retryLater('server', r.status, detail);
+        if (!r.status) return retryLater('network', 0, detail);
+        return retryLater('client', r.status, detail);
       });
     }, function () {
-      scErr = t('aiaTokenTimeout');
-      return false;
-    }).then(done, function () { scErr = t('aiaTokenFail'); return done(false); });
+      return retryLater('network', 0, '');
+    });
   }
 
   /* 폐기 — ① 이 브라우저에서 먼저 지우고 화면을 바로 바꾼다 ② 서버 폐기는 뒤따라 보낸다.
@@ -3694,6 +3831,7 @@
     var jti = String(scGrant.jti || '');
     scGrantSave(null);
     scErr = '';
+    scErrKind = '';
     scCheck = '';
     scNoAuto = true; /* 사용자가 지운 키를 자동 발급으로 되살리지 않는다 */
     scNote = t('aiaTokenRevokedLocal');
@@ -3708,7 +3846,7 @@
   function scRevokeOnServer(jti) {
     if (!jti) return Promise.resolve(false);
     return scFetch(SC_API + '/v1/delegation/tokens/' + encodeURIComponent(jti) + '/revoke', {
-      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', credentials: 'include', headers: scAuthHeaders(),
       body: JSON.stringify({ reason: 'showcase-ui: 사용자가 화면에서 폐기' })
     }, 12000).then(function (r) {
       /* 200 폐기 완료 · 404 이미 없음 — 둘 다 서버에 이 키가 없다는 뜻이다. */
@@ -3788,20 +3926,23 @@
     fb();
   }
 
-  /* 원클릭 — 누르면 연결 한 줄이 클립보드로. 로그인 전이면 로그인 화면으로 이어진다. */
+  /* 원클릭 — 누르면 연결 한 줄이 클립보드로. 로그인 전이면 로그인 화면으로 이어진다.
+     실패하면 '버튼을 한 번 더'가 아니라 실제 사유(HTTP 상태·재로그인)를 보여 준다 (2026-12-17). */
+  function scGoLogin() {
+    var back = location.origin + location.pathname + location.search;
+    location.href = 'https://cloud.aidodo.kr/account/?next=' + encodeURIComponent(back);
+  }
+
   function scOneClick() {
-    if (!isMember()) {
-      /* 로그인하고 돌아오면 자동 발급이 돌아 큰 버튼이 바로 '복사'로 바뀐다. */
-      var back = location.origin + location.pathname + location.search;
-      location.href = 'https://cloud.aidodo.kr/account/?next=' + encodeURIComponent(back);
-      return;
-    }
+    /* 로그인 전이거나, 서버가 로그인을 받아 주지 않는 상태(401)면 재로그인으로 이어진다. */
+    if (!isMember() || scNeedRelogin()) { scGoLogin(); return; }
     if (scBusy) return;
     var copy = function () { scCopyLine(scOneFeedback); };
     /* 복사 직전에 서버에 1회 확인 — 죽은 키면 새 키로 바꾼 뒤 새 한 줄을 복사한다 (2026-12-17). */
     scEnsureFresh().then(function (ok) {
       if (ok && scGrant && scGrant.token) { copy(); return; }
-      toast(t('aiaReadyFail'));
+      toast(scErr || t('aiaReadyFail'));
+      renderConnect();
       scRevealLine();
     });
   }
