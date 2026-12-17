@@ -44,7 +44,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261217fail2">
+<link rel="stylesheet" href="assets/styles.css?v=20261217rail1">
 
 <script type="application/ld+json">
 {
@@ -121,108 +121,91 @@
 </header>
 
 <div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" aria-labelledby="drawerTitle" aria-hidden="true">
-  <div class="drawer-head">
-    <b id="drawerTitle" data-i18n="drawerTitle">메뉴</b>
-    <button type="button" class="drawer-x" id="drawerClose" aria-label="닫기" data-i18n-aria="drawerClose">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+<aside class="sc-rail" id="drawer" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="rail-top">
+    <a class="rail-brand" href="#memo" aria-label="SHOWCASE AIDODO">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.3 6.2 6.2 2.3-6.2 2.3L12 19.6l-2.3-6.2L3.5 11.1l6.2-2.3z"/></svg>
+      </span>
+      <span><b>SHOWCASE</b><i>AIDODO</i></span>
+    </a>
+    <button type="button" class="rail-x" id="drawerClose" aria-label="닫기" data-i18n-aria="drawerClose">✕</button>
+  </div>
+  <b class="sr" id="drawerTitle" data-i18n="drawerTitle">메뉴</b>
+  <nav class="rail-nav" aria-labelledby="drawerTitle">
+    <!-- 기록 — 메모하기 · 월간 일기 · 오늘의 판단 리포트 (실제 화면 탭 그대로) -->
+    <div class="rail-grp">
+      <p class="rail-h" data-i18n="drawerGroupRecord">기록</p>
+      <button type="button" class="rail-a dnav" data-view="memo"><b>01</b><span data-i18n="gtMemo">메모</span></button>
+      <button type="button" class="rail-a dnav" data-view="calendar"><b>02</b><span data-i18n="gtDaily">월간 일기</span></button>
+      <button type="button" class="rail-a dnav" data-view="digest"><b>03</b><span data-i18n="gtReport">오늘의 내 판단 리포트</span></button>
+    </div>
+
+    <!-- 보상 설명 — 나의 미래자산 · 포인트 지갑(준비 중) · 어떻게 돈이 되나 -->
+    <div class="rail-grp">
+      <p class="rail-h" data-i18n="drawerReward">보상 설명</p>
+      <button type="button" class="rail-a dnav" data-view="future"><b>04</b><span data-i18n="gtFuture">나의 미래자산</span></button>
+      <button type="button" class="rail-a dnav" data-view="wallet"><b>05</b><span data-i18n="gtWalletSoon">포인트 지갑 (준비 중)</span></button>
+      <button type="button" class="rail-a dnav" data-view="money"><b>06</b><span data-i18n="gtMoney">어떻게 돈이 되나</span></button>
+    </div>
+
+    <!-- 내 정보 · 연결 — 기초정보 · 웨어러블 · AI 비서(피클) · 혜택 -->
+    <div class="rail-grp">
+      <p class="rail-h" data-i18n="railGroupMe">내 정보 · 연결</p>
+      <button type="button" class="rail-a dnav" data-view="profile"><b>07</b><span data-i18n="drawerProfile">내 기초정보 · 학습자료</span></button>
+      <button type="button" class="rail-a dnav" data-view="wearable"><b>08</b><span data-i18n="drawerWearable">AI 안경 · 스마트워치</span></button>
+      <button type="button" class="rail-a dnav" id="aiAssistantBtn" data-ai-open="1" aria-haspopup="dialog" aria-controls="aiAssistantModal"><b>09</b><span data-i18n="drawerAiSoon">AI 비서 연결하기</span></button>
+      <button type="button" class="rail-a dnav" data-view="benefits"><b>10</b><span data-i18n="drawerBenefitsSoon">오늘의 연결 · 혜택 (준비 중)</span></button>
+    </div>
+
+    <!-- 쇼케이스란 — 판단 사례 · 나중에 어떻게 쓰나 -->
+    <div class="rail-grp">
+      <p class="rail-h" data-i18n="railGroupAbout">쇼케이스란</p>
+      <button type="button" class="rail-a dnav" data-view="cases"><b>11</b><span data-i18n="drawerCases">무엇을 포기하고 무엇을 골랐나</span></button>
+      <button type="button" class="rail-a dnav" data-view="later"><b>12</b><span data-i18n="navLater">나중에 어떻게 쓰나?</span></button>
+    </div>
+
+    <!-- AIDODO 플랫폼 — 다른 사이트로 (showcase 는 현재 위치 표시) -->
+    <div class="rail-grp">
+      <p class="rail-h" data-i18n="railGroupPlat">AIDODO 플랫폼</p>
+      <div class="rail-plat">
+        <span class="rail-plat-k" data-i18n="railPlatStore">매장 · 기록</span>
+        <span class="rail-plat-l"><a href="https://kamf.aidodo.kr/">KAMF</a><a href="https://pro.aidodo.kr/">PRO</a><a href="https://showcase.aidodo.kr/" aria-current="page">Showcase</a></span>
+      </div>
+      <div class="rail-plat">
+        <span class="rail-plat-k" data-i18n="railPlatOps">진단 · 운영</span>
+        <span class="rail-plat-l"><a href="https://axc.aidodo.kr/">AXC</a><a href="https://cloud.aidodo.kr/">AX Cloud</a><a href="https://geo.aidodo.kr/">GEO</a></span>
+      </div>
+      <div class="rail-plat">
+        <span class="rail-plat-k" data-i18n="railPlatTrade">거래 · 위탁</span>
+        <span class="rail-plat-l"><a href="https://b2b.aidodo.kr/">B2B</a><a href="https://bpo.aidodo.kr/">BPO</a><a href="https://pay.aidodo.kr/">Pay</a></span>
+      </div>
+    </div>
+
+    <!-- 계정 · 연결 -->
+    <div class="rail-grp">
+      <p class="rail-h" data-i18n="railGroupAcct">계정 · 연결</p>
+      <a class="rail-a" href="https://cloud.aidodo.kr/account/?next=https%3A%2F%2Fshowcase.aidodo.kr%2F"><span data-i18n="railSso">통합 회원 (SSO)</span></a>
+      <a class="rail-a" href="https://aidodo.kr/"><span data-i18n="railHub">대표 허브 · aidodo.kr</span></a>
+      <a class="rail-a" href="https://cs.aidodo.kr/"><span data-i18n="railCs">통합 고객센터 (CS)</span></a>
+      <a class="rail-a" href="https://panc.krsys.net/" target="_blank" rel="noopener"><span data-i18n="railPanc">판크 명함 (24시간)</span></a>
+    </div>
+
+    <!-- 함께 하기 — 기업 파일럿 신청 · 앱 설치 -->
+    <div class="rail-grp">
+      <p class="rail-h" data-i18n="drawerGroupJoin">함께 하기</p>
+      <button type="button" class="rail-a rail-act" id="drawerApply" aria-controls="apply"><span data-i18n="drawerApply">기업 파일럿 신청</span></button>
+      <button type="button" class="rail-a rail-act" id="drawerInstall"><span data-i18n="drawerInstall">앱 설치</span></button>
+    </div>
+
+    <p class="rail-note" id="drawerNote" data-i18n="drawerNote">입력한 내용과 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</p>
+  </nav>
+  <div class="rail-foot">
+    <button class="rail-cta" type="button" id="railApply">
+      <span><span data-i18n="drawerApply">기업 파일럿 신청</span><i data-i18n="railCtaSub">1영업일 내 회신 · 회사·이메일 두 칸</i></span>
+      <b aria-hidden="true">→</b>
     </button>
   </div>
-  <nav class="drawer-nav" aria-labelledby="drawerTitle">
-    <!-- ✍️ 기록 — 메모하기 · 월간 일기 · 오늘의 판단 리포트를 하나로 (2026-12-17 메뉴 정리) -->
-    <button type="button" class="dnav is-record" data-view="memo" data-group="record">
-      <span class="dnav-ic" aria-hidden="true">✍️</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerRecord">기록</b>
-        <span data-i18n="drawerRecordSub">메모하기 · 월간 일기 · 오늘의 판단 리포트</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <button type="button" class="dnav" data-view="profile">
-      <span class="dnav-ic" aria-hidden="true">📚</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerProfile">내 기초정보 · 학습자료</b>
-        <span data-i18n="drawerProfileSub">먹는 약 · 반려동물 · 알레르기 · 관심사</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <!-- 💎 보상 설명 — 나의 미래자산 · 포인트 지갑(준비 중) · 어떻게 돈이 되나를 하나로 -->
-    <button type="button" class="dnav is-wealth" data-view="future" data-group="reward">
-      <span class="dnav-ic" aria-hidden="true">💎</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerReward">보상 설명</b>
-        <span data-i18n="drawerRewardSub">나의 미래자산 · 포인트 지갑(준비 중) · 어떻게 돈이 되나</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <button type="button" class="dnav" data-view="wearable">
-      <span class="dnav-ic" aria-hidden="true">👓</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerWearable">AI 안경 · 스마트워치</b>
-        <span data-i18n="drawerWearableSub">직접 입력하지 않아도 자동으로 쌓이는 연결</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <p class="drawer-lbl" data-i18n="drawerGroupViews">기본 화면</p>
-
-    <button type="button" class="dnav is-small" data-view="cases">
-      <span class="dnav-ic" aria-hidden="true">🧭</span>
-      <span class="dnav-tx"><b data-i18n="drawerCases">무엇을 포기하고 무엇을 골랐나</b></span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-    <button type="button" class="dnav is-small" data-view="later">
-      <span class="dnav-ic" aria-hidden="true">🕰️</span>
-      <span class="dnav-tx"><b data-i18n="navLater">나중에 어떻게 쓰나?</b></span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <p class="drawer-lbl" data-i18n="drawerGroupMore">오늘</p>
-
-    <!-- AI 비서(피클) 연결 — 아직 실제 자동 연결 전이라 이름에 (준비 중) 표기 -->
-    <button type="button" class="dnav is-ai" id="aiAssistantBtn" data-ai-open="1" aria-haspopup="dialog" aria-controls="aiAssistantModal">
-      <span class="dnav-ic" aria-hidden="true">🥒</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerAiSoon">AI 비서 연결하기</b>
-        <span data-i18n="drawerAiSub">피클 등 내 AI 비서와 대화한 중요 메모를 자동으로 쇼케이스에 기록하고 동기화합니다</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <button type="button" class="dnav" data-view="benefits">
-      <span class="dnav-ic" aria-hidden="true">🎁</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerBenefitsSoon">오늘의 연결 · 혜택 (준비 중)</b>
-        <span data-i18n="drawerBenefitsSub">내 기록과 맞는 미션 · 연결된 서비스</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <p class="drawer-lbl" data-i18n="drawerGroupJoin">함께 하기</p>
-
-    <!-- 기업 파일럿 신청 — 상단 헤더 CTA(721px 이상)와 같은 폼. 좁은 화면에서는 이 항목이 대신한다 -->
-    <button type="button" class="dnav is-apply" data-view="memo" id="drawerApply" aria-controls="apply">
-      <span class="dnav-ic" aria-hidden="true">📩</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerApply">기업 파일럿 신청</b>
-        <span data-i18n="drawerApplySub">기업 파일럿 · 제휴 — 1영업일 내 회신</span>
-      </span>
-      <svg class="dnav-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-    </button>
-
-    <!-- 앱 설치(PWA) — 홈 화면에 추가 (푸터 중복 제거 · 여기 하나만) -->
-    <button type="button" class="dnav is-small is-install" id="drawerInstall">
-      <span class="dnav-ic" aria-hidden="true">📲</span>
-      <span class="dnav-tx">
-        <b data-i18n="drawerInstall">앱 설치</b>
-        <span data-i18n="drawerInstallSub">홈 화면에 추가 · 안드로이드 · 아이폰</span>
-      </span>
-    </button>
-  </nav>
-  <p class="drawer-note" id="drawerNote" data-i18n="drawerNote">입력한 내용과 사진은 서버로 보내지 않고 이 브라우저에만 저장됩니다.</p>
 </aside>
 
 <main id="main">
@@ -1186,7 +1169,7 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261217fail2"></script>
+<script src="assets/i18n.js?v=20261217rail1"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
 <script src="assets/app.js?v=20261217fail2"></script>
 <script>
@@ -1312,6 +1295,9 @@
   if (hdrBtn) hdrBtn.addEventListener('click', goApply);
   var drBtn = document.getElementById('drawerApply');
   if (drBtn) drBtn.addEventListener('click', function () { setTimeout(goApply, 40); });
+  /* 레일 하단 CTA — 같은 신청란으로 (2026-12-17) */
+  var railBtn = document.getElementById('railApply');
+  if (railBtn) railBtn.addEventListener('click', function () { setTimeout(goApply, 40); });
   var footApply = document.getElementById('footApply');
   if (footApply) footApply.addEventListener('click', function (e) { e.preventDefault(); goApply(); });
 

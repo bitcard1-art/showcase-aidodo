@@ -4909,6 +4909,84 @@
     if (el) el.setAttribute('content', value);
   }
 
+  /* ── 2026-12-17 · 좌측 ☰ 레일 — 새 그룹 이름·플랫폼 칩·CTA ── */
+  var RAIL = {
+    ko: {
+      railGroupMe: '내 정보 · 연결',
+      railGroupAbout: '쇼케이스 이해',
+      railGroupPlat: 'AIDODO 플랫폼',
+      railGroupAcct: '계정 · 연결',
+      railPlatStore: '매장 · 기록',
+      railPlatOps: '진단 · 운영',
+      railPlatTrade: '거래 · 위탁',
+      railSso: '통합 회원 (SSO)',
+      railHub: '대표 허브 · aidodo.kr',
+      railCs: '통합 고객센터 (CS)',
+      railPanc: '판크 명함 (24시간)',
+      railCtaSub: '1영업일 내 회신 · 회사·이메일 두 칸'
+    },
+    en: {
+      railGroupMe: 'My info & links',
+      railGroupAbout: 'About Showcase',
+      railGroupPlat: 'AIDODO platforms',
+      railGroupAcct: 'Account & links',
+      railPlatStore: 'Stores · records',
+      railPlatOps: 'Diagnosis · ops',
+      railPlatTrade: 'Trade · outsourcing',
+      railSso: 'Member account (SSO)',
+      railHub: 'Main hub · aidodo.kr',
+      railCs: 'Customer centre (CS)',
+      railPanc: 'PANC card (24h)',
+      railCtaSub: 'Reply within 1 business day · company + email'
+    },
+    vi: {
+      railGroupMe: 'Thông tin & kết nối',
+      railGroupAbout: 'Về Showcase',
+      railGroupPlat: 'Nền tảng AIDODO',
+      railGroupAcct: 'Tài khoản & kết nối',
+      railPlatStore: 'Cửa hàng · ghi chép',
+      railPlatOps: 'Chẩn đoán · vận hành',
+      railPlatTrade: 'Giao dịch · ủy thác',
+      railSso: 'Tài khoản hợp nhất (SSO)',
+      railHub: 'Trang chủ · aidodo.kr',
+      railCs: 'Trung tâm khách hàng (CS)',
+      railPanc: 'Danh thiếp PANC (24h)',
+      railCtaSub: 'Phản hồi trong 1 ngày làm việc · công ty + email'
+    },
+    ja: {
+      railGroupMe: '私の情報・連携',
+      railGroupAbout: 'ショーケースとは',
+      railGroupPlat: 'AIDODO プラットフォーム',
+      railGroupAcct: 'アカウント・連携',
+      railPlatStore: '店舗・記録',
+      railPlatOps: '診断・運用',
+      railPlatTrade: '取引・委託',
+      railSso: '統合会員 (SSO)',
+      railHub: '代表ハブ · aidodo.kr',
+      railCs: '顧客センター (CS)',
+      railPanc: 'PANC 名刺 (24時間)',
+      railCtaSub: '1営業日以内に返信 · 会社・メール2項目'
+    },
+    zh: {
+      railGroupMe: '我的信息 · 连接',
+      railGroupAbout: '了解 Showcase',
+      railGroupPlat: 'AIDODO 平台',
+      railGroupAcct: '账户 · 连接',
+      railPlatStore: '门店 · 记录',
+      railPlatOps: '诊断 · 运营',
+      railPlatTrade: '交易 · 委托',
+      railSso: '统一会员 (SSO)',
+      railHub: '主站 · aidodo.kr',
+      railCs: '客户中心 (CS)',
+      railPanc: 'PANC 名片 (24小时)',
+      railCtaSub: '1 个工作日内回复 · 公司 + 邮箱'
+    }
+  };
+  Object.keys(RAIL).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(RAIL[l]).forEach(function (k) { DICT[l][k] = RAIL[l][k]; });
+  });
+
   function apply(l) {
     lang = LANGS.indexOf(l) > -1 ? l : 'ko';
     var dict = DICT[lang];
