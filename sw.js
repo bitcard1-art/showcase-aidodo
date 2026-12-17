@@ -5,9 +5,9 @@ var CACHE = 'showcase-shell-v2026-12-17easy1';
 var SHELL = [
   '/',
   '/index.html',
-  '/assets/styles.css?v=20261217easy1',
-  '/assets/app.js?v=20261217easy1',
-  '/assets/i18n.js?v=20261217easy1',
+  '/assets/styles.css?v=20261217easy2',
+  '/assets/app.js?v=20261217easy2',
+  '/assets/i18n.js?v=20261217easy2',
   '/assets/cases.js?v=20261213lang',
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',

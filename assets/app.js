@@ -3499,13 +3499,21 @@
       '<p class="aia-token-note">' + esc(t('aiaTokenNote')) + '</p>';
   }
 
-  /* 로그인만 되면 키를 조용히 미리 발급한다 — 사용자가 '발급'을 누를 일이 없다 (2026-12-17). */
+  /* 로그인만 되면 키를 조용히 미리 발급한다 — 사용자가 '발급'을 누를 일이 없다 (2026-12-17).
+     · 한 화면에서 한 번만(scAutoTried) — 실패해도 같은 화면에서 다시 부르지 않는다.
+     · 다른 탭이 먼저 발급해 저장했을 수 있으니 잠깐(350ms) 기다렸다가 저장소를 다시 읽고,
+       키가 없을 때만 발급한다(탭을 여러 개 열어도 토큰이 쌓이지 않게). */
   function scAutoIssue() {
     if (scAutoTried || scBusy) return;
     if (!isMember()) return;
     if (scGrant && scGrant.token) return;
     scAutoTried = true;
-    scIssueToken(true);
+    setTimeout(function () {
+      if (scBusy || !isMember()) return;
+      scGrantLoad();
+      if (scGrant && scGrant.token) { renderConnect(); renderAssistantToken(); return; }
+      scIssueToken(true);
+    }, 350);
   }
 
   /* 발급 — SSO 쿠키가 그대로 실려야 하므로 credentials:'include'
