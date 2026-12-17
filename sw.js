@@ -1,13 +1,13 @@
 /* SHOWCASE · AIDODO — service worker
    Keeps the shell so the app opens from a home-screen icon, even offline.
    Bump CACHE when the shell changes. */
-var CACHE = 'showcase-shell-v2026-12-17easy1';
+var CACHE = 'showcase-shell-v2026-12-17copyfix1';
 var SHELL = [
   '/',
   '/index.html',
-  '/assets/styles.css?v=20261217easy2',
-  '/assets/app.js?v=20261217easy2',
-  '/assets/i18n.js?v=20261217easy2',
+  '/assets/styles.css?v=20261217copyfix1',
+  '/assets/app.js?v=20261217copyfix1',
+  '/assets/i18n.js?v=20261217copyfix1',
   '/assets/cases.js?v=20261213lang',
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',

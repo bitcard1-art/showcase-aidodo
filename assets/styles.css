@@ -1847,6 +1847,8 @@ body:has(.site-drawer.on) [data-aidodo-cs]{display:none!important}
 .aia-big:active{transform:translateY(1px)}
 .aia-big[data-state="login"]{background:linear-gradient(180deg,#F3C768,#E2AC42);color:#2B2103}
 .aia-big[data-state="login"]:hover{background:linear-gradient(180deg,#F6D07C,#E2AC42)}
+.aia-big.is-copied{background:linear-gradient(180deg,#1C9C86,#0F766E)}
+.aia-big.is-copyfail{background:linear-gradient(180deg,#E07A5F,#B4451F)}
 .aia-big[disabled]{opacity:.62;box-shadow:none;cursor:progress}
 .aia-big-ic{font-size:19px;line-height:1}
 .aia-big span:last-child{min-width:0;overflow-wrap:anywhere}
@@ -1917,6 +1919,7 @@ body:has(.site-drawer.on) [data-aidodo-cs]{display:none!important}
   display:block;margin-top:6px;padding:8px 9px;border-radius:8px;background:#F4F7F6;border:1px solid var(--line-soft);
   font-size:11px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere;
 }
+textarea.aia-token-v{width:100%;min-height:58px;resize:none;font-family:inherit;box-sizing:border-box}
 .aia-token-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .aia-token-btn{
   min-height:34px;padding:7px 11px;border-radius:9px;background:var(--green);color:#fff;

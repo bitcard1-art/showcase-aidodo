@@ -2170,23 +2170,35 @@
   }
 
   /* ─────────── 복사 · 핀 · 접이식 판단 6단계 ─────────── */
-  /* 클립보드 — https 가 아니거나 권한이 없어도 복사되게 textarea 폴백을 둔다. */
+  /* 클립보드 — https 가 아니거나 권한이 없어도 복사되게 화면에 붙인 임시 textarea 폴백을 둔다.
+     Android WebView·모바일에서 top:-1000px 같은 화면 밖 요소는 선택·복사가 막히므로
+     position:fixed; top:0; left:0; opacity:0; font-size:16px 로 화면 안에 둔다 (2026-12-17). */
   function legacyCopy(text) {
+    var ta = null;
     try {
-      var ta = document.createElement('textarea');
+      ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
-      ta.style.top = '-1000px';
+      ta.style.top = '0';
       ta.style.left = '0';
+      ta.style.width = '2em';
+      ta.style.height = '2em';
+      ta.style.padding = '0';
+      ta.style.border = '0';
       ta.style.opacity = '0';
+      ta.style.fontSize = '16px';
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
-      try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = !!(document.execCommand && document.execCommand('copy'));
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
       return ok;
-    } catch (e) { return false; }
+    } catch (e) {
+      try { if (ta && ta.parentNode) ta.parentNode.removeChild(ta); } catch (e2) {}
+      return false;
+    }
   }
 
   function copyText(text) {
@@ -3330,7 +3342,7 @@
       one.setAttribute('data-state', member ? 'copy' : 'login');
       one.disabled = !!(member && scBusy && !ready);
     }
-    if (oneTx) oneTx.textContent = t(member ? 'aiaOneClick' : 'aiaLoginCta');
+    if (oneTx && !aiaFbTimer) oneTx.textContent = t(member ? 'aiaOneClick' : 'aiaLoginCta');
     if (hint) hint.textContent = t(member ? 'aiaOneClickHint' : 'aiaLoginHint');
     /* 비로그인 화면에는 발급·폐기 이야기가 나오지 않게 — 버튼 하나만 남긴다. */
     if (adv) adv.hidden = !member;
@@ -3491,6 +3503,7 @@
     var has = !!(scGrant && scGrant.token);
     box.innerHTML = '' +
       '<div class="aia-token-head"><b>' + esc(t('aiaTokenH')) + '</b><span>' + esc(t('aiaTokenAllSites')) + '</span></div>' +
+      (has ? '<textarea class="aia-token-v aia-line" id="aiaLine" readonly rows="2" spellcheck="false" aria-label="' + esc(t('aiaTokenH')) + '">' + esc(scGuide()) + '</textarea>' : '') +
       '<div class="aia-token-acts">' +
         '<button type="button" class="aia-token-btn" data-sc-token-issue="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t(has ? 'aiaTokenAgain' : 'aiaTokenIssue')) + '</button>' +
         (has ? '<button type="button" class="aia-token-btn is-ghost" data-sc-token-revoke="1"' + (scBusy ? ' disabled' : '') + '>' + esc(t('aiaTokenRevoke')) + '</button>' : '') +
@@ -3576,6 +3589,66 @@
     });
   }
 
+  /* 원클릭 버튼 피드백 — 「✓ 복사됨!」을 2초 보였다가 원래대로 (2026-12-17). */
+  var aiaFbTimer = 0;
+  function scOneFeedback(ok) {
+    var one = $('#aiaOneClick'), oneTx = $('#aiaOneClickTx');
+    if (!one || !oneTx) return;
+    if (aiaFbTimer) clearTimeout(aiaFbTimer);
+    one.classList.toggle('is-copied', !!ok);
+    one.classList.toggle('is-copyfail', !ok);
+    oneTx.textContent = t(ok ? 'aiaCopiedBtn' : 'aiaCopyFailBtn');
+    aiaFbTimer = setTimeout(function () {
+      aiaFbTimer = 0;
+      var o2 = $('#aiaOneClick'), tx2 = $('#aiaOneClickTx');
+      if (o2) { o2.classList.remove('is-copied'); o2.classList.remove('is-copyfail'); }
+      if (tx2) tx2.textContent = t(isMember() ? 'aiaOneClick' : 'aiaLoginCta');
+    }, 2000);
+  }
+
+  /* 자동 복사가 끝내 막히면 「고급」을 열어 연결 한 줄을 보여 주고 선택해 둔다 — 길게 눌러 복사하면 된다. */
+  function scRevealLine() {
+    try {
+      var adv = $('#aiaAdv');
+      if (adv) { adv.hidden = false; adv.open = true; }
+      var el = $('#aiaLine');
+      if (el) {
+        try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+        try { el.select(); el.setSelectionRange(0, el.value.length); } catch (e) {}
+        try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  /* 피클 연결 한 줄 — navigator.clipboard 실패 시 화면 안 임시 textarea 로, 그마저 실패하면 상자를 연다. */
+  function scCopyLine(done) {
+    var text = scGuide();
+    var settled = false, fbTried = false, timer = 0;
+    function finish(ok) {
+      if (settled) return;
+      settled = true;
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (!ok) scRevealLine();
+      toast(ok ? t('aiaOneClickToast') : t('aiaCopyManual'));
+      if (done) { try { done(ok); } catch (e) {} }
+    }
+    function fb() {
+      if (settled || fbTried) return;
+      fbTried = true;
+      if (timer) { clearTimeout(timer); timer = 0; }
+      finish(legacyCopy(text));
+    }
+    try {
+      var nav = typeof navigator !== 'undefined' ? navigator : null;
+      if (nav && nav.clipboard && nav.clipboard.writeText && window.isSecureContext) {
+        timer = setTimeout(fb, 1200);
+        nav.clipboard.writeText(text).then(function () { finish(true); }, fb);
+        return;
+      }
+    } catch (e) {}
+    fb();
+  }
+
   /* 원클릭 — 누르면 연결 한 줄이 클립보드로. 로그인 전이면 로그인 화면으로 이어진다. */
   function scOneClick() {
     if (!isMember()) {
@@ -3584,9 +3657,7 @@
       location.href = 'https://cloud.aidodo.kr/account/?next=' + encodeURIComponent(back);
       return;
     }
-    var copy = function () {
-      copyText(scGuide()).then(function (ok) { toast(ok ? t('aiaOneClickToast') : t('aiaCopyFail')); });
-    };
+    var copy = function () { scCopyLine(scOneFeedback); };
     if (scGrant && scGrant.token) { copy(); return; }
     scIssueToken(true).then(function (ok) {
       if (ok) copy(); else toast(t('aiaReadyFail'));
