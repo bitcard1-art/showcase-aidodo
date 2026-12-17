@@ -1,5 +1,28 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-17 — ⛔ 연결 실패의 실제 사유를 첫 화면에 (401 → 재로그인 · 5xx/타임아웃 → 자동 1회 재시도) · 캐시 `fail2`
+
+- **제보(이영복 님 @leeiyeongbog9 비서 경유, 12:47)**: 삼성 브라우저에서 새로고침 후 연결 시트를 다시 열면 `● 준비하지 못했어요 — 버튼을 한 번 더 눌러 주세요`(`aiaReadyFail`)만 보이고, `피클 연결 한 줄 복사`를 눌러도 새 키가 나오지 않았다.
+- **원인은 백엔드 503(확정, 라이브 재현)**: 쿠키 SSO 회원의 `POST /v1/delegation/tokens` 가 **503** `store_unavailable` — `new row for relation "delegation_grants" violates check constraint "delegation_grants_verified_by_check"`. `memberAuth.resolve()` 가 쿠키 세션을 `via:'cookie'` 로 돌려주는데 DB check 는 `('sso','bearer','admin_key')` 만 허용했다. 오전 커밋 `e9c75c6`(메모리 폴백 제거)이 이 INSERT 실패를 숨기지 않고 503 으로 드러냈다(그 작업의 라이브 확인은 **관리자 키** 발급이라 이 경로를 못 밟았다). → **`b2b-aidodo-api` 커밋 `6b51e48`**(`router.js` cookie→sso 정규화 · `store.js` 화이트리스트 방어선 · 회귀 테스트 3건, 전체 1,230 pass)로 복구. 수정 후 라이브 쿠키 세션 발급 **201 · `storage: supabase` · DB 행 영구 저장** 실측.
+- **프론트 문제(이 문서의 수정)**: 실패 사유가 접힌 「고급」 안에만 있었고, 상태줄·토스트는 모든 실패를 `버튼을 한 번 더`로 뭉뚱그렸다. 사용자는 원인(HTTP 503·로그아웃)을 알 수 없었고, 재시도 루프만 남았다.
+- **수정 — `assets/app.js`**
+  1. **실패를 종류로 나눔(`scErrKind`)**: `auth`(401/403) · `server`(5xx) · `network` · `limit`(429) · `client`(기타 4xx) · `store`(브라우저 저장 실패). 문구는 `scErrText()` 가 `HTTP 상태 + 서버 코드`와 함께 만든다.
+  2. **첫 화면에 사유 노출**: 상태줄 바로 아래 `#aiaStateNote`(전 상태 `hidden`) — 예: `서버가 잠시 연결 키를 만들지 못했어요 (HTTP 503) — 잠시 뒤 다시 시도해 주세요. (store_unavailable)`. 접힌 고급을 열지 않아도 원인이 보인다.
+  3. **자동 1회 재시도(`scIssueAttempt`)**: 5xx·네트워크·429 는 900ms 뒤 스스로 한 번 더(무한 반복 없음, 같은 요청이 2회를 넘지 않음). 실패해도 `scBusy` 는 반드시 풀린다.
+  4. **401/403 은 로그인 문제로 처리**: 발급이 401 이면 `GET /v1/account/session?probe=1` 로 **정말 로그아웃인지** 다시 묻는다. ① 로그아웃이면 `scMarkLoggedOut()` 으로 게스트 화면 + `로그인이 풀렸어요 — 다시 로그인하면 새 연결 키가 바로 준비됩니다` ② 로그인은 살아 있으면 한 번 더 시도한 뒤 큰 버튼이 **`다시 로그인`**(`data-state=relogin`, `cloud.aidodo.kr/account/?next=`)으로 바뀐다. 돌아오면 자동 발급.
+  5. **`Authorization: Bearer` 동봉**: 이 사이트 저장소에 로그인 토큰(`aidodo.sso.session` 등)이 있는 환경(앱 WebView)은 `scBearer()` 로 Bearer 도 함께 보낸다(쿠키 우선, 보조 수단).
+  6. **무한 반복 제거**: `버튼을 한 번 더` 문구 삭제(`aiaReadyFail` → `연결을 마치지 못했어요 — 아래 사유를 확인해 주세요`). 자동 재시도는 화면을 다시 열었을 때 4초 지난 뒤 **1회만**(`scLastTryAt`), `auth`·`store` 는 재시도하지 않는다.
+  7. 성공 시 지난 실패 문구를 지우고(`scEnsureFresh` active), 저장 실패(`store`)는 상태는 `연결 준비 완료`로 두되 그 한 줄은 복사 가능하게 알린다.
+- **i18n** — 새 키 9개(`aiaErrLoggedOut/Auth/Server/Limited/Network/Client` · `aiaRelogin/ReloginHint`) + `aiaReadyFail` 문구 교체, KO·EN·VI·JA·ZH.
+- **캐시** — `showcase-shell-v2026-12-17fail2`, 자산 `?v=20261217fail2`(SW 는 네트워크 우선 유지).
+- **검증**
+  - `tools/verify_connect_fail_local.py`(모의 API) **39/39**: ① 503→자동 재시도로 성공(요청 정확히 2회) ② 계속 503 → `HTTP 503`+`store_unavailable` 첫 화면 표시·버튼 복사·2회에서 멈춤 ③ 401+로그아웃 → 게스트·`로그인이 풀렸어요`·재시도 0 ④ 401+로그인 유지 → 2회 뒤 `다시 로그인`(`data-state=relogin`) ⑤ 네트워크 실패 → `서버에 닿지 못했어요` ⑥ 성공→`연결 준비 완료`·사유줄 숨김·원클릭 복사 ⑦ EN·VI·JA·ZH 문구 치환·390 넘침 0.
+  - `tools/verify_cookie_issue_live.py`(실서버·임시 SSO 회원) **30/30**: 쿠키 로그인 → 발급 **201** → `dt_` · `/verify` allow · **DB 행(verified_by=sso)** · 화면 `연결 준비 완료` · 원클릭 복사 · 390/1440 넘침 0·에러 0 · **새로고침 후 같은 키 유지**.
+  - `tools/verify_token_flow_live.py` **37/37**: 이영복 님 사례(죽은 옛 키 `dt_MXQUJJ…92C3BE` 를 쥐고 새로고침) 자동 교체·복사까지 재확인.
+  - 회귀: `verify_token_flow_local.py` 44/44 · `verify_sw_cache_local.py` 5/5(캐시 이름 fail2 로 갱신).
+  - 스크린샷: `screenshots/connect-fail-2026-12-17/{fail-503-390,logged-out-390,auth-401-390,ready-1440,fail-503-390-en}.png` · `screenshots/cookie-issue-2026-12-17/{ready-390,ready-1440,after-reload-390}.png`.
+- **같은 계열 점검(다른 사이트)**: `pro-aidodo`·`kamf-aidodo` 도 같은 발급 경로에 **타임아웃이 없어** 응답이 없으면 버튼이 영구히 잠기고, 실패 사유에 HTTP 상태가 없었다 → 각각 `ccFetch`·`pickleFetch`(15초) + `HTTP 상태` 표시로 수정·배포(`dee08f8`, `55336d9`). 스모크 10/10. 남은 과제: 두 사이트는 아직 `버튼을 한 번 더` 문구·재로그인 CTA·죽은 키 사전 검증(`/verify`)이 쇼케이스와 같지 않다.
+
 ## 2026-12-17 — 🔑 연결 키 폐기·재발급이 실제로 교체되게 (서버 확인 후 자동 재발급 · 요청 타임아웃 · 셸 캐시 네트워크 우선)
 
 - **제보(이영복 님 @leeiyeongbog9 비서 경유, 11:02)**: 오전 10:05 발급한 키(`jti: dt_MXQUJJ2C5552BC828292C3BE`)가 5분 만에 MCP 에서 `grant_not_found` → 삼성 브라우저에서 `고급 — 연결 키 재발급 · 폐기`의 **폐기·다시 발급을 눌러도 같은 키가 계속 복사**되고, 홈 화면 설치 앱(PWA)에는 구버전 UI 가 남아 있었다.
