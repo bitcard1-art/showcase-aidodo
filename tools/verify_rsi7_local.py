@@ -166,6 +166,7 @@ def run(browser):
     check(exp == "true", f"[B] aria-expanded=true ({exp})")
     on_before = page.eval_on_selector_all("#memoList li:first-child .catb.is-on", "els => els.map(e => e.textContent.trim())")
     check(on_before == [cats[0]], f"[B] 현재 분류 칩이 선택 표시 ({on_before})")
+    check(not page.query_selector("#memoList li:first-child .cp-note"), "[B] 회원에게는 '로그인하면' 안내 없음")
 
     page.click("#memoList li:first-child .catb[data-set-cat='family']")
     page.wait_for_timeout(700)

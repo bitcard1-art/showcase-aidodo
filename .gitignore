@@ -1,2 +1,4 @@
 screenshots/
 .DS_Store
+.qa-rsi7/
+__pycache__/

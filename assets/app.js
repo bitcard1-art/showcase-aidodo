@@ -2487,7 +2487,6 @@
                 var on = id === catNow;
                 return '<button type="button" class="catb' + (on ? ' is-on' : '') + '" data-set-cat="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(catLabelById(id)) + '</button>';
               }).join('') +
-              (isMember() ? '' : '<em class="cp-note">' + esc(t('catGuestNote')) + '</em>') +
             '</div>' +
           '</div>' +
         '</li>';
@@ -2525,6 +2524,14 @@
         var openPick = pick.hidden;
         pick.hidden = !openPick;
         btn.setAttribute('aria-expanded', openPick ? 'true' : 'false');
+        /* 로그인 여부는 '여는 순간'에 본다 — 목록이 세션 확인 전에 그려져도 안내가 틀리지 않게 */
+        var note = $('.cp-note', pick);
+        if (openPick && !isMember()) {
+          if (!note) { note = document.createElement('em'); note.className = 'cp-note'; pick.appendChild(note); }
+          note.textContent = t('catGuestNote');
+        } else if (note) {
+          note.parentNode.removeChild(note);
+        }
         if (openPick) {
           var on = $('.catb.is-on', pick);
           if (on) { try { on.focus({ preventScroll: true }); } catch (e) {} }
