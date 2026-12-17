@@ -4884,6 +4884,133 @@
     });
   });
 
+  /* ── 2026-12-17 · ♻️ RSI 7단계 — 내 일기 분류 고치기(학습 반영) + 「나의 미래자산」 분류 학습 ──*/
+  var CATUI = {
+    ko: {
+      catBadgeAria: '분류',
+      catEditBtn: '분류 고치기',
+      catPickAria: '분류 고르기',
+      catGuestNote: '로그인하면 고친 분류가 AI 학습에 반영됩니다.',
+      catSaved: '분류를 바꿨습니다 — {c} · AI 학습에 반영',
+      catGuestSaved: '분류를 바꿨습니다 — {c} · 로그인하면 AI 학습에 반영됩니다',
+      catOffline: '화면에는 바꿨습니다 · 서버 저장은 다음 동기화에서 다시 시도합니다',
+      catSame: '이미 {c} 분류입니다',
+      catLearnH: '분류 학습',
+      catLearnN: '{n}건',
+      catLearnNK: '확정한 분류',
+      catLearnNWhy: '기록에서 직접 고친 분류입니다. 다음에 같은 문장이 오면 AI가 그 분류로 읽습니다.',
+      catLearnAiK: 'AI가 읽는 분류',
+      catLearnIdle: '기록의 분류를 고치면 여기에 바로 나타납니다.',
+      catLearnGuest: '로그인하면 고친 분류가 AI 학습에 반영됩니다.',
+      catLearnBusy: 'AI 판독을 확인하고 있습니다',
+      catLearnApplied: '학습 반영',
+      catLearnNotYet: '아직 학습 전',
+      catLearnLast: '「{text}」 → {c}',
+      catLearnValue: '학습 반영 추정 {v}',
+      catLearnValueNone: '학습 반영 추정 {v} · 확정 금액 표본 없음'
+    },
+    en: {
+      catBadgeAria: 'Category',
+      catEditBtn: 'Fix category',
+      catPickAria: 'Choose a category',
+      catGuestNote: 'Sign in and the AI learns the category you fix.',
+      catSaved: 'Category changed to {c} · learned by the AI',
+      catGuestSaved: 'Saved as {c} on this device · sign in to have the AI learn it',
+      catOffline: 'Changed on screen · the server save retries at the next sync',
+      catSame: 'Already filed as {c}',
+      catLearnH: 'Category learning',
+      catLearnN: '{n} fixed',
+      catLearnNK: 'categories you fixed',
+      catLearnNWhy: 'Categories you corrected yourself. The next similar sentence is read that way by the AI.',
+      catLearnAiK: 'How the AI reads it',
+      catLearnIdle: 'Fix a category in your records and it shows here at once.',
+      catLearnGuest: 'Sign in and the AI learns the categories you fix.',
+      catLearnBusy: 'Checking how the AI reads it',
+      catLearnApplied: 'learned',
+      catLearnNotYet: 'not learned yet',
+      catLearnLast: '“{text}” → {c}',
+      catLearnValue: 'Learning-adjusted estimate {v}',
+      catLearnValueNone: 'Learning-adjusted estimate {v} · no confirmed amounts yet'
+    },
+    vi: {
+      catBadgeAria: 'Phân loại',
+      catEditBtn: 'Sửa phân loại',
+      catPickAria: 'Chọn phân loại',
+      catGuestNote: 'Đăng nhập để AI học phân loại bạn sửa.',
+      catSaved: 'Đã đổi phân loại sang {c} · AI đã học',
+      catGuestSaved: 'Đã lưu {c} trên thiết bị này · đăng nhập để AI học',
+      catOffline: 'Đã đổi trên màn hình · lần đồng bộ sau sẽ lưu lại lên máy chủ',
+      catSame: 'Đã là {c}',
+      catLearnH: 'Học phân loại',
+      catLearnN: '{n} mục',
+      catLearnNK: 'phân loại bạn đã sửa',
+      catLearnNWhy: 'Phân loại bạn tự sửa. Câu tương tự tiếp theo sẽ được AI đọc theo phân loại đó.',
+      catLearnAiK: 'AI đọc thành',
+      catLearnIdle: 'Sửa phân loại trong ghi chép là hiện ngay ở đây.',
+      catLearnGuest: 'Đăng nhập để AI học phân loại bạn sửa.',
+      catLearnBusy: 'Đang kiểm tra cách AI đọc',
+      catLearnApplied: 'đã học',
+      catLearnNotYet: 'chưa học',
+      catLearnLast: '“{text}” → {c}',
+      catLearnValue: 'Ước tính có học {v}',
+      catLearnValueNone: 'Ước tính có học {v} · chưa có mẫu số tiền đã xác nhận'
+    },
+    ja: {
+      catBadgeAria: '分類',
+      catEditBtn: '分類を直す',
+      catPickAria: '分類を選ぶ',
+      catGuestNote: 'ログインすると、直した分類がAIの学習に反映されます。',
+      catSaved: '分類を「{c}」に変えました · AI学習に反映',
+      catGuestSaved: 'この端末に「{c}」で保存しました · ログインするとAIが学習します',
+      catOffline: '画面では変えました · サーバー保存は次の同期で再試行します',
+      catSame: 'すでに「{c}」です',
+      catLearnH: '分類の学習',
+      catLearnN: '{n}件',
+      catLearnNK: '確定した分類',
+      catLearnNWhy: '自分で直した分類です。次に同じ文が来たらAIはその分類で読みます。',
+      catLearnAiK: 'AIの読み方',
+      catLearnIdle: '記録の分類を直すと、ここにすぐ出ます。',
+      catLearnGuest: 'ログインすると、直した分類がAIの学習に反映されます。',
+      catLearnBusy: 'AIの読み方を確認しています',
+      catLearnApplied: '学習反映',
+      catLearnNotYet: '学習前',
+      catLearnLast: '「{text}」 → {c}',
+      catLearnValue: '学習反映の推計 {v}',
+      catLearnValueNone: '学習反映の推計 {v} · 確定金額の標本なし'
+    },
+    zh: {
+      catBadgeAria: '分类',
+      catEditBtn: '改正分类',
+      catPickAria: '选择分类',
+      catGuestNote: '登录后，你改的分类会被 AI 学习。',
+      catSaved: '分类已改为「{c}」 · 已进入 AI 学习',
+      catGuestSaved: '已在此设备保存为「{c}」 · 登录后由 AI 学习',
+      catOffline: '画面已改 · 服务器保存将在下次同步时重试',
+      catSame: '已经是「{c}」',
+      catLearnH: '分类学习',
+      catLearnN: '{n}条',
+      catLearnNK: '已确定的分类',
+      catLearnNWhy: '你自己改过的分类。下次出现同样的句子，AI 会按这个分类来读。',
+      catLearnAiK: 'AI 读取的分类',
+      catLearnIdle: '在记录里改分类，这里会立刻显示。',
+      catLearnGuest: '登录后，你改的分类会被 AI 学习。',
+      catLearnBusy: '正在确认 AI 的读法',
+      catLearnApplied: '已学习',
+      catLearnNotYet: '尚未学习',
+      catLearnLast: '「{text}」 → {c}',
+      catLearnValue: '学习后估值 {v}',
+      catLearnValueNone: '学习后估值 {v} · 暂无已确认金额样本'
+    }
+  };
+  Object.keys(CATUI).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    if (!DYN[l]) DYN[l] = {};
+    Object.keys(CATUI[l]).forEach(function (k) {
+      DICT[l][k] = CATUI[l][k];
+      DYN[l][k] = CATUI[l][k];
+    });
+  });
+
   function t(key, vars) {
     var pack = DYN[lang] || DYN.ko;
     var v = pack[key];

@@ -218,6 +218,8 @@
         var meta = Object.assign({ pinned: m.pinned ? 1 : 0 }, m.photoDropped ? { photoDropped: 1 } : {});
         /* 어느 AI 비서가 남긴 기록인지 — 피클이 쓴 메모는 마지막 기기에서도 'via: pickle' 로 남는다 */
         if (m.via) meta.via = String(m.via).slice(0, 24);
+        /* ♻️ 사용자가 직접 고른 분류 — 서버가 이 값을 '확정'으로 보고 학습한다 */
+        if (m.cat && CAT_IDS.indexOf(String(m.cat)) > -1) meta.category = String(m.cat);
         return meta;
       })()
     };
@@ -264,7 +266,11 @@
         ts: new Date(m.ts).toISOString(),
         day: dayOfTs(m.ts),
         photoFileId: m.photoFileId || null,
-        meta: Object.assign({ pinned: m.pinned ? 1 : 0 }, m.photoDropped ? { photoDropped: 1 } : {})
+        meta: (function () {
+          var meta = Object.assign({ pinned: m.pinned ? 1 : 0 }, m.photoDropped ? { photoDropped: 1 } : {});
+          if (m.cat && CAT_IDS.indexOf(String(m.cat)) > -1) meta.category = String(m.cat);
+          return meta;
+        })()
       }
     }).then(function (r) { if (!r.ok) queueOp({ op: 'memo', id: String(m.id) }); return r.ok; });
   }
@@ -379,7 +385,7 @@
       for (var i = 0; i < memos.length; i++) { if (String(memos[i].id) === String(row.localId)) { cur = memos[i]; break; } }
       if (!cur) {
         if (isTomb(row.localId)) return;
-        memos.push({ id: row.localId, ts: ts, text: row.text || '', photo: null, photoFileId: row.photoFileId || null, kind: row.kind, pinned: row.meta && row.meta.pinned ? 1 : 0, via: row.meta && row.meta.via ? row.meta.via : '', updatedAt: serverAt, fromServer: 1 });
+        memos.push({ id: row.localId, ts: ts, text: row.text || '', photo: null, photoFileId: row.photoFileId || null, kind: row.kind, pinned: row.meta && row.meta.pinned ? 1 : 0, via: row.meta && row.meta.via ? row.meta.via : '', cat: row.meta && row.meta.category ? String(row.meta.category) : '', updatedAt: serverAt, fromServer: 1 });
         changed = true;
       } else if (serverAt > (cur.updatedAt || cur.ts)) {
         cur.text = row.text || '';
@@ -389,6 +395,8 @@
         /* 다른 기기에서 핀을 켜고 껐으면 그 상태를 따른다 — 서버가 모르면 이 기기 값을 지킨다 */
         if (row.meta && Object.prototype.hasOwnProperty.call(row.meta, 'pinned')) cur.pinned = row.meta.pinned ? 1 : 0;
         if (row.meta && row.meta.via) cur.via = row.meta.via;
+        /* 다른 기기에서 고친 분류도 따라간다 */
+        if (row.meta && typeof row.meta.category === 'string') cur.cat = String(row.meta.category);
         cur.updatedAt = serverAt;
         changed = true;
       } else if (row.photoFileId && !cur.photoFileId) {
@@ -1026,6 +1034,118 @@
       fields: fields,
       doors: DOORS[top] || ['later']
     };
+  }
+
+  /* ═══════════ ♻️ 분류 고치기 (RSI 7단계) ═══════════
+     사용자가 잘못 분류된 일기를 한 번에 고치면
+       ① 화면의 분류 배지와 「나의 미래자산」 분류 학습 수치가 바로 바뀌고
+       ② PATCH /v1/showcase/entries/:id { meta.category } 로 서버 학습 원장에 '수정'이 남고
+       ③ 학습이 반영된 서버 판독(POST /v1/showcase/learning/classify)을 그 자리에서 다시 읽어 보여 준다.
+     게스트는 이 기기에만 남기고 '로그인하면 학습에 반영' 이라고 사실대로 알린다. */
+  var CAT_IDS = ['health', 'pet', 'work', 'family', 'money', 'travel', 'thought', 'daily'];
+  var learnState = { cat: '', server: null, value: null, at: 0, busy: false, memoId: '' };
+
+  function catIdOf(m, c) {
+    var cat = String((m && m.cat) || '');
+    if (CAT_IDS.indexOf(cat) > -1) return cat;
+    return (c && c.top) || 'daily';
+  }
+  function catLabelById(id) {
+    var map = t('cats') || {};
+    return map[id] || id;
+  }
+  function catLabelOf(m, c) { return catLabelById(catIdOf(m, c)); }
+  function catConfirmedCount() {
+    var n = 0;
+    memos.forEach(function (m) { if (m.cat && CAT_IDS.indexOf(String(m.cat)) > -1) n++; });
+    return n;
+  }
+
+  function correctCategory(m, id) {
+    if (!m || CAT_IDS.indexOf(id) === -1) return;
+    var label = catLabelById(id);
+    if (String(m.cat || '') === id) {
+      renderList();
+      toast(t('catSame', { c: label }));
+      return;
+    }
+    m.cat = id;
+    m.updatedAt = Date.now();
+    saveMemos();
+    openRows[String(m.id)] = 1;
+    /* 새 문장의 판독은 '지금 고른 분류'를 기준으로 다시 읽는다 */
+    learnState.cat = id;
+    learnState.at = 0;
+    learnState.server = null;
+    learnState.value = null;
+    renderList();            /* 목록·배지와 칩이 한 번에 갱신된다 */
+    try { refreshDayModal(); } catch (e) {}
+    if (!isMember()) {
+      toast(t('catGuestSaved', { c: label }));
+      if ($('#view-future') && $('#view-future').classList.contains('is-on')) renderFuture();
+      return;
+    }
+    patchMemo(m).then(function (ok) {
+      if (!ok) { toast(t('catOffline')); return; }
+      toast(t('catSaved', { c: label }));
+      probeLearning(m);
+    });
+  }
+
+  /* 서버가 이 문장을 지금 어떻게 읽는지 + 학습 보정이 적용된 가치 추정 — 한 번에 읽어 온다. */
+  function probeLearning(m) {
+    if (!isMember() || !m) return Promise.resolve(null);
+    var text = String(m.text || '').trim();
+    if (!text) return Promise.resolve(null);
+    learnState.busy = true;
+    learnState.at = Date.now();
+    learnState.memoId = String(m.id);
+    var o = futInputs();
+    var pCat = apiCall('/v1/showcase/learning/classify', { method: 'POST', body: { text: text } });
+    var pVal = apiCall('/v1/showcase/learning/value', {
+      method: 'POST',
+      body: { record: false, inputs: { memos: o.memos, pins: o.pins, rules: o.rules, pickle: o.pickle, weekly: o.weekly } }
+    });
+    return Promise.all([pCat, pVal]).then(function (out) {
+      learnState.busy = false;
+      var c = out[0] && out[0].ok && out[0].data && out[0].data.prediction;
+      if (c) {
+        learnState.server = {
+          category: String(c.category || ''),
+          label: String(c.label || catLabelById(c.category)),
+          confidence: Number(c.confidence) || 0,
+          learned: Boolean(c.learned_applied),
+          tokens: (c.learned_tokens || []).length,
+          text: text.slice(0, 80)
+        };
+      }
+      var v = out[1] && out[1].ok && out[1].data;
+      if (v && v.estimate) {
+        var l = v.learning || {};
+        learnState.value = { value: Number(v.estimate.value) || 0, applied: Boolean(l.applied) };
+      }
+      if ($('#view-future') && $('#view-future').classList.contains('is-on')) renderFuture();
+      return learnState;
+    }).catch(function () { learnState.busy = false; return null; });
+  }
+
+  /* 「나의 미래자산」 안의 분류 학습 두 칸 — 지금 상태를 문장으로 만든다. */
+  function learnCells() {
+    var s = learnState.server;
+    var b = '—', em = t('catLearnIdle');
+    if (!isMember()) em = t('catLearnGuest');
+    else if (learnState.busy && !s) { b = '…'; em = t('catLearnBusy'); }
+    else if (s) {
+      b = Math.round(s.confidence * 100) + '%';
+      em = s.label + ' · ' + t(s.learned ? 'catLearnApplied' : 'catLearnNotYet');
+    }
+    var line = '';
+    if (s) line = t('catLearnLast', { text: s.text, c: s.label });
+    if (s && learnState.value) {
+      var vtx = futWon(learnState.value.value);
+      line += (line ? ' ' : '') + t(learnState.value.applied ? 'catLearnValue' : 'catLearnValueNone', { v: vtx });
+    }
+    return { b: b, em: em, line: line };
   }
 
   /* ─────────── my baseline (기초정보) ─────────── */
@@ -1984,7 +2104,7 @@
         '</div>' +
         '<div class="rcard-body">' +
           '<div class="rmeta">' +
-            '<span>' + esc(c.cat) + '</span>' +
+            '<span>' + esc(catLabelOf(rec, c)) + '</span>' +
             '<span class="is-gold">' + esc(c.period) + '</span>' +
             '<span>' + esc(t('timelineAxis')) + ' · ' + esc(c.ymd) + '</span>' +
           '</div>' +
@@ -2328,7 +2448,8 @@
     listEl.innerHTML = rows.length ? rows.map(function (m) {
       var c = classify(m.text || '', m.ts, lang());
       var w = fmtWhen(m.ts, lang());
-      var meta = [c.cat, c.period].concat(c.tags.slice(0, 2));
+      var catNow = catIdOf(m, c);
+      var meta = [c.period].concat(c.tags.slice(0, 2));
       var src = photoOf(m);
       var thumb = src ? '<span class="mthumb"><img src="' + esc(src) + '" alt=""></span>' : '';
       var body = m.text ? esc(m.text) : esc(t('photoOnlyShort'));
@@ -2340,7 +2461,12 @@
             thumb +
             '<span class="mbody">' +
               '<span class="mtext">' + body + '</span>' +
-              '<span class="mmeta">' + meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' +
+              '<span class="mmeta">' +
+                '<span class="mcat' + (m.cat ? ' is-conf' : '') + '" title="' + esc(t('catBadgeAria')) + '">' +
+                  esc(catLabelById(catNow)) + '<em class="mcat-ic" aria-hidden="true">✎</em>' +
+                '</span>' +
+                meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') +
+              '</span>' +
             '</span>' +
           '</button>' +
           '<div class="mexp"' + (open ? '' : ' hidden') + '>' +
@@ -2349,11 +2475,19 @@
             }).join('') +
             '<div class="rtags">' + c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
             '<div class="mact-row">' +
+              '<button type="button" class="mcatbtn" data-cat-id="' + esc(m.id) + '" aria-expanded="false">' + esc(t('catEditBtn')) + '</button>' +
               '<button type="button" class="mcopy" data-copy-id="' + esc(m.id) + '">' + esc(t('copyShort')) + '</button>' +
               '<button type="button" class="mpinbtn' + (m.pinned ? ' is-on' : '') + '" data-pin-id="' + esc(m.id) + '" aria-pressed="' + (m.pinned ? 'true' : 'false') + '">' + esc(m.pinned ? t('pinOnShort') : t('pinOffShort')) + '</button>' +
               '<button type="button" class="medit">' + esc(t('editMemo')) + '</button>' +
               '<button type="button" class="mdel">' + esc(t('delMemo')) + '</button>' +
               (m.fromServer || m.photoFileId ? '<span class="msync">' + esc(t('memoSynced')) + '</span>' : '') +
+            '</div>' +
+            '<div class="catpick" data-cat-pick="' + esc(m.id) + '" hidden role="group" aria-label="' + esc(t('catPickAria')) + '">' +
+              CAT_IDS.map(function (id) {
+                var on = id === catNow;
+                return '<button type="button" class="catb' + (on ? ' is-on' : '') + '" data-set-cat="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(catLabelById(id)) + '</button>';
+              }).join('') +
+              (isMember() ? '' : '<em class="cp-note">' + esc(t('catGuestNote')) + '</em>') +
             '</div>' +
           '</div>' +
         '</li>';
@@ -2381,6 +2515,29 @@
     });
     $$('.mpinbtn', listEl).forEach(function (btn) {
       btn.addEventListener('click', function () { togglePin(btn.dataset.pinId); });
+    });
+    /* ♻️ 분류 고치기 — 접힌 분석 줄 안의 버튼이 8범주 선택을 연다 */
+    $$('.mcatbtn', listEl).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var li = btn.closest('li');
+        var pick = $('.catpick', li);
+        if (!pick) return;
+        var openPick = pick.hidden;
+        pick.hidden = !openPick;
+        btn.setAttribute('aria-expanded', openPick ? 'true' : 'false');
+        if (openPick) {
+          var on = $('.catb.is-on', pick);
+          if (on) { try { on.focus({ preventScroll: true }); } catch (e) {} }
+        }
+      });
+    });
+    $$('.catb', listEl).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var li = btn.closest('li');
+        var id = String(li.dataset.id);
+        var m = memos.filter(function (x) { return String(x.id) === id; })[0];
+        if (m) correctCategory(m, btn.dataset.setCat);
+      });
     });
     $$('.medit', listEl).forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -3150,6 +3307,8 @@
 
     var proRec = jget(REP_PRO_KEY, {});
     var proToday = proRec && proRec.today === dayKey(Date.now()) ? proRec : null;
+    /* ♻️ 분류 학습 — 마지막으로 고친 분류를 AI가 지금 어떻게 읽는지 */
+    var lc = learnCells();
 
     box.innerHTML =
       '<div class="fut-hero">' +
@@ -3193,6 +3352,15 @@
         '</ul>' +
       '</div>' +
 
+      '<div class="fut-sec fut-learn">' +
+        '<b class="fut-h">' + esc(t('catLearnH')) + '</b>' +
+        '<div class="fut-grid is-two">' +
+          '<div class="fut-cell"><b>' + esc(t('catLearnN', { n: catConfirmedCount() })) + '</b><span>' + esc(t('catLearnNK')) + '</span><em>' + esc(t('catLearnNWhy')) + '</em></div>' +
+          '<div class="fut-cell is-key"><b>' + esc(lc.b) + '</b><span>' + esc(t('catLearnAiK')) + '</span><em>' + esc(lc.em) + '</em></div>' +
+        '</div>' +
+        (lc.line ? '<p class="fut-line">' + esc(lc.line) + '</p>' : '') +
+      '</div>' +
+
       '<div class="fut-pro">' +
         '<button type="button" class="fut-cta" data-fut-pro="1">' +
           '<span>' + esc(proToday ? t('repProAgain') : t('futProBtn')) + '</span>' +
@@ -3208,6 +3376,14 @@
         '<p class="fut-note">' + esc(t('futAssum', { r: FUT_RULE_MIN, p: FUT_PIN_MIN, m: FUT_MEMO_MIN, w: futN(FUT_MIN_RATE), k: futN(FUT_RULE_KNOW), d: Math.round(FUT_DISC * 100), x: futX(FUT_MULT_MAX), u: futN(FUT_USD_RATE) })) + '</p>' +
       '</div>' +
       '<p class="fut-honest">' + esc(t('futHonest')) + '</p>';
+
+    /* 첫 방문에는 가장 최근에 고친 분류를 한 번만 물어본다(60초 스로틀 — 서버 한도 120회/시) */
+    if (isMember() && !learnState.busy && !learnState.server && Date.now() - learnState.at > 60000) {
+      var probe = null;
+      for (var pi = 0; pi < memos.length && !probe; pi++) { if (memos[pi].cat) probe = memos[pi]; }
+      if (!probe && memos.length) probe = memos[0];
+      if (probe) probeLearning(probe);
+    }
 
     var proBtn = $('[data-fut-pro]', box);
     if (proBtn) {
@@ -4490,7 +4666,10 @@
         '<div class="dp-body">' +
           '<p class="dp-text">' + sampleTag + esc(r.text || t('photoOnlyShort')) + '</p>' +
           (r.photo ? '<div class="dp-thumbs"><img src="' + esc(r.photo) + '" alt="' + esc(t('photoAlt')) + '" loading="lazy"></div>' : '') +
-          '<div class="dp-tags">' + c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
+          '<div class="dp-tags">' +
+            (r.sample ? '' : '<span class="dp-cat">' + esc(catLabelOf(r, c)) + '</span>') +
+            c.tags.map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') +
+          '</div>' +
         '</div>' +
       '</li>';
     }).join('');
