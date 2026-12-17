@@ -1,5 +1,15 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-17 — 🪜 증거 사다리: 금액은 ‘추정 참고치’로, 역할은 메모 → PANC → PRO 입구로
+
+- **첫 화면 금액 완화** — 미래자산 칩 `나의 미래자산 · {금액}` → **`나의 미래자산 · 추정 {금액}`** + 바로 아래 `기업 파일럿 검증 전 추정 참고치이며 확정 보상이 아닙니다.` (기록이 없으면 안내문 숨김). 미래자산 화면 설명에도 같은 문구 추가.
+- **역할 축소** — 첫 화면에 `경험 메모 → PANC 명함 → PRO 상담` 띠(#path-strip)와 PANC·PRO 링크. 신청은 **기업 파일럿만** 접수(‘개인 체험’ 옵션 제거), 상단·서랍·푸터 CTA를 `기업 파일럿 신청`으로 통일, 안내문 `개인은 메모를 남기고 PANC 명함 → PRO 상담으로 이어가면 됩니다.`
+- **5개국어** — 새 키(futEst·ps*·apKicker/apTitle/apLead·hdrApply/drawerApply)와 futChip/futLead를 KO/EN/VI/JA/ZH 수정.
+- **llms.txt** — 미래자산은 ‘기업 파일럿 검증 전 추정 참고치·확정 보상 아님’, 첫 화면 칩은 ‘추정 금액’, 페이지 역할은 ‘경험 메모 → PANC 명함 → PRO 상담 입구’로 기록.
+- **캐시** — `showcase-shell-v2026-12-17entry2` · styles/app/i18n `?v=20261217entry2`.
+- **라이브 검증(2026-12-17, Playwright)** — `showcase.aidodo.kr` 1440·390 KO/EN: **콘솔 에러 0 · 가로 넘침 0px**, 경험 메모·PANC·PRO 상담·기업 파일럿 문구 확인. 스크린샷 `downloads/ladder_showcase_1440_ko.png` · `ladder_showcase_390_ko.png` · `ladder_showcase_1440_en.png`.
+
+
 ## 2026-12-16 (2차) — 🥒 피클 연결 초간단 1줄 · 전 사이트 통합 키(7 scopes · 720h)
 
 - **토큰 통합** — `SC_SCOPES` `showcase:memo` → `kamf:book, kamf:store, showcase:memo, pro:knowledge, b2b:rfq, bpo:submit, sales:draft`, `ttl_hours` 168→720(지원 최장 30일). 캐시된 예전 쇼케이스 전용 키는 무시하고 재발급을 안내.
