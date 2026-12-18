@@ -164,7 +164,33 @@
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "KRW"
-      }
+      },
+      "potentialAction": [
+        {
+          "@type": "ReserveAction",
+          "name": "쇼케이스 기업 파일럿 신청",
+          "description": "회사·소속과 이메일 두 칸(선택: 담당자 이름·신청 종류·하고 싶은 것)으로 기업 파일럿을 신청하는 폼입니다.",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://showcase.aidodo.kr/#apply",
+            "inLanguage": "ko",
+            "actionPlatform": [
+              "http://schema.org/DesktopWebPlatform",
+              "http://schema.org/MobileWebPlatform"
+            ]
+          }
+        },
+        {
+          "@type": "ContactAction",
+          "name": "쇼케이스 문의",
+          "description": "쇼케이스 운영·도입 문의 이메일입니다.",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "mailto:godori@aidodo.kr",
+            "inLanguage": "ko"
+          }
+        }
+      ]
     }
   ]
 }
