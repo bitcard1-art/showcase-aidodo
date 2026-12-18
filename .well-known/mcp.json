@@ -2,9 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "kr.aidodo/aidodo-mcp",
   "title": "SHOWCASE · AIDODO — 경험 기록 · 일기 · 미래자산 (공용 서버 도도 · Dodo)",
-  "description": "Showcase (showcase.aidodo.kr) is AIDODO's memo-first experience-record prototype — one-line memos become a day diary, a monthly diary, a judgment report and a simulation of future asset value (DCF + multiple). It uses the single AIDODO MCP server at https://api.aidodo.kr/mcp: showcase_memo_list and showcase_memo_save (delegation token, scope showcase:memo), plus aidodo_list_services, aidodo_get_requirements, aidodo_submit_request and aidodo_check_status. 29 tools in total. No deletion or sending is possible; a user's records are never exposed to others. Not a general-purpose AI chatbot.",
-  "description_ko": "showcase.aidodo.kr은 메모 한 줄로 일기·판단 리포트·미래자산 추정을 만드는 경험 기록 쇼케이스(프로토타입)입니다. 공용 MCP 서버 https://api.aidodo.kr/mcp(도도)의 showcase_memo_list·showcase_memo_save(위임 토큰 showcase:memo)·aidodo_list_services·aidodo_get_requirements·aidodo_submit_request·aidodo_check_status를 제공합니다. 전체 29개 도구.",
-  "version": "1.7.0",
+  "description": "Showcase (showcase.aidodo.kr) is AIDODO's memo-first experience-record prototype — one-line memos become a day diary, a monthly diary, a judgment report and a simulation of future asset value (DCF + multiple). It uses the single AIDODO MCP server at https://api.aidodo.kr/mcp: showcase_memo_list and showcase_memo_save (delegation token, scope showcase:memo), plus aidodo_list_services, aidodo_get_requirements, aidodo_submit_request and aidodo_check_status. 34 tools in total. No deletion or sending is possible; a user's records are never exposed to others. Not a general-purpose AI chatbot.",
+  "description_ko": "showcase.aidodo.kr은 메모 한 줄로 일기·판단 리포트·미래자산 추정을 만드는 경험 기록 쇼케이스(프로토타입)입니다. 공용 MCP 서버 https://api.aidodo.kr/mcp(도도)의 showcase_memo_list·showcase_memo_save(위임 토큰 showcase:memo)·aidodo_list_services·aidodo_get_requirements·aidodo_submit_request·aidodo_check_status를 제공합니다. 전체 34개 도구.",
+  "version": "1.8.0",
   "protocolVersion": "2025-06-18",
   "supportedProtocolVersions": [
     "2025-06-18",
@@ -43,7 +43,7 @@
     "role_en": "Diary and future-asset showcase — turns one-line experience memos into a diary, judgment report and a future-asset estimate; lists or saves only the delegating user's own memos."
   },
   "tools": {
-    "count": 29,
+    "count": 34,
     "countVerifiedAt": "2026-12-18",
     "site_relevant": [
       "showcase_memo_list",
@@ -83,8 +83,15 @@
       "g2b_notices_search",
       "aidodo_db_overview",
       "b2b_upload_document",
-      "b2b_list_documents"
-    ]
+      "b2b_list_documents",
+      "panc_card_lookup",
+      "panc_consult",
+      "panc_pre_negotiate",
+      "panc_meeting_request",
+      "panc_check_status"
+    ],
+    "readOnly": 19,
+    "write": 15
   },
   "authentication": {
     "required": false,
@@ -106,11 +113,17 @@
       "trade_compliance_check",
       "trade_verify_entity",
       "g2b_notices_search",
-      "aidodo_db_overview"
+      "aidodo_db_overview",
+      "panc_card_lookup",
+      "panc_consult",
+      "panc_pre_negotiate",
+      "panc_meeting_request",
+      "panc_check_status"
     ],
     "guest_tools": [
       "b2b_request_quote",
-      "b2b_pre_negotiate"
+      "b2b_pre_negotiate",
+      "panc_pre_negotiate"
     ],
     "case_key_tools": [
       "b2b_upload_document",
@@ -148,9 +161,10 @@
   "instructions": "Read-only tools need no token unless noted. Intake tools file an inquiry only: price, lead time, booking confirmation, contract and payment are confirmed by a human reply. Never promise price, lead time, booking confirmation, contract, AI ranking or revenue. Money, legal and contract matters need human PPR approval; this server never pays, signs, sends email, deletes or publishes.",
   "registry": {
     "id": "kr.aidodo/aidodo-mcp",
-    "url": "https://registry.modelcontextprotocol.io/?q=kr.aidodo"
+    "url": "https://registry.modelcontextprotocol.io/?q=kr.aidodo",
+    "note": "Official MCP Registry latest is None (published 2026-12-18); the live server is 1.8.0 with 34 tools (23 no-token = 19 public incl. 5 PANC + 2 guest + 2 case-key, 10 delegation-token, 1 admin). Registry re-publication of 1.8.0 is pending."
   },
-  "updatedAt": "2026-12-18T00:00:00Z",
+  "updatedAt": "2026-12-18",
   "hubCatalog": "https://aidodo.kr/ai-catalog.json",
   "ard": "https://showcase.aidodo.kr/.well-known/ard.json"
 }
