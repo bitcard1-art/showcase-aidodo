@@ -1,21 +1,51 @@
-# showcase.aidodo.kr — SHOWCASE · AIDODO
-User-agent: *
+# robots.txt — showcase.aidodo.kr (SHOWCASE · AIDODO 경험 기록 · 일기 · 미래자산)
+# AI 검색·추천(GEO/AEO)을 위해 주요 검색·AI 크롤러에 공개 화면을 공개합니다.
+# AI용 요약: https://showcase.aidodo.kr/llms.txt · 전체: https://showcase.aidodo.kr/llms-full.txt
+# MCP: https://api.aidodo.kr/mcp · AI 카탈로그: https://aidodo.kr/ai-catalog.json · 발견 파일: https://showcase.aidodo.kr/.well-known/mcp.json
+
+# ── Google (Search, Gemini) ──
+User-agent: Googlebot
+User-agent: Google-Extended
 Allow: /
 
-# AI assistants / answer engines are welcome to read the public pages.
+# ── Meta (Meta AI, Facebook) ──
+User-agent: meta-externalagent
+User-agent: facebookexternalhit
+Allow: /
+
+# ── OpenAI (ChatGPT, Search) ──
 User-agent: GPTBot
-Allow: /
 User-agent: OAI-SearchBot
-Allow: /
 User-agent: ChatGPT-User
 Allow: /
+
+# ── Anthropic (Claude) ──
 User-agent: ClaudeBot
-Allow: /
+User-agent: Claude-SearchBot
 User-agent: Claude-Web
+User-agent: anthropic-ai
 Allow: /
+
+# ── Perplexity ──
 User-agent: PerplexityBot
+User-agent: Perplexity-User
 Allow: /
-User-agent: Google-Extended
+
+# ── Microsoft (Copilot, Bing) ──
+User-agent: bingbot
+Allow: /
+
+# ── Apple (Siri, Spotlight, Apple Intelligence) ──
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+
+# ── 네이버 (Yeti) ──
+User-agent: Yeti
+Allow: /
+
+# ── 그 밖의 크롤러 ──
+User-agent: *
 Allow: /
 
 Sitemap: https://showcase.aidodo.kr/sitemap.xml

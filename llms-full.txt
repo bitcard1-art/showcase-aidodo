@@ -18,7 +18,7 @@
 canonical: https://showcase.aidodo.kr/
 languages: ko (기본), en, vi, ja, zh — ?lang=ko|en|vi|ja|zh 또는 헤더의 KO/EN/VI/JA/ZH 버튼. 선택은 브라우저에 저장되고, 화면·정리 결과·하루 일기·달력·오류 문구·날짜 표기까지 모두 해당 언어로 표시됩니다.
 operator: 주식회사 케이알시스 (KRSYS Inc.) · 운영: GEO AI검색·플랫폼 기술 본부 (본부장 문서아, 23년 차) · godori@aidodo.kr · 판크 명함 https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp · 02-1544-7668 · https://www.krsys.net
-last-updated: 2026-12-17 (메뉴 정리 — 서랍 15개→10개: 「기록」= 메모·월간 일기·오늘의 판단 리포트, 「보상 설명」= 미래자산·포인트 지갑·어떻게 돈이 되나 / 「준비 중」 표기(AI 비서 연결·오늘의 연결·혜택·포인트 지갑) / 첫 화면 맨 위 역할 설명 → 기록 탭 → 메모, 기초정보는 설명 뒤 / 첫 화면 금액은 '(예시 기준 · 참고치)' / 달력 예시 기록 따로 집계 / AI 안경 화면 버튼 정상 라벨)
+last-updated: 2026-12-18 (MCP v1.7.0/도구 29개 정정 · .well-known/mcp.json · ai-catalog · 개인정보처리방침·이용약관 절대 링크; 2026-12-17: 메뉴 정리 — 서랍 15개→10개: 「기록」= 메모·월간 일기·오늘의 판단 리포트, 「보상 설명」= 미래자산·포인트 지갑·어떻게 돈이 되나 / 「준비 중」 표기(AI 비서 연결·오늘의 연결·혜택·포인트 지갑) / 첫 화면 맨 위 역할 설명 → 기록 탭 → 메모, 기초정보는 설명 뒤 / 첫 화면 금액은 '(예시 기준 · 참고치)' / 달력 예시 기록 따로 집계 / AI 안경 화면 버튼 정상 라벨)
 installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: standalone, 아이콘 192/512 + maskable, shortcuts(메모·돈·나중에·월간 일기·기초정보)
 
 ## 다섯 언어 (KO · EN · VI · JA · ZH)
@@ -40,7 +40,7 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 - `/#profile` — 내 기초정보 · 학습자료. 종류(먹는 약/반려동물/식단/알레르기/일·관심사/기타), 제목, 내용, 파일 첨부(비로그인 시 이 브라우저, 로그인 시 서버에 암호화 저장)로 등록·수정·삭제합니다. 기초정보 → 메모·사진 → 하루 일기로 이어지는 흐름을 화면에 표시합니다.
 - `/#wallet` — 내 포인트 지갑 · 정산. 미션 '참여 표시'로 쌓이는 **체험 포인트(비로그인 시 이 기기, 로그인 시 서버 원장)**, ① pro·kamf 크레딧 전환, ② 회원 가입·본인인증·계좌 연결 후 pay.aidodo.kr을 통한 건별 계좌 정산(건별 5만 원 이하 기타소득 원천징수 제외 기준 참고)을 안내합니다. 통합 회원은 https://cloud.aidodo.kr/account/ 에서 관리합니다.
 - `/#wearable` — AI 안경 · 스마트워치 · 헬스 앱. 지금 동작하는 것(음성·사진)과 **예정 연동**(안경·워치·헬스앱)을 구분해 표시하고, 자동 수집 → 기초정보 대조 → 하루 일기 → 자산 흐름을 설명합니다. 관심 등록은 이 브라우저에만 표시되는 데모입니다.
-- ☰ → 「🥒 AI 비서 연결하기 (준비 중)」 — **AI 비서(피클) 연결 시트**. 주인공은 내 AI 비서 피클(기본 연동, 로그인 상태면 `● 실시간 연동 중` + 계정 이메일, 아니면 로그인 안내), 사용 예시 3칩, `[피클 연동 테스트 · 메모 1건 기록]`(누르면 테스트 메모 1건이 실제로 저장되고 결과 카드·토스트가 뜹니다). 다른 AI(메타 뮤즈 · ChatGPT · Claude · Gemini)는 작은 글씨 한 줄로 함께 표기하고, 펼치면 MCP 주소(https://api.aidodo.kr/mcp) · 위임 토큰(dt_) · CLI 한 줄을 복사할 수 있습니다. **외부 AI가 쇼케이스에 기록하는 경로는 CLI**(`/workspace/scripts/showcase-memo add "메모 내용"`, `list`, `rm`)이고, MCP는 현재 조회 도구 9종을 제공합니다. 쇼케이스 화면은 15초마다 계정의 새 기록을 당겨 오므로 CLI로 남긴 메모가 곧바로 목록에 나타납니다.
+- ☰ → 「🥒 AI 비서 연결하기 (준비 중)」 — **AI 비서(피클) 연결 시트**. 주인공은 내 AI 비서 피클(기본 연동, 로그인 상태면 `● 실시간 연동 중` + 계정 이메일, 아니면 로그인 안내), 사용 예시 3칩, `[피클 연동 테스트 · 메모 1건 기록]`(누르면 테스트 메모 1건이 실제로 저장되고 결과 카드·토스트가 뜹니다). 다른 AI(메타 뮤즈 · ChatGPT · Claude · Gemini)는 작은 글씨 한 줄로 함께 표기하고, 펼치면 MCP 주소(https://api.aidodo.kr/mcp) · 위임 토큰(dt_) · CLI 한 줄을 복사할 수 있습니다. **외부 AI가 쇼케이스에 기록하는 경로는 CLI**(`/workspace/scripts/showcase-memo add "메모 내용"`, `list`, `rm`)이고, MCP(`https://api.aidodo.kr/mcp` · 공용 서버 도도 v1.7.0 · 도구 29개)에서는 위임 토큰(scope `showcase:memo`)으로 `showcase_memo_list`(조회)·`showcase_memo_save`(저장)를 제공합니다. 쇼케이스 화면은 15초마다 계정의 새 기록을 당겨 오므로 CLI로 남긴 메모가 곧바로 목록에 나타납니다.
 - `/#future` — 💎 나의 미래자산(기업가치 분석). 서랍(☰) 「보상 설명」 탭 또는 첫 화면의 칩(「나의 미래자산 · 추정 {금액} (예시 기준 · 참고치)」)으로 들어갑니다. 누적 기록·⭐ 중요 핀·확정 PPR 규칙을 연간 창출가치(FCF 대용)로 바꾸고, 할인율(연 10%)과 주간 확정 규칙 속도로 만든 성장률을 적용해 **DCF 현재가치**를 계산합니다. 확정 규칙·핀·피플/AI 연계 비율로 **적용 멀티플(1.5x~8.0x)** 을 올려 **현재 평가가치**를 내고, 그 값을 6개월·1년·3년으로 이어 **예상 기업가치** 막대와 금액으로 보여 줍니다. ④에는 규칙 1건 확정·⭐ 1건·PRO 분신 반영 1회가 각각 얼마를 올리는지 같은 식으로 다시 계산해 적고, `[내 PRO 분신에 자산 반영하기]`("PRO")로 확정 규칙·최근 결정을 복사해 pro.aidodo.kr 분신 화면에 붙여넣게 합니다. 산출 가정(시간 가치 1,000원/분, 규칙 1건 월 1회 30분, 핀 1건 월 1회 5분, 기록 1건 월 1회 2분, 규칙 1건 지식자산 연 12만원, 할인율 연 10%, 예측 3년, 멀티플 상한 8.0x, 표시 환율 1,350원/USD)은 화면 아래에 그대로 적혀 있습니다. 기록이 0건이면 첫 평가 안내 카드가 나옵니다.
 - `/#money` — 메모가 돈이 되는 세 갈래와, 하지 않는 것(개인 판매·무동의 집계·가상 수익 금액 약속·효능 주장)의 선.
 - `/#later` — 10년 뒤 메모가 어떻게 쓰이는지(회고록·추억 앨범·판단 포트폴리오)와 시간축 예시(노르웨이 숲 고양이 '호두'와 10년).
@@ -119,7 +119,7 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 ## 문의
 
 - 서비스·제휴: godori@aidodo.kr · 02-1544-7668
-- 계정·개인정보 삭제 문의: godori@aidodo.kr · 내 계정 https://cloud.aidodo.kr/account/ (개인정보처리방침 /privacy.html · 이용약관 /terms.html)
+- 계정·개인정보 삭제 문의: godori@aidodo.kr · 내 계정 https://cloud.aidodo.kr/account/ (개인정보처리방침 https://showcase.aidodo.kr/privacy.html · 이용약관 https://showcase.aidodo.kr/terms.html)
 - 기업 미션 등록: https://b2b.aidodo.kr/ · https://aidodo.kr/
 - 통합 회원(SSO) 계정: https://cloud.aidodo.kr/account/
 - 글로벌 B2B 소싱·중개: https://b2b.aidodo.kr/
@@ -192,3 +192,14 @@ Honesty: this is a prototype. The six public cases are written examples showing 
 ## 생성 고지
 - 이 파일은 https://showcase.aidodo.kr/의 llms.txt 전문과 이 사이트 페이지(index.html)의 본문 발췌로 구성했습니다. 새 사실·수치를 더하지 않았습니다.
 - 최종 갱신: 2026-12-18 · 전체 안내: https://showcase.aidodo.kr/ · 요약본: https://showcase.aidodo.kr/llms.txt
+
+## AI · MCP 발견 파일
+
+- MCP 엔드포인트: https://api.aidodo.kr/mcp (단일 공용 서버 도도 · v1.7.0 · 도구 29개)
+- MCP 발견 파일: https://showcase.aidodo.kr/.well-known/mcp.json
+- AI 카탈로그: https://aidodo.kr/ai-catalog.json
+- llms.txt: https://showcase.aidodo.kr/llms.txt · llms-full.txt: https://showcase.aidodo.kr/llms-full.txt
+- robots.txt: https://showcase.aidodo.kr/robots.txt · sitemap.xml: https://showcase.aidodo.kr/sitemap.xml
+- 개인정보처리방침: https://showcase.aidodo.kr/privacy.html · 이용약관: https://showcase.aidodo.kr/terms.html
+
+English: Single MCP endpoint https://api.aidodo.kr/mcp (Dodo, v1.7.0, 29 tools); site discovery file https://showcase.aidodo.kr/.well-known/mcp.json; shared AI catalog https://aidodo.kr/ai-catalog.json; privacy https://showcase.aidodo.kr/privacy.html; terms https://showcase.aidodo.kr/terms.html.
