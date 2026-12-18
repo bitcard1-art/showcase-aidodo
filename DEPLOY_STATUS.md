@@ -1,5 +1,14 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-18 — 🧭 GEO 보강 — FAQPage JSON-LD(7문항) · FAQ 절 · llms-full.txt 신규
+
+- **요청**: 핸드오프 `🚀 aidodo.kr 1단계 GEO 보강 실행`(패밀리 하위 도메인 감점 해소).
+- **FAQPage JSON-LD**: Showcase 정의(메모 퍼스트 프로토타입) · 메모 저장·AI 분석 전송 범위 · 나의 미래자산(추정 시뮬레이션) · 공개 판단 사례 6건(예시·큐레이션) · 포인트(체험용) · 웨어러블 예정 연동 · 운영·문의 7문항을 llms.txt 사실 그대로 `index.html` `<head>`에 추가.
+- **llms.txt**: `## 자주 묻는 질문 (FAQ)` 절 추가(기존 내용 보존).
+- **llms-full.txt 신규**: `llms.txt` 전문 + `index.html` 본문 발췌 + 생성 고지.
+- **검증(라이브)**: `scripts/geo-monitor.mjs` **86 → 100/100 A** · 미통과 0 · 제안 0.
+- **커밋**: `b8c280a feat(geo): …` → main push · Pages built.
+
 ## 2026-12-17 — ♻️ RSI 7단계 연결: 내 일기 분류 고치기(카테고리 변경) + 「나의 미래자산」 분류 학습 수치 · 캐시 `rsi7a`
 
 - **배경**: 백엔드(`b2b-aidodo-api` 커밋 `ade3e64`)에 이미 라이브인 일기 분류 수정 학습 API 를 프론트에 연결했다. 백엔드는 **읽기만** 하고 고치지 않았다(`src/showcaseLearningApi.js`·`src/showcase.js` 확인).
