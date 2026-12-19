@@ -45,7 +45,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/styles.css?v=20261219opentest2">
+<link rel="stylesheet" href="assets/styles.css?v=20261219pilot">
 
 <script type="application/ld+json">
 {
@@ -545,8 +545,14 @@
 
     <div class="result" id="result" aria-live="polite" hidden></div>
 
-    <!-- ═══ 도입 · 체험 신청 — 폼만 남기고, 담당 연락은 페이지 맨 뒤 푸터에 한 줄로 ═══ -->
+    <!-- ═══ 도입 · 체험 신청 — 기본은 접힘(버튼 하나), 누르면 기존 신청 폼이 펼쳐진다 (2026-12-19) ═══ -->
     <section class="apply" id="apply" aria-labelledby="applyTitle">
+      <button type="button" class="ap-toggle" id="applyToggle" aria-expanded="false" aria-controls="applyPanel">
+        <span class="ap-toggle-ic" aria-hidden="true">🏢</span>
+        <span class="ap-toggle-tx" data-i18n="apToggle">기업 파일럿 신청</span>
+        <svg class="ap-toggle-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="ap-panel" id="applyPanel" hidden>
       <div class="ap-head">
         <p class="ap-kicker" data-i18n="apKicker">APPLY · 기업 파일럿</p>
         <h2 class="ap-title" id="applyTitle" data-i18n="apTitle">쇼케이스 <em>기업 파일럿 신청</em></h2>
@@ -587,6 +593,7 @@
           </button>
           <p class="ap-msg" id="apMsg" role="status" aria-live="polite"></p>
         </form>
+      </div>
       </div>
     </section>
 
@@ -1399,7 +1406,7 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261219opentest2"></script>
+<script src="assets/i18n.js?v=20261219pilot"></script>
 <script src="assets/cases.js?v=20261213lang"></script>
 <script src="assets/app.js?v=20261219opentest2"></script>
 <script>
@@ -1510,8 +1517,25 @@
     });
   }
 
+  /* ─────────── 신청서 접기/펼치기 — 기본은 접힘(버튼 하나), 누르면 폼이 펼쳐진다 (2026-12-19) ─────────── */
+  var toggleBtn = document.getElementById('applyToggle');
+  var panelEl = document.getElementById('applyPanel');
+  function setApplyOpen(open) {
+    if (!toggleBtn || !panelEl) return;
+    var on = !!open;
+    panelEl.hidden = !on;
+    toggleBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (box) box.classList.toggle('is-open', on);
+  }
+  if (toggleBtn && panelEl) {
+    toggleBtn.addEventListener('click', function () {
+      setApplyOpen(panelEl.hidden);
+    });
+  }
+
   /* 헤더·서랍·푸터에서 신청란으로 — 앱 안 해시는 뷰를 바꾸므로 버튼으로 직접 처리한다 */
   function goApply() {
+    setApplyOpen(true);
     var memoNav = document.querySelector('.dnav[data-view="memo"]');
     if (memoNav) { try { memoNav.click(); } catch (e) {} }
     setTimeout(function () {
@@ -1530,6 +1554,50 @@
   if (railBtn) railBtn.addEventListener('click', function () { setTimeout(goApply, 40); });
   var footApply = document.getElementById('footApply');
   if (footApply) footApply.addEventListener('click', function (e) { e.preventDefault(); goApply(); });
+
+  /* URL 해시 #apply 로 바로 들어오거나 해시가 바뀌면 자동으로 펼치고 그 위치로 (2026-12-19) */
+  function revealApply(smooth) {
+    setApplyOpen(true);
+    var t = document.getElementById('apply');
+    if (!t) return;
+    var go = function () {
+      try { t.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' }); }
+      catch (e) { t.scrollIntoView(); }
+    };
+    setTimeout(go, smooth ? 60 : 120);
+    if (smooth) return;
+    /* 웹폰트·위젯이 늦게 붙어 위쪽 높이가 바뀌면 그만큼 한 번 더 맞춘다 (사용자가 직접 스크롤하면 멈춤) */
+    var stop = false;
+    var cancel = function () { stop = true; };
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, cancel, { once: true, passive: true }); });
+    var fix = function () {
+      if (stop) return;
+      var m = parseFloat(getComputedStyle(t).scrollMarginTop) || 0;
+      var d = t.getBoundingClientRect().top - m;
+      if (Math.abs(d) > 4 && Math.abs(d) < 160) go();
+    };
+    if (document.readyState !== 'complete') window.addEventListener('load', function () { setTimeout(fix, 30); }, { once: true });
+    [500, 1100].forEach(function (ms) { setTimeout(fix, ms); });
+    try {
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function () { setTimeout(fix, 30); });
+      }
+    } catch (e) {}
+  }
+  /* app.js 의 초기 setView 가 해시를 #memo 로 바꾸기 전에 의도를 기억해 둔다 */
+  var initApplyHash = /^#apply$/i.test(location.hash || '');
+  if (initApplyHash) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { revealApply(false); });
+    } else {
+      revealApply(false);
+    }
+  }
+  window.addEventListener('hashchange', function () {
+    if (/^#apply$/i.test(location.hash || '')) {
+      setTimeout(function () { revealApply(true); }, 80);
+    }
+  });
 
   /* ─────────── 앱 설치(PWA) ─────────── */
   var modal = document.getElementById('installModal');

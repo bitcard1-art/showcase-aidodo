@@ -2130,11 +2130,31 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
 .dnav.is-apply .dnav-tx b{color:var(--green-deep)}
 .dnav.is-install .dnav-tx b{color:var(--green-deep)}
 
-/* 신청 섹션 */
-.apply{
-  margin:20px 0 0;padding:clamp(16px,3.2vw,26px);
+/* 신청 섹션 — 2026-12-19 · 기본은 접힘(버튼 하나). 누르면(.is-open) 기존 신청 폼이 펼쳐진다 */
+.apply{margin:20px 0 0}
+.apply.is-open{
+  padding:clamp(16px,3.2vw,26px);
   background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
 }
+.ap-toggle{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:12px 18px;
+  background:var(--card);border:1px solid var(--green-line);border-radius:16px;
+  font:inherit;font-size:14.6px;font-weight:720;letter-spacing:-.01em;line-height:1.35;color:var(--green-deep);
+  text-align:left;box-shadow:var(--shadow-sm);
+  transition:background .16s,border-color .16s,box-shadow .16s;
+}
+.ap-toggle:hover{background:#F4FAF8;border-color:var(--green)}
+.ap-toggle:focus-visible{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(14,91,82,.16)}
+.ap-toggle-ic{flex:0 0 auto;font-size:17px;line-height:1}
+.ap-toggle-tx{flex:1 1 auto;min-width:0}
+.ap-toggle-chev{flex:0 0 auto;width:18px;height:18px;color:var(--green);transition:transform .18s}
+.ap-toggle[aria-expanded="true"] .ap-toggle-chev{transform:rotate(180deg)}
+.apply.is-open .ap-toggle{
+  min-height:0;margin:0 0 14px;padding:0 0 12px;
+  background:transparent;border:0;border-bottom:1px solid var(--line-soft);border-radius:0;box-shadow:none;
+  font-size:15px;
+}
+.ap-panel[hidden]{display:none}
 .ap-head{max-width:640px}
 .ap-kicker{
   display:inline-block;margin:0 0 8px;padding:4px 9px;border-radius:999px;
