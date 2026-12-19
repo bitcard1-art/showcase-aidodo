@@ -4266,6 +4266,7 @@
       psD: '오늘의 경험을 한 줄로 남기면 하루 일기가 되고, 그 판단이 내 PANC 명함으로 이어지고, 깊은 상담은 pro.aidodo.kr에서 이어집니다.',
       psPanc: 'PANC 명함 보기 →',
       psPro: 'PRO 상담 보기 →',
+      psAi: '💬 AI 상담',
     },
     en: {
       drawerFuture: 'My future assets',
@@ -4322,6 +4323,7 @@
       psD: 'One line about today becomes a daily journal; that judgment continues into your PANC card, and deeper consultation continues at pro.aidodo.kr.',
       psPanc: 'See PANC cards →',
       psPro: 'See PRO consultations →',
+      psAi: '💬 AI chat',
     },
     vi: {
       drawerFuture: 'Tài sản tương lai của tôi',
@@ -4378,6 +4380,7 @@
       psD: 'Một dòng trải nghiệm hôm nay thành nhật ký ngày; phán đoán đó tiếp nối vào danh thiếp PANC, và tư vấn sâu tiếp ở pro.aidodo.kr.',
       psPanc: 'Xem danh thiếp PANC →',
       psPro: 'Xem tư vấn PRO →',
+      psAi: '💬 Tư vấn AI',
     },
     ja: {
       drawerFuture: '私の未来資産',
@@ -4434,6 +4437,7 @@
       psD: '今日の経験を一行残すと一日の日記になり、その判断がPANC名刺へ、深い相談は pro.aidodo.kr へ続きます。',
       psPanc: 'PANC名刺を見る →',
       psPro: 'PRO相談を見る →',
+      psAi: '💬 AI相談',
     },
     zh: {
       drawerFuture: '我的未来资产',
@@ -4490,6 +4494,7 @@
       psD: '把今天的经验留下一行，就成为一天日记；那个判断延伸到我的 PANC 名片，深度咨询则在 pro.aidodo.kr 继续。',
       psPanc: '查看 PANC 名片 →',
       psPro: '查看 PRO 咨询 →',
+      psAi: '💬 AI 咨询',
     }
   };
   Object.keys(FUT).forEach(function (l) {

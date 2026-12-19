@@ -1,5 +1,11 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-19 (foot1) — 🦶 공용 푸터 정리(운영 법인 + 사이트 한 줄 · 5개국어) · 모바일 플로팅 AI 버튼 가림 해소
+
+- **공용 푸터(aidodo-official)**: 전 플랫폼 요금표 벽·공식 실증·도입 사례·브랜드 구분 긴 문단을 빼고 **운영 법인 + Showcase 한 줄 안내**로 정리. `<html lang>` 에 맞춰 ko/en/ja/vi/zh 로 바뀐다. 모바일 잘림 방지(max-width:100%·box-sizing·overflow-wrap:anywhere).
+- **플로팅 AI 버튼 가림**: cs 위젯에 `data-mobile-fab="hide"`(≤768px 숨김, cs 위젯 `widget.js` 미디어쿼리 768px), 첫 화면 역할 카드에 「💬 AI 상담」 버튼 추가(AIDODOCS.open). 390px 첫 화면에서 제출·신청 버튼 가림 0.
+- 캐시: `sw.js` `showcase-shell-v2026-12-19foot1` · styles.css·i18n.js `?v=20261219foot1` · cs 위젯 `?v=20261219foot1`.
+
 ## 2026-12-18 — 🧭 GEO 보강 — FAQPage JSON-LD(7문항) · FAQ 절 · llms-full.txt 신규
 
 - **요청**: 핸드오프 `🚀 aidodo.kr 1단계 GEO 보강 실행`(패밀리 하위 도메인 감점 해소).
