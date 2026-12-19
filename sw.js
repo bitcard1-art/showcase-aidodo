@@ -13,9 +13,9 @@ var CACHE = 'showcase-shell-v2026-12-19opentest';
 var SHELL = [
   '/',
   '/index.html',
-  '/assets/styles.css?v=20261219opentest',
-  '/assets/app.js?v=20261219opentest',
-  '/assets/i18n.js?v=20261219opentest',
+  '/assets/styles.css?v=20261219opentest2',
+  '/assets/app.js?v=20261219opentest2',
+  '/assets/i18n.js?v=20261219opentest2',
   '/assets/cases.js?v=20261213lang',
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',
