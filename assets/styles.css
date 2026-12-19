@@ -2344,3 +2344,13 @@ body.day-modal-open [data-aidodo-cs]{display:none!important}
   .catb{font-size:11px;padding:4px 7px}
   .mcatbtn{font-size:11px;padding:3px 8px}
 }
+
+
+/* ── 🆓 오픈테스트 기간 무료 배너·안내 (2026-12-19) ── */
+.otb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 10px;padding:8px 14px;background:#0B5A54;color:#fff;font-size:12.5px;line-height:1.5;text-align:center;word-break:keep-all;overflow-wrap:anywhere;position:relative;z-index:30}
+.otb b{font-weight:800;color:#FFE9A8}
+.otb span{min-width:0}
+@media (max-width:640px){.otb{font-size:11.4px;padding:7px 10px;gap:1px 8px}}
+.ot-note{display:block;margin:10px 0 14px;padding:10px 12px;border:1px solid #CADFCF;border-left:4px solid #0B5A54;border-radius:10px;background:#EEF7F1;color:#195A32;font-size:12.5px;line-height:1.62;word-break:keep-all;overflow-wrap:anywhere}
+.ot-note b{font-weight:800;color:#0B4A27}
+@media (max-width:560px){.ot-note{font-size:11.6px;padding:9px 10px}}

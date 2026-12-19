@@ -92,7 +92,7 @@
     prinN2: 'Aggregating or sharing without consent',
     prinN3: 'Promising invented revenue figures or fixed sample sizes',
     prinN4: 'Claiming supplement efficacy or treatment effects',
-    prinNote: 'Revenue share, pricing and the minimum sample threshold will be fixed before launch. This screen shows the structure of a prototype and promises no specific amount.',
+    prinNote: 'During the open test everything is free (0 KRW · no payment). Revenue share, pricing and the minimum sample threshold are reference terms to apply at official launch and will be fixed before launch. This screen shows the structure of a prototype and promises no specific amount.',
     moneyNote: 'The more records, the clearer the group; the clearer the group, the sharper the question a company wants to ask. That is why collecting the first data matters most.',
 
     laterKicker: 'TEN YEARS ON',
@@ -232,7 +232,7 @@
     prinN2: 'Tổng hợp hoặc chia sẻ khi chưa có đồng ý',
     prinN3: 'Hứa con số doanh thu bịa ra hay cỡ mẫu cố định',
     prinN4: 'Khẳng định hiệu quả thực phẩm bổ sung hay tác dụng chữa bệnh',
-    prinNote: 'Cách chia doanh thu, giá và mức mẫu tối thiểu sẽ được chốt trước khi ra mắt. Màn hình này chỉ cho thấy cấu trúc của một bản thử nghiệm và không hứa một con số cụ thể nào.',
+    prinNote: 'Trong thời gian thử nghiệm mở, mọi thứ đều miễn phí (0 đồng · không thanh toán). Cách chia doanh thu, giá và mức mẫu tối thiểu là mức tham khảo sẽ áp dụng khi chính thức mở cửa và sẽ được chốt trước khi ra mắt. Màn hình này chỉ cho thấy cấu trúc của một bản thử nghiệm và không hứa một con số cụ thể nào.',
     moneyNote: 'Càng nhiều ghi chép, nhóm càng rõ; nhóm càng rõ, câu hỏi doanh nghiệp muốn hỏi càng cụ thể. Vì thế việc thu dữ liệu đầu tiên là quan trọng nhất.',
 
     laterKicker: 'MƯỜI NĂM SAU',
@@ -372,7 +372,7 @@
     prinN2: '同意のない集計と提供',
     prinN3: '架空の収益額・確定した標本数の約束',
     prinN4: '健康食品の効能・治療効果の主張',
-    prinNote: '収益の配分方法と価格、最小標本の基準は正式リリース前に確定します。この画面は構造を示すプロトタイプで、特定の金額を約束するものではありません。',
+    prinNote: 'オープンテスト期間中はすべて無料（0円・決済なし）です。収益の配分方法と価格、最小標本の基準は正式オープン時に適用予定（参考）で、正式リリース前に確定します。この画面は構造を示すプロトタイプで、特定の金額を約束するものではありません。',
     moneyNote: '記録が増えるほど集団が鮮明になり、集団が鮮明なほど企業が聞きたい問いも具体的になります。だから最初にデータを集めることが最も重要です。',
 
     laterKicker: '10年後',
@@ -512,7 +512,7 @@
     prinN2: '未经同意就汇总和提供',
     prinN3: '承诺虚构的收入金额或固定样本量',
     prinN4: '宣称保健品功效或治疗作用',
-    prinNote: '收益分配方式、价格和最小样本标准会在正式上线前确定。本页面是展示结构的原型，不承诺任何具体金额。',
+    prinNote: '开放测试期间全部免费（0元 · 无需支付）。收益分配方式、价格和最小样本标准为正式开放时适用的参考标准，将于正式上线前确定。本页面是展示结构的原型，不承诺任何具体金额。',
     moneyNote: '记录越多，群体越清晰；群体越清晰，企业想提的问题也越具体。所以最开始收集数据最重要。',
 
     laterKicker: '十年后',
@@ -565,6 +565,38 @@
 };
 
   var DICT = { en: EN, vi: VI, ja: JA, zh: ZH };
+
+  /* ── 🆓 오픈테스트 기간 무료 안내 (2026-12-19) ── */
+  var OT = {
+    en: {
+      otbB: '🆓 Free during the open test',
+      otbT: '0 KRW usage fee · 0% commission · no payment (for now) — rates and shares shown apply at official launch (reference)',
+      otNoteMoney: '<b>🆓 Free during the open test</b> — using, taking part and recording are all free for now (0 KRW · no payment). The revenue share and prices below are reference rates to apply at official launch.',
+      otNoteWallet: '<b>🆓 Free during the open test</b> — earning and using points is free for now (0 KRW · no payment) and there is no paid subscription or payment. Payout terms will apply at official launch (reference).'
+    },
+    vi: {
+      otbB: '🆓 Miễn phí trong thời gian thử nghiệm mở',
+      otbT: 'Phí sử dụng 0 đồng · hoa hồng 0% · không thanh toán (tạm thời) — mức phí và tỷ lệ chia hiển thị sẽ áp dụng khi chính thức mở cửa (tham khảo)',
+      otNoteMoney: '<b>🆓 Miễn phí trong thời gian thử nghiệm mở</b> — hiện tại việc sử dụng, tham gia và ghi chép đều miễn phí (0 đồng · không thanh toán). Tỷ lệ chia doanh thu và giá bên dưới là mức tham khảo, sẽ áp dụng khi chính thức mở cửa.',
+      otNoteWallet: '<b>🆓 Miễn phí trong thời gian thử nghiệm mở</b> — tích và dùng điểm hiện miễn phí (0 đồng · không thanh toán), không có gói trả phí hay thanh toán. Điều kiện quyết toán sẽ áp dụng khi chính thức mở cửa (tham khảo).'
+    },
+    ja: {
+      otbB: '🆓 オープンテスト期間中は無料',
+      otbT: '利用料0円・手数料0%・決済なし（当面）— 表示の料率・配分は正式オープン時に適用予定（参考）',
+      otNoteMoney: '<b>🆓 オープンテスト期間中は無料</b> — 現在、利用・参加・記録はすべて無料（0円・決済なし）です。下の収益配分・価格は正式オープン時に適用予定の参考値です。',
+      otNoteWallet: '<b>🆓 オープンテスト期間中は無料</b> — ポイントの積み立て・利用は当面無料（0円・決済なし）で、有料サブスク・決済はありません。精算条件は正式オープン時に適用予定（参考）です。'
+    },
+    zh: {
+      otbB: '🆓 开放测试期间免费',
+      otbT: '使用费0元 · 手续费0% · 无需支付（暂定）— 所示费率与分配比例将于正式开放时适用（参考）',
+      otNoteMoney: '<b>🆓 开放测试期间免费</b> — 目前使用、参与和记录全部免费（0元 · 无需支付）。下方收益分配与价格为正式开放时适用的参考标准。',
+      otNoteWallet: '<b>🆓 开放测试期间免费</b> — 积分累积与使用暂定免费（0元 · 无需支付），没有付费订阅或支付。结算条件将于正式开放时适用（参考）。'
+    }
+  };
+  Object.keys(OT).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(OT[l]).forEach(function (k) { DICT[l][k] = OT[l][k]; });
+  });
 
   var DYN = {
     ko: {
@@ -861,7 +893,7 @@
 
       walletKicker: 'MY POINTS',
       walletH2: 'Earning is visible; <em>payout</em> has conditions.',
-      walletLead: 'Joining a mission or leaving a review adds Showcase points. Right now they are a trial balance on this device; linking a member account opens sync across devices and real payout.',
+      walletLead: 'Joining a mission or leaving a review adds Showcase points. The open test is free (0 KRW · no payment); right now they are a trial balance on this device, and linking a member account opens sync across devices and real payout.',
       walletBalLabel: 'Showcase points',
       walletBadge: 'Trial balance · this device only',
       walletHint: 'Press “Mark as joined” on a mission card to add trial points. The mark and the points stay in this browser.',
@@ -879,7 +911,7 @@
       walletP2b: 'Payout is processed per case at pay.aidodo.kr',
       walletTax: 'Note: in Korea, other income of 50,000 won or less per case is not subject to withholding. Tax handling will be fixed before real payout opens.',
       walletNoteB: 'For now this is temporary storage on your device.',
-      walletNote: 'There is no server account or database, and the points are written only into this browser’s localStorage. Linking a formal member account opens sync across devices and real point payout. Until then, treat the number as a trial.',
+      walletNote: 'There is no server account or database, and the points are written only into this browser’s localStorage. The open test is free (0 KRW · no payment); linking a formal member account opens sync across devices and real point payout. Until then, treat the number as a trial.',
       wacctT: 'My account · AIDODO member',
       wacctD: 'Member details, identity verification and payout settings are managed in the AIDODO account. Your Showcase notes, diary and points are still only in this browser.',
       wacctBtn: 'Open my account',
@@ -1007,7 +1039,7 @@
 
       walletKicker: 'ĐIỂM CỦA TÔI',
       walletH2: 'Tích thì thấy, <em>quyết toán</em> thì có điều kiện.',
-      walletLead: 'Tham gia nhiệm vụ hoặc để lại trải nghiệm sẽ tích điểm Showcase. Hiện chỉ là số dư trải nghiệm trên thiết bị này; khi liên kết tài khoản thành viên mới mở đồng bộ giữa thiết bị và quyết toán thật.',
+      walletLead: 'Tham gia nhiệm vụ hoặc để lại trải nghiệm sẽ tích điểm Showcase. Thời gian thử nghiệm mở là miễn phí (0 đồng · không thanh toán); hiện đây là số dư trải nghiệm trên thiết bị này, và khi liên kết tài khoản thành viên sẽ mở đồng bộ giữa thiết bị và quyết toán thật.',
       walletBalLabel: 'Điểm Showcase',
       walletBadge: 'Số dư trải nghiệm · chỉ máy này',
       walletHint: 'Nhấn “Đánh dấu tham gia” trên thẻ nhiệm vụ để tích điểm trải nghiệm. Dấu và điểm chỉ nằm trong trình duyệt này.',
@@ -1025,7 +1057,7 @@
       walletP2b: 'Quyết toán do pay.aidodo.kr xử lý theo từng lượt',
       walletTax: 'Lưu ý: theo chuẩn Hàn Quốc, thu nhập khác từ 50.000 won trở xuống mỗi lượt không thuộc diện khấu trừ tại nguồn. Việc xử lý thuế sẽ chốt trước khi mở quyết toán chính thức.',
       walletNoteB: 'Hiện là trạng thái lưu tạm trên thiết bị.',
-      walletNote: 'Không có tài khoản hay cơ sở dữ liệu trên máy chủ; điểm cũng chỉ ghi trong localStorage của trình duyệt này. Khi liên kết tài khoản thành viên chính thức mới mở đồng bộ giữa thiết bị và quyết toán điểm thật. Trước đó hãy xem con số này là để trải nghiệm.',
+      walletNote: 'Không có tài khoản hay cơ sở dữ liệu trên máy chủ; điểm cũng chỉ ghi trong localStorage của trình duyệt này. Thời gian thử nghiệm mở là miễn phí (0 đồng · không thanh toán); khi liên kết tài khoản thành viên chính thức sẽ mở đồng bộ giữa thiết bị và quyết toán điểm thật. Trước đó hãy xem con số này là để trải nghiệm.',
       wacctT: 'Tài khoản của tôi · thành viên AIDODO',
       wacctD: 'Thông tin thành viên, xác minh danh tính và quyết toán được quản lý trong tài khoản AIDODO. Ghi chú, nhật ký và điểm của Showcase hiện vẫn chỉ ở trình duyệt này.',
       wacctBtn: 'Mở tài khoản của tôi',
@@ -1153,7 +1185,7 @@
 
       walletKicker: '私のポイント',
       walletH2: '貯まるのは見えます。<em>精算</em>には条件があります。',
-      walletLead: 'ミッションに参加したり体験を残すと、ショーケースポイントが貯まります。いまはこの端末の中の体験残高で、会員アカウントをつなぐと端末間の同期と実際の精算が開きます。',
+      walletLead: 'ミッションに参加したり体験を残すと、ショーケースポイントが貯まります。オープンテスト期間中は無料（0円・決済なし）で、いまはこの端末の中の体験残高、会員アカウントをつなぐと端末間の同期と実際の精算が開きます。',
       walletBalLabel: 'ショーケースポイント',
       walletBadge: '端末内の体験残高',
       walletHint: 'ミッションカードの「参加表示」を押すと体験ポイントが貯まります。表示もポイントもこのブラウザにだけ残ります。',
@@ -1171,7 +1203,7 @@
       walletP2b: '精算はpay.aidodo.krで件ごとに処理します',
       walletTax: '参考：国内基準で、1件5万ウォン以下の雑所得は源泉徴収の対象外です。税務処理は正式な精算を開く前に確定します。',
       walletNoteB: 'いまは端末内の一時保存状態です。',
-      walletNote: 'サーバーのアカウントやデータベースはなく、ポイントもこのブラウザのlocalStorageにだけ書かれます。正式な会員アカウントをつなぐと、端末間の同期と実際のポイント精算が開きます。それまでは体験用の数字として見てください。',
+      walletNote: 'サーバーのアカウントやデータベースはなく、ポイントもこのブラウザのlocalStorageにだけ書かれます。オープンテスト期間中は無料（0円・決済なし）で、正式な会員アカウントをつなぐと、端末間の同期と実際のポイント精算が開きます。それまでは体験用の数字として見てください。',
       wacctT: 'マイアカウント · AIDODO会員',
       wacctD: '会員情報と本人確認、精算情報はAIDODO会員アカウントで管理します。ショーケースのメモ・日記・ポイントはまだこのブラウザにだけあります。',
       wacctBtn: 'マイアカウントを開く',
@@ -1299,7 +1331,7 @@
 
       walletKicker: '我的积分',
       walletH2: '积累看得见，<em>结算</em>有条件。',
-      walletLead: '参与任务或留下体验，就会积累 Showcase 积分。现在只是这台设备里的体验余额，连接会员账户后才会开启多设备同步和真正的结算。',
+      walletLead: '参与任务或留下体验，就会积累 Showcase 积分。开放测试期间免费（0元 · 无需支付）；现在只是这台设备里的体验余额，连接会员账户后才会开启多设备同步和真正的结算。',
       walletBalLabel: 'Showcase 积分',
       walletBadge: '本机体验余额',
       walletHint: '在任务卡上点“标记参与”，体验积分就会增加。标记和积分都只留在这个浏览器里。',
@@ -1317,7 +1349,7 @@
       walletP2b: '结算由 pay.aidodo.kr 按笔处理',
       walletTax: '参考：按韩国标准，每笔 5 万韩元以下的其他所得不属于代扣代缴范围。税务处理会在正式结算开放前确定。',
       walletNoteB: '现在只是设备内的临时保存状态。',
-      walletNote: '没有服务器账户或数据库，积分也只写在这个浏览器的 localStorage 里。连接正式会员账户后，才会开启多设备同步和真实的积分结算。在那之前，请把它当作体验数字。',
+      walletNote: '没有服务器账户或数据库，积分也只写在这个浏览器的 localStorage 里。开放测试期间免费（0元 · 无需支付）；连接正式会员账户后，才会开启多设备同步和真实的积分结算。在那之前，请把它当作体验数字。',
       wacctT: '我的账户 · AIDODO 会员',
       wacctD: '会员信息、实名认证和结算资料在 AIDODO 账户里管理。Showcase 的备忘、日记和积分目前仍只在这个浏览器里。',
       wacctBtn: '打开我的账户',
