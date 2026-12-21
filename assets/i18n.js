@@ -5229,6 +5229,8 @@
     var _st0 = (_q0 && LANGS.indexOf(String(_q0).toLowerCase()) > -1) ? String(_q0).toLowerCase() : ((_s0 && LANGS.indexOf(_s0) > -1) ? _s0 : 'ko');
     document.documentElement.lang = HTML_LANG[_st0] || _st0;
   } catch (e0) {}
+  var FANC100 = {"en": "AIDODO PANC AI name cards — 100 cards (chair + 99 AI staff incl. 39 specialist sales) — <a href=\"https://panc.krsys.net\" target=\"_blank\" rel=\"noopener\">panc.krsys.net full directory ↗</a> · external AI assistants use <a href=\"https://api.aidodo.kr/mcp\" target=\"_blank\" rel=\"noopener\">api.aidodo.kr/mcp</a> panc_card_lookup", "vi": "AIDODO danh thiếp AI PANC — 100 thẻ (gồm Chủ tịch · 99 nhân viên AI · 39 kinh doanh chuyên biệt) — <a href=\"https://panc.krsys.net\" target=\"_blank\" rel=\"noopener\">thư mục đầy đủ panc.krsys.net ↗</a> · trợ lý AI dùng <a href=\"https://api.aidodo.kr/mcp\" target=\"_blank\" rel=\"noopener\">api.aidodo.kr/mcp</a> panc_card_lookup", "ja": "AIDODO PANC AI名刺 100枚体制（会長含む · AI職員99名 · 専門営業39名）— <a href=\"https://panc.krsys.net\" target=\"_blank\" rel=\"noopener\">panc.krsys.net 全体ディレクトリ ↗</a> · 外部AIは <a href=\"https://api.aidodo.kr/mcp\" target=\"_blank\" rel=\"noopener\">api.aidodo.kr/mcp</a> の panc_card_lookup で照会", "zh": "AIDODO PANC AI 名片 100 张体制（含会长 · 99 名 AI 员工 · 39 名专业销售）— <a href=\"https://panc.krsys.net\" target=\"_blank\" rel=\"noopener\">panc.krsys.net 完整目录 ↗</a> · 外部 AI 可通过 <a href=\"https://api.aidodo.kr/mcp\" target=\"_blank\" rel=\"noopener\">api.aidodo.kr/mcp</a> 的 panc_card_lookup 查询"};
+  ['en','vi','ja','zh'].forEach(function(l){ if (DICT[l]) DICT[l].footPanc100 = FANC100[l]; });
   window.I18N = { t: t, apply: apply, langs: LANGS, get lang() { return lang; } };
 
   if (document.readyState === 'loading') {
