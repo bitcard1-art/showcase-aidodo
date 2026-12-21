@@ -9,7 +9,7 @@
 
    2026-12-17 (fail2): 연결 실패의 실제 사유(HTTP 상태)를 첫 화면에 보이고, 401은 재로그인으로,
    5xx·타임아웃은 자동 1회 재시도로 이어진다. 캐시 이름·자산 버전을 fail2 로 올린다. */
-var CACHE = 'showcase-shell-v2026-12-19foot1';
+var CACHE = 'showcase-shell-v2026-12-21brand1';
 var SHELL = [
   '/',
   '/index.html',
@@ -17,6 +17,9 @@ var SHELL = [
   '/assets/app.js?v=20261219opentest2',
   '/assets/i18n.js?v=20261219foot1',
   '/assets/cases.js?v=20261213lang',
+  '/assets/aidodo-brand.js?v=20261221a',
+  '/assets/aidodo-logo-mark.png',
+  '/assets/aidodo-logo-full.png',
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
