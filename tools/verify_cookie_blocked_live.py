@@ -12,6 +12,7 @@
 """
 import json
 import os
+import secrets
 import sys
 import time
 import urllib.error
@@ -25,7 +26,7 @@ KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 BASE = "https://showcase.aidodo.kr/"
 STAMP = time.strftime("%Y%m%d%H%M%S")
 EMAIL = "cookie-block-%s@sso-qa.net" % STAMP
-PASSWORD = "Aa1!cookie-block-20261217"
+PASSWORD = os.environ.get("QA_TEMP_PASSWORD") or secrets.token_urlsafe(18)
 SHOT = "/workspace/work/showcase-aidodo/screenshots/connect-fail-2026-12-17"
 os.makedirs(SHOT, exist_ok=True)
 

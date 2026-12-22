@@ -10,6 +10,7 @@
 """
 import json
 import os
+import secrets
 import sys
 import time
 import urllib.error
@@ -24,7 +25,7 @@ API = "https://api.aidodo.kr"
 BASE = "https://showcase.aidodo.kr/"
 STAMP = time.strftime("%Y%m%d%H%M%S")
 EMAIL = "cookie-issue-%s@sso-qa.net" % STAMP
-PASSWORD = "Aa1!cookie-issue-20261217"
+PASSWORD = os.environ.get("QA_TEMP_PASSWORD") or secrets.token_urlsafe(18)
 SHOT = "/workspace/work/showcase-aidodo/screenshots/cookie-issue-2026-12-17"
 os.makedirs(SHOT, exist_ok=True)
 

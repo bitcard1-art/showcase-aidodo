@@ -2,6 +2,7 @@
 """필수 3종 upsert(값 변경 시 중복 없이 갱신) — 라이브 집중 검증. 임시 회원은 끝나고 삭제."""
 import json
 import os
+import secrets
 import sys
 import time
 import urllib.parse
@@ -14,7 +15,7 @@ BASE = "https://showcase.aidodo.kr/"
 SUPABASE = "https://gpuqbakwiktozqaidzck.supabase.co"
 KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 EMAIL = "req3-upsert-%s@sso-qa.net" % time.strftime("%Y%m%d%H%M%S")
-PW = "Aa1!req3-upsert-20261212"
+PW = os.environ.get("QA_TEMP_PASSWORD") or secrets.token_urlsafe(18)
 ok, bad = [], []
 
 

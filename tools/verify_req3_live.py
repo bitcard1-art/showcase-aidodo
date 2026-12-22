@@ -9,6 +9,7 @@ LD_LIBRARY_PATH=/workspace/.tools/chromelibs/usr/lib/x86_64-linux-gnu 필요.
 """
 import json
 import os
+import secrets
 import sys
 import time
 import urllib.parse
@@ -25,7 +26,7 @@ SUPABASE = "https://gpuqbakwiktozqaidzck.supabase.co"
 SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 STAMP = time.strftime("%Y%m%d%H%M%S")
 EMAIL = "req3-e2e-%s@sso-qa.net" % STAMP
-PASSWORD = "Aa1!req3-e2e-20261212"
+PASSWORD = os.environ.get("QA_TEMP_PASSWORD") or secrets.token_urlsafe(18)
 NAME = "필수3종검증"
 
 fails, notes = [], []

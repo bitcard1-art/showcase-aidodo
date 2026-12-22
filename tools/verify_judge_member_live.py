@@ -10,6 +10,7 @@ SUPABASE_SERVICE_ROLE_KEY=... python3 tools/verify_judge_member_live.py
 """
 import json
 import os
+import secrets
 import time
 import urllib.error
 import urllib.parse
@@ -26,7 +27,7 @@ SUPABASE = "https://gpuqbakwiktozqaidzck.supabase.co"
 SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 STAMP = time.strftime("%Y%m%d%H%M%S")
 EMAIL = "judge-e2e-%s@sso-qa.net" % STAMP
-PASSWORD = "Aa1!judge-e2e-20261213"
+PASSWORD = os.environ.get("QA_TEMP_PASSWORD") or secrets.token_urlsafe(18)
 NAME = "판단카드검증"
 
 fails, notes = [], []

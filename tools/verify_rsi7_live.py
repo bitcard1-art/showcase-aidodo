@@ -16,6 +16,7 @@
 """
 import json
 import os
+import secrets
 import random
 import string
 import sys
@@ -40,7 +41,7 @@ os.makedirs(LOG, exist_ok=True)
 
 STAMP = time.strftime("%Y%m%d%H%M%S")
 EMAIL = "rsi7-qa-%s@sso-qa.net" % STAMP
-PASSWORD = "Aa1!rsi7-qa-20261217"
+PASSWORD = os.environ.get("QA_TEMP_PASSWORD") or secrets.token_urlsafe(18)
 NAME = "분류고치기검증"
 # 기본 사전에 걸리지 않고(모호=일상) 사람이 쓴 낱말과 겹치지 않는 라틴 문자 토큰만
 _rnd = "".join(random.choice(string.ascii_lowercase) for _ in range(10))

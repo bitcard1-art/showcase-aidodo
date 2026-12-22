@@ -15,6 +15,7 @@
 """
 import json
 import os
+import secrets
 import sys
 import time
 import urllib.error
@@ -30,7 +31,7 @@ BASE = "https://showcase.aidodo.kr/"
 OLD_DEAD = "dt_MXQUJJ2C5552BC828292C3BE"     # 이영복 님 10:05 발급 → 10:10 grant_not_found
 STAMP = time.strftime("%Y%m%d%H%M%S")
 EMAIL = "token-flow-%s@sso-qa.net" % STAMP
-PASSWORD = "Aa1!token-flow-20261217"
+PASSWORD = os.environ.get("QA_TEMP_PASSWORD") or secrets.token_urlsafe(18)
 SHOT = "/workspace/work/showcase-aidodo/screenshots/token-live-2026-12-17"
 os.makedirs(SHOT, exist_ok=True)
 
