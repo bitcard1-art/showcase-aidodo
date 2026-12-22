@@ -5395,6 +5395,66 @@
     Object.keys(RAIL[l]).forEach(function (k) { DICT[l][k] = RAIL[l][k]; });
   });
 
+  /* ── 2026-12-23 · AIDODO 브랜드 철학 (#brandPhilosophy · 5개국어) ── */
+  var BRANDPHIL = {
+    en: {
+      bpK: 'AIDODO brand philosophy',
+      bpTitle: 'Focus on what you do best.<br>AI DODO walks beside you for the rest.',
+      bpLead: 'Even while you sleep, an AI persona carrying your experience and expertise answers for you and connects what you make with global buyers. I dreamed of this for a long time, and after building it myself I realized something simple: people should focus on what they do best — a great product, great care, a great lecture — while AI runs beside them for the heavy work of answering customers, connecting global buyers and handling multilingual outreach.',
+      bpP1t: 'A 24/7 AI persona card',
+      bpP1d: 'Even while you sleep, an AI card carrying your experience and expertise greets and answers your customers first.',
+      bpP2t: 'Global buyer matching · multilingual sales',
+      bpP2d: 'It connects your products with global buyers and, if you wish, also serves as your multilingual overseas sales representative.',
+      bpP3t: 'People always make the final call',
+      bpP3d: 'Every final message and contract is always decided by a human, directly.',
+      bpNote: 'AI DODO is not just another tool — it wants to be an autonomous partner walking beside you.',
+      srH1: 'SHOWCASE · AIDODO — experience records kept one line a day'
+    },
+    vi: {
+      bpK: 'Triết lý thương hiệu AIDODO',
+      bpTitle: 'Hãy chỉ tập trung vào điều bạn làm giỏi nhất.<br>Phần còn lại, AI DODO sẽ cùng bước bên bạn.',
+      bpLead: 'Ngay cả khi bạn ngủ, một AI persona mang kinh nghiệm và chuyên môn của bạn vẫn thay bạn tiếp đón và kết nối sản phẩm của bạn với người mua nước ngoài. Tôi đã ấp ủ ước mơ này từ lâu, và sau khi tự tay làm ra nó, tôi nhận ra một điều giản dị: con người chỉ cần tập trung vào điều mình làm tốt nhất — sản phẩm tốt, ca khám tốt, bài giảng hay — còn những việc nặng nhọc như tiếp khách, kết nối người mua quốc tế, bán hàng đa ngôn ngữ thì để AI chạy cùng bên cạnh.',
+      bpP1t: 'Danh thiếp AI persona 24/7',
+      bpP1d: 'Ngay cả khi bạn ngủ, danh thiếp AI mang kinh nghiệm và chuyên môn của bạn vẫn chủ động tiếp đón khách hàng.',
+      bpP2t: 'Kết nối người mua quốc tế · bán hàng đa ngôn ngữ',
+      bpP2d: 'Kết nối sản phẩm của bạn với người mua nước ngoài và, nếu bạn muốn, kiêm luôn vai trò nhân viên kinh doanh quốc tế đa ngôn ngữ.',
+      bpP3t: 'Quyết định cuối cùng luôn là con người',
+      bpP3d: 'Mọi lần gửi và mọi hợp đồng đều do con người trực tiếp quyết định cuối cùng.',
+      bpNote: 'AIDODO không chỉ là một công cụ — mà mong muốn trở thành người bạn đồng hành tự động cùng bước bên bạn.',
+      srH1: 'SHOWCASE · AIDODO — ghi lại trải nghiệm mỗi ngày một dòng'
+    },
+    ja: {
+      bpK: 'AIDODO ブランド哲学',
+      bpTitle: '得意なことだけに集中してください。<br>残りは AIDODO が隣を歩みます。',
+      bpLead: '眠っている間にも、私の経験と専門性を宿した AI ペルソナが代わりに応対し、私のつくった製品を海外のバイヤーとつなぎます。長く抱いてきた夢を自ら形にして、ひとつ気づきました。人は良い製品、良い診療、良い講義など、自分が最も得意なことにだけ集中すればよく、お客様応対・海外バイヤーとの接続・多言語営業といった大変な仕事は、AI が隣で一緒に走ればよいのだと。',
+      bpP1t: '24時間 AI ペルソナ名刺',
+      bpP1d: '眠っている間にも、経験と専門性を宿した AI 名刺がお客様に先に応対します。',
+      bpP2t: '海外バイヤーとの接続・多言語営業',
+      bpP2d: '製品を海外バイヤーとつなぎ、ご希望があれば多言語の海外営業担当としても隣で働きます。',
+      bpP3t: '最終決断は常に人',
+      bpP3d: 'すべての送信と契約の最終決断は、常に人が直接行います。',
+      bpNote: 'AIDODO は単なる道具ではなく、あなたの隣を一緒に歩く無人パートナーでありたいと考えています。',
+      srH1: 'SHOWCASE · AIDODO — 一日一行で残す経験の記録'
+    },
+    zh: {
+      bpK: 'AIDODO 品牌理念',
+      bpTitle: '只专注于你最擅长的事。<br>其余的一切，AI DODO 与你并肩同行。',
+      bpLead: '即使在你熟睡时，承载你经验与专业的 AI 人格也会替你接待客户，把你创造的产品与海外买家连接起来。这个梦想我怀揣已久，亲手做出来之后才明白一个简单的道理：人只需专注于自己最擅长的事——好产品、好诊疗、好课程，而接待客户、连接海外买家、多语言销售这些繁重的活儿，交给 AI 在身旁一起奔跑就好。',
+      bpP1t: '24 小时 AI 人格名片',
+      bpP1d: '即使在你熟睡时，承载你经验与专业的 AI 名片也会主动为客户接待应答。',
+      bpP2t: '连接海外买家 · 多语言销售',
+      bpP2d: '把你的产品与海外买家连接起来；如果你愿意，它还可以担任多语言的海外销售代表。',
+      bpP3t: '最终决定永远由人来做',
+      bpP3d: '所有发送与合同的最终决定，永远由人亲自做出。',
+      bpNote: 'AIDODO 不只是一个工具，而希望成为与你并肩同行的无人伙伴。',
+      srH1: 'SHOWCASE · AIDODO — 每天一行，记录经验'
+    }
+  };
+  Object.keys(BRANDPHIL).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(BRANDPHIL[l]).forEach(function (k) { DICT[l][k] = BRANDPHIL[l][k]; });
+  });
+
   function apply(l) {
     lang = LANGS.indexOf(l) > -1 ? l : 'ko';
     var dict = DICT[lang];

@@ -87,8 +87,30 @@
   .p6-badge{white-space:normal;}
 }
 
+/* ── AIDODO 브랜드 철학 (2026-12-23) — 「당신이 잘하는 일에만 집중하세요. 나머지는 AI도도가 함께 걷겠습니다.」 ── */
+.brand-phil{margin:14px 0 0;padding:16px 16px 14px;border:1.5px solid #EADFC6;border-radius:16px;background:linear-gradient(180deg,#FFFBF2 0%,#FFFFFF 75%);box-shadow:0 10px 24px -22px rgba(122,79,16,.5);scroll-margin-top:84px;}
+.bp-k{margin:0;font-size:10.3px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8A641F;}
+.bp-title{margin:4px 0 0;font-size:17.5px;font-weight:800;letter-spacing:-.03em;line-height:1.38;color:#3A2B0C;}
+.bp-lead{margin:8px 0 0;font-size:12.4px;line-height:1.72;color:#4B4432;word-break:keep-all;}
+.bp-points{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;}
+.bp-pt{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 11px 9px;border:1px solid #EFE4CC;border-radius:11px;background:#fff;}
+.bp-pt b{display:block;font-size:12.6px;font-weight:780;letter-spacing:-.01em;line-height:1.35;color:#3A2B0C;word-break:keep-all;}
+.bp-pt span{display:block;font-size:11px;line-height:1.55;color:#5D5340;word-break:keep-all;overflow-wrap:anywhere;}
+.bp-note{margin:10px 0 0;padding-top:9px;border-top:1px dashed #EADFC6;font-size:11.4px;line-height:1.6;color:#6B5C39;word-break:keep-all;overflow-wrap:anywhere;}
+@media (max-width:680px){
+  .bp-points{grid-template-columns:1fr;}
+}
+/* JA/ZH 는 keep-all 대신 일반 CJK 줄바꿈 — 줄 첫머리에 조·구두점이 오는 금칙(禁則) 현상 방지 */
+html[data-lang="ja"] .bp-title, html[data-lang="ja"] .bp-lead, html[data-lang="ja"] .bp-pt b, html[data-lang="ja"] .bp-pt span, html[data-lang="ja"] .bp-note,
+html[data-lang="zh"] .bp-title, html[data-lang="zh"] .bp-lead, html[data-lang="zh"] .bp-pt b, html[data-lang="zh"] .bp-pt span, html[data-lang="zh"] .bp-note{word-break:normal;line-break:strict;}
+@media (max-width:430px){
+  .brand-phil{padding:13px 12px 12px;}
+  .bp-title{font-size:16px;}
+  .bp-lead{font-size:12px;}
+}
+
 /* JA/ZH 긴 문자열이 컨테이너를 넘지 않게 (keep-all 보완) */
-.ol-k,.ol-title,.ol-lead,.ol-note,.ol-form input,.free-scope,.f5-k,.f5-title,.f5-t,.f5-d,.f5-s,.f5-honest,.f5-links a,.p6-badge,.p6-priv b,.p6-priv p,.p6-caseslink{overflow-wrap:anywhere;}
+.ol-k,.ol-title,.ol-lead,.ol-note,.ol-form input,.free-scope,.f5-k,.f5-title,.f5-t,.f5-d,.f5-s,.f5-honest,.f5-links a,.p6-badge,.p6-priv b,.p6-priv p,.p6-caseslink,.bp-k,.bp-title,.bp-lead,.bp-pt b,.bp-pt span,.bp-note{overflow-wrap:anywhere;}
 
 .ns-cases{margin:14px 0 0;padding:12px 14px;border:1px dashed #C9DDD8;border-radius:12px;background:#F8FCFB;font-size:12.4px;line-height:1.65;}
 .ns-cases ol{margin:6px 0 6px 18px;padding:0;}
