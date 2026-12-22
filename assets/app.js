@@ -5466,7 +5466,9 @@
     startPullLoop();
 
     var start = (location.hash || '').replace('#', '');
-    setView(VIEWS.indexOf(start) > -1 ? start : 'memo');
+    /* 2026-12-22: 한 줄 판단 메모(#oneline) — 첫 화면 메모 보기의 한 줄 메모 섹션으로 바로 이동 */
+    if (start === 'oneline') { setView('memo'); jumpTo('oneLine'); }
+    else setView(VIEWS.indexOf(start) > -1 ? start : 'memo');
 
     $$('.tab').forEach(function (b) {
       b.addEventListener('click', function () { setView(b.dataset.view); });
@@ -5489,6 +5491,7 @@
     }
     window.addEventListener('hashchange', function () {
       var h = (location.hash || '').replace('#', '');
+      if (h === 'oneline') { setView('memo'); jumpTo('oneLine'); return; }
       setView(VIEWS.indexOf(h) > -1 ? h : 'memo');
     });
 

@@ -2,7 +2,7 @@
 
 > showcase.aidodo.kr — "나는 메모만 한다. 뒤에서 일하는 건 쇼케이스가 한다."
 > 이 사이트는 **메모 퍼스트** 화면 프로토타입입니다. 첫 화면 맨 위에 역할 설명(경험 메모 → PANC 명함 → PRO 상담)과 「기록」 탭(메모 · 월간 일기 · 오늘의 내 판단 리포트)이 있고, 그 아래 메모 입력창 하나가 있습니다. 나머지 설명은 메뉴(☰) 뒤에 있습니다. 서랍 메뉴는 「기록」·「보상 설명」 두 묶음으로 정리되어 있습니다.
-> 0) 첫 화면 아래 **공개 판단 사례 6건**(예시·큐레이션) — 로그인·입력 없이 읽는 상황·내 기준·포기한 것·고른 선택·이유·추천 대상 구조의 카드입니다. 주제 칩(전체 / 창업·매장 / 직장·이직 / 계약·협상 / 소비·생활 / 가족·주거)으로 거르고, 「내 상황으로 비교해 보기」를 누르면 그 고민 틀이 메모창에 채워집니다.
+> 0) 첫 화면 `/#cases` 공개 **익명 사례 9건**(판단 질문형 제목) — 로그인·입력 없이 읽는 상황·내 기준·포기한 것·고른 선택·이유·추천 대상 구조의 카드입니다. 공개 익명 사례(누구나·AI 열람 가능)와 고객 전용 원문(비공개 · 로그인/권한 필요)을 배지·섹션으로 분리합니다. 주제 칩(전체 / 창업·매장 / 직장·이직 / 계약·협상 / 소비·생활 / 가족·주거)으로 거르고, 「내 상황으로 비교해 보기」를 누르면 그 고민 틀이 메모창에 채워집니다.
 > 1) 메모하기 — 한 줄(글·음성·사진)을 적으면 먼저 **AI 상황 정리**(상황 · 핵심 내용 · 할 일/후속)로 정리해 보여 주고, `[원문 복사]`·`[정리본 복사]`로 바로 메일·메신저에 붙여넣게 합니다. 판단 6단계(발생 상황·핵심 문제·선택한 행동·판단 기준·결과·역량 후보)와 PPR 초안은 AI가 채워 접어 두고 `[🧠 AI 판단 6단계 · PPR 자산 보기]`를 눌렀을 때만 펼칩니다.
 > 2) PPR 확정 — 펼친 판단 6단계에 **자동으로 채워 둔 PPR 초안**이 있고, `[PPR로 확정]`을 누르거나 질문에 한 줄로 답하면 그 기록의 **PPR 규칙(판단 기준)** 으로 저장됩니다(미로그인=이 브라우저, 로그인=내 계정 동기화). 메모에 기준이 없으면 지어내지 않고 한 줄 답을 청합니다.
 > 2-1) **⭐ 중요 보관(핀)** — 메모 카드·목록에서 ⭐를 누르면 중요 메모로 보관되어 목록 최상단에 모이고, `⭐ 중요 메모` 칩으로 모아 볼 수 있습니다. 로그인 상태면 `meta.pinned`로 계정에도 함께 저장됩니다.
@@ -18,7 +18,19 @@
 canonical: https://showcase.aidodo.kr/
 languages: ko (기본), en, vi, ja, zh — ?lang=ko|en|vi|ja|zh 또는 헤더의 KO/EN/VI/JA/ZH 버튼. 선택은 브라우저에 저장되고, 화면·정리 결과·하루 일기·달력·오류 문구·날짜 표기까지 모두 해당 언어로 표시됩니다.
 operator: 주식회사 케이알시스 (KRSYS Inc.) · 운영: GEO AI검색·플랫폼 기술 본부 (본부장 문서아, 23년 차) · godori@aidodo.kr · 판크 명함 https://panc.krsys.net/c/cmxofc2na00c3ds6zbgyaaogp · 02-1544-7668 · https://www.krsys.net
-last-updated: 2026-12-18 (MCP v1.9.1/도구 44개 — PANC 5종(공개·무토큰, 설명 첫머리 AIDODO(아이도도) PANC: panc_card_lookup·panc_consult·panc_pre_negotiate·panc_meeting_request·panc_check_status) 포함 정정 · .well-known/mcp.json · ai-catalog · 개인정보처리방침·이용약관 절대 링크; 2026-12-17: 메뉴 정리 — 서랍 15개→10개: 「기록」= 메모·월간 일기·오늘의 판단 리포트, 「보상 설명」= 미래자산·포인트 지갑·어떻게 돈이 되나 / 「준비 중」 표기(AI 비서 연결·오늘의 연결·혜택·포인트 지갑) / 첫 화면 맨 위 역할 설명 → 기록 탭 → 메모, 기초정보는 설명 뒤 / 첫 화면 금액은 '(예시 기준 · 참고치)' / 달력 예시 기록 따로 집계 / AI 안경 화면 버튼 정상 라벨)
+last-updated: 2026-12-22 (2026-12-22 Showcase·PRO 6대 보완점 반영 · /cases/ 경량 공개 사례 페이지; MCP v1.9.1/도구 44개 — PANC 5종(공개·무토큰, 설명 첫머리 AIDODO(아이도도) PANC: panc_card_lookup·panc_consult·panc_pre_negotiate·panc_meeting_request·panc_check_status) 포함 정정 · .well-known/mcp.json · ai-catalog · 개인정보처리방침·이용약관 절대 링크; 2026-12-17: 메뉴 정리 — 서랍 15개→10개: 「기록」= 메모·월간 일기·오늘의 판단 리포트, 「보상 설명」= 미래자산·포인트 지갑·어떻게 돈이 되나 / 「준비 중」 표기(AI 비서 연결·오늘의 연결·혜택·포인트 지갑) / 첫 화면 맨 위 역할 설명 → 기록 탭 → 메모, 기초정보는 설명 뒤 / 첫 화면 금액은 '(예시 기준 · 참고치)' / 달력 예시 기록 따로 집계 / AI 안경 화면 버튼 정상 라벨)
+
+## 2026-12-22 업데이트 — Showcase·PRO 6대 보완점 반영 (중요)
+- **비로그인 한 줄 판단 메모**: 첫 화면 `#oneLine` / `https://showcase.aidodo.kr/#oneline` — 가입·로그인 없이 한 줄 입력·저장, `localStorage(showcase.oneline.v1)` 이 기기 임시 저장(새로고침 유지), "이 기기 임시 저장 · 로그인하면 계정·PANC 동기화" 안내. 기존 메모 폼(`#memoForm`, `showcase.memos.v1`)과 분리 구현.
+- **사례 제목 판단 질문형**: 공개 익명 사례 9건 — 예: "납기를 줄여 달라는 주문을 어떤 조건에서 수락했나", "단가 인하 요청이 왔을 때 무엇을 먼저 확인했나", "예외 할인을 해 줄지 말지 어떤 기준으로 결정했나".
+- **공개/비공개 분리**: 공개 익명 사례(누구나·AI 열람 가능) vs 고객 전용 원문(비공개 · 로그인/권한 필요) — 카드 배지와 섹션으로 분리.
+- **5단계 연결 흐름**: `1. 메모 → 2. 책임자 검토 → 3. PPR 승인 → 4. PANC 참조 → 5. TRACE 버전 기록` — 첫 화면·공개 사례 섹션에 표시. 실제 동작 범위(동작/일부 동작/연동 준비 중)를 솔직하게 표기: 메모·PPR 저장은 동작, PANC 자동 참조·TRACE 버전 자동 기록은 연동 준비 중.
+- **무료 시작 범위**: 로그인 없이 한 줄 메모 저장 · 공개 익명 사례 열람 무료 · 오픈테스트 기간 이용료 0원 · 수수료 0% · 결제 없음.
+- **경량 공개 사례 페이지**: `https://showcase.aidodo.kr/cases/` — JS 없이 읽는 정적 HTML(약 24KB)로 판단 질문형 사례 9건·5단계 흐름 전문·무료 범위·공개/비공개 구분을 담았습니다.
+- 외부 AI 크롤러 허용 확인: robots.txt에서 GPTBot · OAI-SearchBot · ChatGPT-User · ClaudeBot · PerplexityBot 모두 Allow.
+
+English: 2026-12-22 — no-sign-in one-line decision memo on the first screen (#oneline, localStorage showcase.oneline.v1); nine anonymised cases titled as judgment questions; public anonymous cases (open to anyone and AI) separated from customer-only originals (private, sign-in/permission required); five-step flow (memo → owner review → PPR approval → PANC reference → TRACE version record) shown on the first screen and the public cases section with honest status labels; free-to-start scope stated on the first screen; lightweight static cases page at https://showcase.aidodo.kr/cases/ (readable without JS).
+
 installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: standalone, 아이콘 192/512 + maskable, shortcuts(메모·돈·나중에·월간 일기·기초정보)
 
 ## 다섯 언어 (KO · EN · VI · JA · ZH)
@@ -35,7 +47,7 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 
 ## 화면 구조
 
-- `/#memo` (기본) — 메모 입력창 1개. 예시 칩 4개, 음성 입력(Web Speech API), 사진 1장. "쇼케이스에 남기기"를 누르면 ① **AI 상황 정리**(상황 · 핵심 내용 · 할 일/후속)와 `[원문 복사]`·`[정리본 복사]`·`[⭐ 중요 보관]` — ② 접어 둔 **AI 판단 6단계 · PPR 자산**(발생 상황 · 핵심 문제 · 선택한 행동 · 판단 기준 · 결과 · 역량 후보 + 자동 완성 PPR 초안 + `[🚀 PRO 분신에 자산으로 연결]`), 그 안에 AI 추가 질문 1개와 한 줄 입력창·[답변 반영](답을 넣으면 그 기록의 PPR 규칙으로 확정·저장) — ③ **그날의 하루 일기**(기초정보·사진·태그를 함께 읽어 쓴 문단)가 카드로 나타납니다. 카드 아래 `내 PPR 규칙` 목록에 확정된 규칙이 쌓이고, 지우거나 다시 쓸 수 있습니다. 메모는 기본으로 이 브라우저(localStorage)에 날짜별로 쌓이고, 통합 회원으로 로그인하면 내 계정에 동기화되어 기기 간에 함께 보입니다(상단 상태 표시: 미로그인/로그인됨). 입력창 아래 **공개 판단 사례 피드**(6건·주제 칩·「내 상황으로 비교해 보기」)와, 내 기록이 1건 이상이면 **오늘의 내 판단 리포트**(자주 드러난 기준·한 줄 정리·확정된 규칙·다음에 남겨 볼 질문)가 이어집니다. 그 아래에는 **순환 배너**(기업 미션·생태계 혜택)가 있고, '기업 미션 등록 문의'로 b2b.aidodo.kr·aidodo.kr을 연결합니다.
+- `/#memo` (기본) — 메모 입력창 1개. 예시 칩 4개, 음성 입력(Web Speech API), 사진 1장. "쇼케이스에 남기기"를 누르면 ① **AI 상황 정리**(상황 · 핵심 내용 · 할 일/후속)와 `[원문 복사]`·`[정리본 복사]`·`[⭐ 중요 보관]` — ② 접어 둔 **AI 판단 6단계 · PPR 자산**(발생 상황 · 핵심 문제 · 선택한 행동 · 판단 기준 · 결과 · 역량 후보 + 자동 완성 PPR 초안 + `[🚀 PRO 분신에 자산으로 연결]`), 그 안에 AI 추가 질문 1개와 한 줄 입력창·[답변 반영](답을 넣으면 그 기록의 PPR 규칙으로 확정·저장) — ③ **그날의 하루 일기**(기초정보·사진·태그를 함께 읽어 쓴 문단)가 카드로 나타납니다. 카드 아래 `내 PPR 규칙` 목록에 확정된 규칙이 쌓이고, 지우거나 다시 쓸 수 있습니다. 메모는 기본으로 이 브라우저(localStorage)에 날짜별로 쌓이고, 통합 회원으로 로그인하면 내 계정에 동기화되어 기기 간에 함께 보입니다(상단 상태 표시: 미로그인/로그인됨). 입력창 아래 **공개 익명 사례 피드**(9건·판단 질문형 제목·주제 칩·「내 상황으로 비교해 보기」)와, 내 기록이 1건 이상이면 **오늘의 내 판단 리포트**(자주 드러난 기준·한 줄 정리·확정된 규칙·다음에 남겨 볼 질문)가 이어집니다. 그 아래에는 **순환 배너**(기업 미션·생태계 혜택)가 있고, '기업 미션 등록 문의'로 b2b.aidodo.kr·aidodo.kr을 연결합니다.
 - `/#calendar` — 월간 일기(서랍 「기록」 탭). 달을 이동할 수 있고, 기록이 있는 날짜에 점과 요약이 표시됩니다. 날짜를 누르면 그날의 사진 썸네일·메모·쇼케이스가 쓴 하루 일기가 시간순으로 펼쳐집니다. 첫 방문자를 위해 **예시 4일치(5건)** 기록이 함께 들어 있고, 범례에서 끌 수 있습니다. 예시 기록은 달력 집계(「예시 기록 4일 · 5건」)·aria·항목 배지에서도 내 기록과 따로 표시합니다.
 - `/#profile` — 내 기초정보 · 학습자료. 종류(먹는 약/반려동물/식단/알레르기/일·관심사/기타), 제목, 내용, 파일 첨부(비로그인 시 이 브라우저, 로그인 시 서버에 암호화 저장)로 등록·수정·삭제합니다. 기초정보 → 메모·사진 → 하루 일기로 이어지는 흐름을 화면에 표시합니다.
 - `/#wallet` — 내 포인트 지갑 · 정산. 미션 '참여 표시'로 쌓이는 **체험 포인트(비로그인 시 이 기기, 로그인 시 서버 원장)**, ① pro·kamf 크레딧 전환, ② 회원 가입·본인인증·계좌 연결 후 pay.aidodo.kr을 통한 건별 계좌 정산(건별 5만 원 이하 기타소득 원천징수 제외 기준 참고)을 안내합니다. 통합 회원은 https://cloud.aidodo.kr/account/ 에서 관리합니다.
@@ -70,7 +82,7 @@ installable: PWA (홈 화면에 추가) — manifest.webmanifest, display: stand
 - AI 안경·스마트워치·헬스 앱은 **예정 연동**입니다. 이 화면은 그 데이터를 받아 오지 않습니다. 페이지가 백그라운드에서 카메라·마이크·위치를 켜지 않습니다.
 - 포인트는 **체험용 잔액**입니다. 실제 정산·계좌 지급은 열려 있지 않습니다. 통합 회원 계정은 cloud.aidodo.kr/account/에서 관리됩니다.
 - 샘플 인물(호두와 10년의 기록 등)과 달력의 예시 기록은 **예시**이며 실제 인물·실제 데이터가 아닙니다.
-- 첫 화면의 **공개 판단 사례 6건은 판단 구조를 보여 주려고 쓴 예시**입니다. 실제 사용자 기록이 아니며, 사용자 수·조회수·평점 같은 수치는 어디에도 표시하지 않습니다. 카드의 「내 상황으로 비교해 보기」는 예시 문장을 메모창에 옮길 뿐, 내 기록으로 저장하지 않습니다(저장은 방문자가 직접 누를 때만).
+- 첫 화면의 **공개 익명 사례 9건은 판단 구조를 보여 주려고 쓴 가상의 익명 사례**입니다. 실제 고객 원문은 비공개(로그인·권한 필요)입니다. 실제 사용자 기록이 아니며, 사용자 수·조회수·평점 같은 수치는 어디에도 표시하지 않습니다. 카드의 「내 상황으로 비교해 보기」는 예시 문장을 메모창에 옮길 뿐, 내 기록으로 저장하지 않습니다(저장은 방문자가 직접 누를 때만).
 - **오늘의 내 판단 리포트**는 내가 남긴 문장에서 반복되는 기준과 주제를 세어 만든 요약입니다. 성향 진단·평가가 아니며, 문장에 없는 기준은 만들지 않습니다. 계산은 브라우저에서 하고 별도로 전송하지 않습니다.
 - **💎 나의 미래자산**의 금액은 내 기록으로 계산한 **추정 기업가치 분석(DCF + 멀티플) 시뮬레이션**입니다. 화면에 적힌 가정(시간 가치·할인율·멀티플)으로만 계산하며, 실제 매출·수익·투자 가치를 보장하지 않고 외부 평가나 거래의 근거로 쓸 수 없습니다. 기업 파일럿 검증 전 **추정 참고치**이며 확정 보상이 아닙니다.
 - 표본 크기, 응답률, 수익 금액, 수익 배분율 등 구체적 수치는 확정된 것이 없습니다. 추정하지 마십시오.
@@ -158,8 +170,8 @@ showcase.aidodo.kr은 "나는 메모만 한다. 뒤에서 일하는 건 쇼케�
 ### 나의 미래자산 금액은 실제 가치인가요?
 아닙니다. 나의 미래자산은 내 기록으로 계산한 추정 기업가치 분석(DCF + 멀티플) 시뮬레이션입니다. 화면에 적힌 가정(시간 가치·할인율·멀티플)으로만 계산하며 실제 매출·수익·투자 가치를 보장하지 않고 외부 평가나 거래의 근거로 쓸 수 없습니다. 기업 파일럿 검증 전 추정 참고치입니다.
 
-### 공개 판단 사례 6건은 실제 사용자 후기인가요?
-아닙니다. 첫 화면의 공개 판단 사례 6건은 판단 구조를 보여 주려고 쓴 예시·큐레이션입니다. 실제 사용자 기록이 아니며, 사용자 수·조회수·평점 같은 수치는 어디에도 표시하지 않습니다.
+### 공개 익명 사례 9건은 실제 사용자 후기인가요?
+아닙니다. 공개 익명 사례 9건은 판단 구조를 보여 주려고 쓴 가상의 익명 사례입니다. 실제 고객 원문은 비공개이며 로그인·권한이 있어야 열람됩니다. 실제 사용자 기록이 아니며, 사용자 수·조회수·평점 같은 수치는 어디에도 표시하지 않습니다.
 
 ### 포인트는 실제로 현금으로 받을 수 있나요?
 아니요. 포인트는 체험용 잔액이며 실제 정산·계좌 지급은 열려 있지 않습니다. 화면은 크레딧 전환과 계좌 정산의 조건만 안내합니다.
@@ -176,7 +188,7 @@ showcase.aidodo.kr은 "나는 메모만 한다. 뒤에서 일하는 건 쇼케�
 
 showcase.aidodo.kr is a memo-first screen prototype by KRSYS Inc. The front screen is a single memo box: write one line, speak it, or attach one photo, and press "Leave it to Showcase". What appears is (1) a short situation note, (2) the day's diary written from the day's records, photos and the member's baseline, and (3) a field-by-field breakdown. Everything else sits behind the ☰ menu.
 
-- #memo — memo box, example chips, a public case feed of six example decisions (read with no sign-in: situation, criteria, what was given up, choice, why, best for; filter chips by topic; "Compare with my situation" copies the template into the memo box), today's judgment report (once at least one memo exists: repeated criteria with counts, a one-line summary, settled PPR rules and the next question), a rotating banner of corporate missions and ecosystem benefits, and a local list of my records (localStorage by default; synced to the member account when signed in).
+- #memo — memo box, example chips, a public feed of nine anonymised, decision-question cases (read with no sign-in: situation, criteria, what was given up, choice, why, best for; filter chips by topic; "Compare with my situation" copies the template into the memo box), today's judgment report (once at least one memo exists: repeated criteria with counts, a one-line summary, settled PPR rules and the next question), a rotating banner of corporate missions and ecosystem benefits, and a local list of my records (localStorage by default; synced to the member account when signed in).
 - #calendar — monthly diary. Move between months, see dots and summaries on days with records, tap a date to unfold that day's photos, notes and day diary in time order. Five sample records on four days are included for a first visitor and can be turned off.
 - #profile — my baseline (medication, pets, diet, allergies, work and interests) with title, details and an optional attachment (this browser when signed out, encrypted on the server when signed in); the screen shows how it flows into the day diary.
 - #wallet — my points wallet. A trial balance kept in this browser when signed out and on the server ledger when signed in, plus the two routes: credit at pro/kamf, or cash to a linked bank account through pay.aidodo.kr after sign-up and identity verification (with the Korean note that other income of 50,000 won or less per case is not subject to withholding). The AIDODO member account lives at https://cloud.aidodo.kr/account/.
@@ -186,7 +198,7 @@ showcase.aidodo.kr is a memo-first screen prototype by KRSYS Inc. The front scre
 
 Languages: the same screen is served in Korean, English, Vietnamese, Japanese and Simplified Chinese (?lang=ko|en|vi|ja|zh, or the header switch). The memo organiser keeps per-language keywords, tags, category labels, date formats and diary sentences, so a memo typed in Vietnamese, Japanese or Chinese is organised in that language.
 
-Honesty: this is a prototype. The six public cases are written examples showing the structure of a decision — not real user records, and no user or view counts are shown anywhere. Today's judgment report only counts criteria that repeat in the reader's own sentences; it is not a personality test or an assessment, and it is computed in the browser. Signed out, memos, photos, baseline and points stay in the browser; signed in, they are stored on the member account so they appear on every device (export or delete any time). The organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: godori@aidodo.kr · 02-1544-7668 · delete account or personal data: godori@aidodo.kr · https://cloud.aidodo.kr/account/
+Honesty: this is a prototype. The nine public cases are fictional, anonymised examples showing the structure of a decision — not real customer records (customer-only originals stay private, needing sign-in and permission), and no user or view counts are shown anywhere. Today's judgment report only counts criteria that repeat in the reader's own sentences; it is not a personality test or an assessment, and it is computed in the browser. Signed out, memos, photos, baseline and points stay in the browser; signed in, they are stored on the member account so they appear on every device (export or delete any time). The organising and the day diary are rule-based, not a model call. Glasses, watches and health apps are planned, not connected. Points are a trial balance and no real payout is open. The sample timeline (a Norwegian Forest cat called Hodu, ten years) and the calendar's sample records are illustrative. No revenue figures, sample sizes, response rates or revenue-share percentages are stated as fixed — do not infer them. Mission rewards (3,000 / 5,000 / 2,000 KRW) are shown as examples in preparation. No supplement efficacy or disease-treatment claims are made. Contact: godori@aidodo.kr · 02-1544-7668 · delete account or personal data: godori@aidodo.kr · https://cloud.aidodo.kr/account/
 
 ### AIDODO를 운영하는 법인과 대표, 주소, 문의처는 어디인가요?
 운영법인은 주식회사 케이알시스(KRSYS Inc., krsys.net, 2006년 설립), 대표이사·의장은 이영도(Youngdo Lee, 작가 리노)입니다. 사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호 · 본사 경기도 용인특례시 기흥구 한보라2로 47-70 (우편번호 17082) · 대표전화 1544-7668(02-1544-7668) · 문의 cs@krsys.net · 공식 홈페이지 https://www.krsys.net 입니다.

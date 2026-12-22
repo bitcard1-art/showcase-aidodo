@@ -43,6 +43,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/styles.css?v=20261219foot1">
+<link rel="stylesheet" href="assets/pro6.css?v=20261222p6">
 
 <script type="application/ld+json">
 {
@@ -441,6 +442,57 @@
       </div>
     </section>
 
+    <!-- ✨ 로그인 없이 한 줄 판단 메모 (2026-12-22) — 기존 회원 메모(#memoForm)와 별도 저장 키(showcase.oneline.v1)·별도 DOM.
+         이 기기(localStorage)에 즉시 저장, 새로고침 유지. 로그인하면 계정·PANC으로 이어집니다. -->
+    <section class="ol-card" id="oneLine" aria-labelledby="olTitle">
+      <div class="ol-head">
+        <p class="ol-k" data-i18n="olK">로그인 없이 바로</p>
+        <h2 class="ol-title" id="olTitle" data-i18n="olTitle">한 줄 판단 메모</h2>
+        <p class="ol-lead" data-i18n="olLead">가입·로그인 없이 지금 바로 남기는 한 줄입니다. 이 기기에 즉시 저장되고, 새로고침해도 남습니다.</p>
+      </div>
+      <form class="ol-form" id="olForm" autocomplete="off" novalidate>
+        <label class="sr" for="olText" data-i18n="olLabel">한 줄 판단 메모 입력</label>
+        <input id="olText" name="oneline" type="text" maxlength="200" enterkeyhint="done" placeholder="예: 단가 인하 요청이 오면 나는 먼저 원가 내역을 확인한다" data-i18n-ph="olPh">
+        <button type="submit" class="ol-go" id="olGo"><span data-i18n="olBtn">저장</span></button>
+      </form>
+      <p class="ol-note">
+        <span class="ol-note-tx" data-i18n="olNote">이 기기 임시 저장 · 로그인하면 계정·PANC 동기화</span>
+        <a class="ol-login" href="https://cloud.aidodo.kr/account/?next=https%3A%2F%2Fshowcase.aidodo.kr%2F" data-i18n="olLogin">로그인 후 연결 →</a>
+      </p>
+      <p class="ol-msg" id="olMsg" role="status" aria-live="polite"></p>
+      <div class="ol-list-head"><b data-i18n="olListTitle">방금 남긴 한 줄</b><span id="olCount" aria-live="polite"></span></div>
+      <ul class="ol-list" id="olList"></ul>
+      <p class="ol-empty" id="olEmpty" data-i18n="olEmpty">아직 한 줄 메모가 없습니다. 첫 줄을 남겨 보세요.</p>
+    </section>
+
+    <!-- 무료 시작 범위 — 첫 화면 명시 (2026-12-22) -->
+    <p class="free-scope" id="freeScope" role="note">
+      <b class="fs-k" data-i18n="fsK">무료 시작 범위</b>
+      <span class="fs-i" data-i18n="fs1">로그인 없이 한 줄 메모 저장 — 무료</span>
+      <span class="fs-i" data-i18n="fs2">공개 익명 사례 열람 — 무료</span>
+      <span class="fs-i is-free" data-i18n="fs3">오픈테스트 기간 이용료 0원 · 수수료 0% · 결제 없음</span>
+    </p>
+
+    <!-- 5단계 연결 흐름 — 메모 → 책임자 검토 → PPR 승인 → PANC 참조 → TRACE 버전 기록 (2026-12-22) -->
+    <section class="flow5" id="flow5" aria-labelledby="flow5Title">
+      <div class="f5-head">
+        <p class="f5-k" data-i18n="f5K">5단계 연결 흐름 · Notion·Delphi·Sensay와 다른 점</p>
+        <h2 class="f5-title" id="flow5Title" data-i18n="f5Title">메모 한 줄이 남는 곳까지 — 5단계로 이어집니다</h2>
+      </div>
+      <ol class="f5-steps">
+        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">1</span><b class="f5-t" data-i18n="f5S1t">메모</b><span class="f5-d" data-i18n="f5S1d">누구나 로그인 없이 한 줄로 남깁니다. 이 기기에 즉시 저장하고, 로그인하면 내 계정에 동기화합니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
+        <li class="f5-step is-part"><span class="f5-n" aria-hidden="true">2</span><b class="f5-t" data-i18n="f5S2t">책임자 검토</b><span class="f5-d" data-i18n="f5S2d">남긴 메모를 본인이 [PPR로 확정] 버튼으로 확인합니다. 별도 책임자 검토 화면은 준비 중입니다.</span><span class="f5-s" data-i18n="f5Part">일부 동작</span></li>
+        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">3</span><b class="f5-t" data-i18n="f5S3t">PPR 승인</b><span class="f5-d" data-i18n="f5S3d">확정한 판단 기준을 PPR 규칙으로 저장합니다. 미로그인은 이 브라우저, 로그인은 내 계정에 저장됩니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
+        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">4</span><b class="f5-t" data-i18n="f5S4t">PANC 참조</b><span class="f5-d" data-i18n="f5S4d">확정 기준을 PANC·PRO 분신이 상담에서 참조합니다. 지금은 PRO 입점 초안 채우기까지 연결되어 있고, 자동 참조는 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
+        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">5</span><b class="f5-t" data-i18n="f5S5t">TRACE 버전 기록</b><span class="f5-d" data-i18n="f5S5d">확정한 기준의 변경 이력을 버전으로 남깁니다. 지금은 확정 시각만 저장되고, TRACE 버전 기록은 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
+      </ol>
+      <p class="f5-honest" data-i18n="f5Honest">단계별 표시는 지금 실제로 동작하는 범위 기준입니다. 승인 기준의 PANC 자동 참조와 TRACE 버전 자동 기록은 아직 연동 준비 중입니다.</p>
+      <p class="f5-links">
+        <a href="#cases" data-i18n="f5LinkCases">공개 익명 사례 9건 보기 →</a>
+        <a href="/cases/" data-i18n="f5LinkLight">JS 없이 읽는 경량 사례 페이지 (/cases/) →</a>
+      </p>
+    </section>
+
     <!-- 기록 탭 — 메모하기 · 월간 일기 · 오늘의 판단 리포트 (메뉴 하나로 묶음) -->
     <nav class="gtabs" aria-label="기록" data-i18n-aria="gtRecordAria">
       <button type="button" class="gtab" data-goto="memo" data-i18n="gtMemo">메모</button>
@@ -714,20 +766,57 @@
 <!-- ═══════════════ 1b · 무엇을 포기하고 무엇을 골랐나 (공개 판단 사례 피드) ═══════════════ -->
 <section class="view" data-view="cases" id="view-cases">
   <div class="wrap">
+    <!-- 5단계 연결 흐름 — 메모 → 책임자 검토 → PPR 승인 → PANC 참조 → TRACE 버전 기록 (2026-12-22) -->
+    <section class="flow5" id="flow5Cases" aria-labelledby="flow5CasesTitle">
+      <div class="f5-head">
+        <p class="f5-k" data-i18n="f5K">5단계 연결 흐름 · Notion·Delphi·Sensay와 다른 점</p>
+        <h2 class="f5-title" id="flow5CasesTitle" data-i18n="f5Title">메모 한 줄이 남는 곳까지 — 5단계로 이어집니다</h2>
+      </div>
+      <ol class="f5-steps">
+        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">1</span><b class="f5-t" data-i18n="f5S1t">메모</b><span class="f5-d" data-i18n="f5S1d">누구나 로그인 없이 한 줄로 남깁니다. 이 기기에 즉시 저장하고, 로그인하면 내 계정에 동기화합니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
+        <li class="f5-step is-part"><span class="f5-n" aria-hidden="true">2</span><b class="f5-t" data-i18n="f5S2t">책임자 검토</b><span class="f5-d" data-i18n="f5S2d">남긴 메모를 본인이 [PPR로 확정] 버튼으로 확인합니다. 별도 책임자 검토 화면은 준비 중입니다.</span><span class="f5-s" data-i18n="f5Part">일부 동작</span></li>
+        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">3</span><b class="f5-t" data-i18n="f5S3t">PPR 승인</b><span class="f5-d" data-i18n="f5S3d">확정한 판단 기준을 PPR 규칙으로 저장합니다. 미로그인은 이 브라우저, 로그인은 내 계정에 저장됩니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
+        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">4</span><b class="f5-t" data-i18n="f5S4t">PANC 참조</b><span class="f5-d" data-i18n="f5S4d">확정 기준을 PANC·PRO 분신이 상담에서 참조합니다. 지금은 PRO 입점 초안 채우기까지 연결되어 있고, 자동 참조는 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
+        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">5</span><b class="f5-t" data-i18n="f5S5t">TRACE 버전 기록</b><span class="f5-d" data-i18n="f5S5d">확정한 기준의 변경 이력을 버전으로 남깁니다. 지금은 확정 시각만 저장되고, TRACE 버전 기록은 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
+      </ol>
+      <p class="f5-honest" data-i18n="f5Honest">단계별 표시는 지금 실제로 동작하는 범위 기준입니다. 승인 기준의 PANC 자동 참조와 TRACE 버전 자동 기록은 아직 연동 준비 중입니다.</p>
+      <p class="f5-links">
+        <a href="#cases" data-i18n="f5LinkCases">공개 익명 사례 9건 보기 →</a>
+        <a href="/cases/" data-i18n="f5LinkLight">JS 없이 읽는 경량 사례 페이지 (/cases/) →</a>
+      </p>
+    </section>
+    <p class="p6-badge-row">
+      <span class="p6-badge is-public" data-i18n="badgePublic">공개 익명 사례 · 누구나·AI 열람 가능</span>
+      <span class="p6-badge is-private" data-i18n="badgePrivate">고객 전용 원문 · 비공개 · 로그인/권한 필요</span>
+    </p>
     <section class="feed feed-page" id="feed" aria-labelledby="feedTitle">
       <div class="feed-head">
         <p class="kicker" data-i18n="feedKicker">PUBLIC CASES</p>
         <h2 id="feedTitle" data-i18n="feedTitle">무엇을 포기하고 <em>무엇을 골랐나</em></h2>
-        <p class="feed-lead" data-i18n="feedLead">로그인도 입력도 필요 없습니다. 여섯 가지 상황에서 세운 기준과 버린 선택을 먼저 읽어 보세요. 마음에 걸리는 사례는 내 조건으로 바꿔 메모할 수 있습니다.</p>
+        <p class="feed-lead" data-i18n="feedLead">로그인도 입력도 필요 없습니다. 판단 질문 아홉 가지로 세운 기준과 버린 선택을 먼저 읽어 보세요. 마음에 걸리는 사례는 내 조건으로 바꿔 메모할 수 있습니다.</p>
       </div>
       <p class="feed-honest">
-        <span class="fh-badge" data-i18n="feedHonestBadge">예시 · 큐레이션 사례</span>
-        <span class="fh-tx" data-i18n="feedHonest">아래 6건은 판단의 구조를 보여 주려고 만든 예시입니다. 실제 사용자 기록이 아니며, 사용자 수나 조회수는 세지 않습니다.</span>
+        <span class="fh-badge" data-i18n="feedHonestBadge">공개 익명 사례 · 누구나·AI 열람 가능</span>
+        <span class="fh-tx" data-i18n="feedHonest">아래 9건은 판단의 구조를 보여 주려고 만든 가상의 익명 사례입니다. 실제 고객 기록이 아니며, 실제 고객 원문은 로그인·권한이 있어야 열람됩니다. 사용자 수나 조회수는 세지 않습니다.</span>
       </p>
       <div class="fchips" id="feedChips" role="group" aria-label="사례 주제 고르기" data-i18n-aria="feedFilterAria"></div>
       <p class="feed-count" id="feedCount" aria-live="polite"></p>
       <ul class="feed-list" id="feedList"></ul>
       <p class="feed-empty" id="feedEmpty" hidden data-i18n="feedEmpty">이 주제의 사례는 아직 없습니다.</p>
+    </section>
+
+    <!-- 고객 전용 원문 vs 공개 익명 사례 — 배지·섹션 분리 (2026-12-22) -->
+    <section class="p6-sep" aria-label="공개 익명 사례와 고객 전용 원문 구분">
+      <div class="p6-badge-row">
+        <span class="p6-badge is-public" data-i18n="badgePublic">공개 익명 사례 · 누구나·AI 열람 가능</span>
+        <span class="p6-badge is-private" data-i18n="badgePrivate">고객 전용 원문 · 비공개 · 로그인/권한 필요</span>
+      </div>
+      <div class="p6-priv">
+        <b data-i18n="privTitle">고객 전용 원문은 공개하지 않습니다</b>
+        <p data-i18n="privBody">실제 고객의 원문 기록은 비공개 영역에 있고, 로그인과 권한이 있어야 열람됩니다. 위 공개 사례는 모두 가상의 익명 사례이며 누구나·AI가 읽을 수 있습니다.</p>
+        <a class="p6-priv-link" href="https://cloud.aidodo.kr/account/?next=https%3A%2F%2Fshowcase.aidodo.kr%2F" data-i18n="privLogin">로그인 · 내 기록 보기 →</a>
+      </div>
+      <p class="p6-caseslink"><a href="/cases/" data-i18n="casesMore">경량 공개 사례 페이지 (/cases/) — JS 없이 읽기 →</a></p>
     </section>
   </div>
 </section>
@@ -1265,6 +1354,7 @@
       <nav class="foot-links" aria-label="푸터 링크" data-i18n-aria="footLinksAria">
         <a href="privacy.html" data-i18n="bizPrivacy">개인정보처리방침</a>
         <a href="terms.html" data-i18n="bizTerms">이용약관</a>
+        <a href="/cases/" data-i18n="footCases">공개 사례</a>
         <a href="https://cloud.aidodo.kr/account/delete/" target="_blank" rel="noopener" data-i18n="footDelete">계정 삭제 요청</a>
         <a href="https://panc.krsys.net/" target="_blank" rel="noopener" data-i18n="footPanc">판크(PANC)</a>
         <a href="#apply" id="footApply" data-i18n="footApply">기업 파일럿 신청</a>
@@ -1432,9 +1522,10 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261222yongin"></script>
-<script src="assets/cases.js?v=20261213lang"></script>
-<script src="assets/app.js?v=20261219opentest2"></script>
+<script src="assets/i18n.js?v=20261222p6"></script>
+<script src="assets/cases.js?v=20261222p6"></script>
+<script src="assets/app.js?v=20261222p6"></script>
+<script src="assets/oneline.js?v=20261222p6"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════
    2026-12-16 · 도입·체험 신청 + 앱 설치(PWA)
