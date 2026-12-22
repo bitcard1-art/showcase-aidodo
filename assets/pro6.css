@@ -89,3 +89,7 @@
 
 /* JA/ZH 긴 문자열이 컨테이너를 넘지 않게 (keep-all 보완) */
 .ol-k,.ol-title,.ol-lead,.ol-note,.ol-form input,.free-scope,.f5-k,.f5-title,.f5-t,.f5-d,.f5-s,.f5-honest,.f5-links a,.p6-badge,.p6-priv b,.p6-priv p,.p6-caseslink{overflow-wrap:anywhere;}
+
+.ns-cases{margin:14px 0 0;padding:12px 14px;border:1px dashed #C9DDD8;border-radius:12px;background:#F8FCFB;font-size:12.4px;line-height:1.65;}
+.ns-cases ol{margin:6px 0 6px 18px;padding:0;}
+.ns-cases li{margin:3px 0;}
