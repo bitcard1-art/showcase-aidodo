@@ -4511,7 +4511,7 @@
   var LOCALE = { ko: 'ko_KR', en: 'en_US', vi: 'vi_VN', ja: 'ja_JP', zh: 'zh_CN' };
 
   var TITLE = {
-    ko: 'SHOWCASE · AIDODO — 나는 메모만 한다. 뒤에서 일하는 건 쇼케이스가 한다.',
+    ko: '전문가 판단 기록 · AI 분신 쇼케이스 — SHOWCASE · AIDODO | 나는 메모만 한다. 뒤에서 일하는 건 쇼케이스가 한다.',
     en: 'SHOWCASE · AIDODO — I only write the memo. Showcase works behind it.',
     vi: 'SHOWCASE · AIDODO — Tôi chỉ viết ghi chú. Showcase lo phần phía sau.',
     ja: 'SHOWCASE · AIDODO — 私はメモをするだけ。後ろで働くのはショーケース。',
@@ -4519,7 +4519,7 @@
   };
 
   var DESC = {
-    ko: '한 줄이면 됩니다. 쇼케이스가 태그와 시간축으로 정리하고, 같은 기록이 모이면 기업의 시장조사·우선 채용·먼저 겪은 사람의 경험으로 이어집니다.',
+    ko: '전문가 판단 기록, AI 분신 쇼케이스 — 로그인 없이 메모 한 줄로 시작합니다. 한 줄이면 됩니다. 쇼케이스가 태그와 시간축으로 정리하고, 같은 기록이 모이면 기업의 시장조사·우선 채용·먼저 겪은 사람의 경험으로 이어집니다.',
     en: 'One line is enough. Showcase organises it into tags and a timeline, and when records gather they become market research, priority hiring and the experience of someone who has been there.',
     vi: 'Một dòng là đủ. Showcase sắp xếp thành thẻ và dòng thời gian, và khi nhiều ghi chép cùng nhóm tụ lại, chúng thành nghiên cứu thị trường, tuyển dụng ưu tiên và kinh nghiệm của người đi trước.',
     ja: '一行で十分です。ショーケースがタグと時間軸で整理し、同じ記録が集まれば企業の市場調査・優先採用・先に経験した人の経験につながります。',
