@@ -115,3 +115,43 @@ html[data-lang="zh"] .bp-title, html[data-lang="zh"] .bp-lead, html[data-lang="z
 .ns-cases{margin:14px 0 0;padding:12px 14px;border:1px dashed #C9DDD8;border-radius:12px;background:#F8FCFB;font-size:12.4px;line-height:1.65;}
 .ns-cases ol{margin:6px 0 6px 18px;padding:0;}
 .ns-cases li{margin:3px 0;}
+
+/* ═══════════════════════════════════════════════════════════════
+   2026-12-23 · 사람 우선 정리(인간 사용자 전용 첫 화면)
+   - 상단: 메모 입력 하나 + 내 메모 목록(검색) 만.
+   - 설명·배너·5단계·브랜드 철학·MCP 안내는 맨 아래 기본 접힘 <details class="ai-dev"> 로 내렸다.
+   ═══════════════════════════════════════════════════════════════ */
+.view[data-view="memo"]{padding:clamp(14px,3.2vh,30px) 0 80px}
+.hero-memo{padding:14px 16px 14px;margin-top:0}
+.hero-memo .ol-title{font-size:19px}
+.hero-memo .memo{margin-top:10px;padding:2px;background:#fff;border:1.5px solid #C9DDD8;border-radius:14px;box-shadow:none}
+.hero-memo .memo:focus-within{border-color:#0E7A6C;box-shadow:0 0 0 3px rgba(14,122,108,.12)}
+.hero-memo #memoText{min-height:100px;padding:15px 16px 4px;font-size:clamp(16px,4.3vw,18px);line-height:1.66}
+.hero-memo .memo-bar{padding:8px 10px 10px}
+.hero-memo .sync-line{margin-top:10px}
+.hero-memo .result{margin-top:14px}
+.hero-memo .fut-chip{margin-top:10px}
+.mine{margin-top:26px}
+.mine-search{display:flex;align-items:center;gap:7px;margin:10px 0 0;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.mine-search:focus-within{border-color:var(--green-line);box-shadow:0 0 0 3px rgba(14,91,82,.10)}
+.mine-search .ms-ic{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
+.mine-search input{flex:1 1 auto;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:13px;padding:9px 0;color:var(--ink)}
+.mine-search input::placeholder{color:#A9B2AE}
+
+/* AI·개발자용 안내 — 맨 아래 기본 접힘 */
+.ai-dev{margin:26px 0 0;border:1px solid #DCE6E2;border-radius:14px;background:#F8FAF9}
+.ai-dev>summary{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:12.5px;font-weight:700;color:#4A5F5A;cursor:pointer;list-style:none;line-height:1.4;overflow-wrap:anywhere}
+.ai-dev>summary::-webkit-details-marker{display:none}
+.ai-dev>summary::before{content:"＋";flex:0 0 auto;font-weight:800;color:#0E7A6C}
+.ai-dev[open]>summary::before{content:"－"}
+.ai-dev>summary:hover{color:#0E5B52}
+.ai-dev-body{padding:0 12px 14px}
+.ai-dev-body .otb{border-radius:10px}
+.ai-dev-body .path-strip{margin-top:0}
+.ai-dev-body .free-scope,.ai-dev-body .flow5,.ai-dev-body .brand-phil{margin-top:10px}
+.ai-dev-body .ol-legacy[hidden]{display:none}
+@media (max-width:430px){
+  .hero-memo{padding:12px 12px 12px}
+  .hero-memo .ol-title{font-size:17px}
+  .hero-memo #memoText{min-height:92px;padding:13px 12px 4px}
+}

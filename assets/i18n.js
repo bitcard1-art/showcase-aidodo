@@ -5104,7 +5104,11 @@
       privBody: '실제 고객의 원문 기록은 비공개 영역에 있고, 로그인과 권한이 있어야 열람됩니다. 위 공개 사례는 모두 가상의 익명 사례이며 누구나·AI가 읽을 수 있습니다.',
       privLogin: '로그인 · 내 기록 보기 →',
       casesMore: '경량 공개 사례 페이지 (/cases/) — JS 없이 읽기 →',
-      footCases: '공개 사례'
+      footCases: '공개 사례',
+      aiDevSummary: 'AI·개발자용 안내 보기',
+      mineSearchPh: '내 메모에서 찾기',
+      mineSearchAria: '내 메모 검색',
+      searchEmpty: '찾는 메모가 없습니다.'
     },
     en: {
       olK: 'Right now, no sign-in',
@@ -5148,7 +5152,11 @@
       privBody: 'Real customer records stay in the private area and open only with sign-in and permission. Every public case above is a fictional, anonymised example that anyone — including AI — can read.',
       privLogin: 'Sign in · view my records →',
       casesMore: 'Lightweight public cases page (/cases/) — readable without JS →',
-      footCases: 'Public cases'
+      footCases: 'Public cases',
+      aiDevSummary: 'Show notes for AI & developers',
+      mineSearchPh: 'Search my memos',
+      mineSearchAria: 'Search my memos',
+      searchEmpty: 'No matching memos.'
     },
     vi: {
       olK: 'Ngay, không cần đăng nhập',
@@ -5192,7 +5200,11 @@
       privBody: 'Ghi chép gốc của khách thật nằm ở khu vực riêng tư, chỉ mở khi đăng nhập và có quyền. Các ca công khai ở trên đều là ví dụ hư cấu, ẩn danh, ai và AI cũng đọc được.',
       privLogin: 'Đăng nhập · xem ghi chép của tôi →',
       casesMore: 'Trang ca công khai nhẹ (/cases/) — đọc không cần JS →',
-      footCases: 'Ca công khai'
+      footCases: 'Ca công khai',
+      aiDevSummary: 'Xem ghi chú cho AI & nhà phát triển',
+      mineSearchPh: 'Tìm trong ghi chú của tôi',
+      mineSearchAria: 'Tìm trong ghi chú của tôi',
+      searchEmpty: 'Không có ghi chú phù hợp.'
     },
     ja: {
       olK: 'ログインなしですぐ',
@@ -5236,7 +5248,11 @@
       privBody: '実際の顧客の原文記録は非公開領域にあり、ログインと権限がないと開けません。上の公開ケースはすべて架空の匿名例で、誰でも・AIも読めます。',
       privLogin: 'ログイン・自分の記録を見る →',
       casesMore: '軽量公開ケースページ (/cases/) — JSなしで読めます →',
-      footCases: '公開ケース'
+      footCases: '公開ケース',
+      aiDevSummary: 'AI・開発者向け案内を見る',
+      mineSearchPh: '自分のメモを検索',
+      mineSearchAria: '自分のメモを検索',
+      searchEmpty: '一致するメモがありません。'
     },
     zh: {
       olK: '无需登录，马上',
@@ -5280,7 +5296,11 @@
       privBody: '真实客户的原文记录位于非公开区域，须登录并具备权限才能查看。以上公开案例全部是虚构的匿名示例，任何人（包括 AI）都可阅读。',
       privLogin: '登录 · 查看我的记录 →',
       casesMore: '轻量公开案例页 (/cases/) — 无需 JS 即可阅读 →',
-      footCases: '公开案例'
+      footCases: '公开案例',
+      aiDevSummary: '查看 AI·开发者说明',
+      mineSearchPh: '搜索我的记录',
+      mineSearchAria: '搜索我的记录',
+      searchEmpty: '没有匹配的记录。'
     }
   };
   Object.keys(P6).forEach(function (l) {

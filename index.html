@@ -43,7 +43,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/styles.css?v=20261219foot1">
-<link rel="stylesheet" href="assets/pro6.css?v=20261223p1">
+<link rel="stylesheet" href="assets/pro6.css?v=20261223clean">
 
 <script type="application/ld+json">
 {
@@ -300,10 +300,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/aidodo-apple-touch-180.png">
 </head>
 <body>
-<div class="otb" id="openTestBanner" role="note">
-  <b data-i18n="otbB">🆓 오픈테스트 기간 무료</b>
-  <span data-i18n="otbT">이용료 0원 · 수수료 0% · 결제 없음 (당분간) — 표시된 요금·배분은 정식 오픈 시 적용 예정(참고)</span>
-</div>
 <a class="skip" href="#main" data-i18n="skipMain">본문으로 바로 가기</a>
 <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0" data-i18n="srH1">SHOWCASE · AIDODO — 하루 한 줄 메모로 남기는 경험 기록</h1>
 
@@ -430,82 +426,6 @@
 <!-- ═══════════════ 1 · 메모 ═══════════════ -->
 <section class="view is-on" data-view="memo" id="view-memo">
   <div class="wrap">
-    <!-- 경험 메모 → PANC 명함 → PRO 입구 — 역할 설명을 첫 화면 맨 위로 (개인정보 입력 요청보다 먼저 · 2026-12-17) -->
-    <section class="path-strip" aria-labelledby="pathTitle">
-      <p class="ps-k" id="pathTitle" data-i18n="psK">이곳의 역할</p>
-      <p class="ps-t" data-i18n="psT">경험 메모 → PANC 명함 → PRO 상담</p>
-      <p class="ps-d" data-i18n="psD">오늘의 경험을 한 줄로 남기면 하루 일기가 되고, 그 판단이 내 PANC 명함으로 이어지고, 깊은 상담은 pro.aidodo.kr에서 이어집니다.</p>
-      <div class="ps-acts">
-        <a href="https://panc.krsys.net/" target="_blank" rel="noopener" data-i18n="psPanc">PANC 명함 보기 →</a>
-        <a class="is-go" href="https://pro.aidodo.kr/" target="_blank" rel="noopener" data-i18n="psPro">PRO 상담 보기 →</a>
-        <button type="button" class="is-ai" data-cs-open="1" data-i18n="psAi">💬 AI 상담</button>
-      </div>
-    </section>
-
-    <!-- ✨ 로그인 없이 한 줄 판단 메모 (2026-12-22) — 기존 회원 메모(#memoForm)와 별도 저장 키(showcase.oneline.v1)·별도 DOM.
-         이 기기(localStorage)에 즉시 저장, 새로고침 유지. 로그인하면 계정·PANC으로 이어집니다. -->
-    <section class="ol-card" id="oneLine" aria-labelledby="olTitle">
-      <div class="ol-head">
-        <p class="ol-k" data-i18n="olK">로그인 없이 바로</p>
-        <h2 class="ol-title" id="olTitle" data-i18n="olTitle">한 줄 판단 메모</h2>
-        <p class="ol-lead" data-i18n="olLead">가입·로그인 없이 지금 바로 남기는 한 줄입니다. 이 기기에 즉시 저장되고, 새로고침해도 남습니다.</p>
-      </div>
-      <form class="ol-form" id="olForm" autocomplete="off" novalidate>
-        <label class="sr" for="olText" data-i18n="olLabel">한 줄 판단 메모 입력</label>
-        <input id="olText" name="oneline" type="text" maxlength="200" enterkeyhint="done" placeholder="예: 단가 인하 요청이 오면 나는 먼저 원가 내역을 확인한다" data-i18n-ph="olPh">
-        <button type="submit" class="ol-go" id="olGo"><span data-i18n="olBtn">저장</span></button>
-      </form>
-      <p class="ol-note">
-        <span class="ol-note-tx" data-i18n="olNote">이 기기 임시 저장 · 로그인하면 계정·PANC 동기화</span>
-        <a class="ol-login" href="https://cloud.aidodo.kr/account/?next=https%3A%2F%2Fshowcase.aidodo.kr%2F" data-i18n="olLogin">로그인 후 연결 →</a>
-      </p>
-      <p class="ol-msg" id="olMsg" role="status" aria-live="polite"></p>
-      <div class="ol-list-head"><b data-i18n="olListTitle">방금 남긴 한 줄</b><span id="olCount" aria-live="polite"></span></div>
-      <ul class="ol-list" id="olList"></ul>
-      <p class="ol-empty" id="olEmpty" data-i18n="olEmpty">아직 한 줄 메모가 없습니다. 첫 줄을 남겨 보세요.</p>
-    </section>
-
-    <!-- 무료 시작 범위 — 첫 화면 명시 (2026-12-22) -->
-    <p class="free-scope" id="freeScope" role="note">
-      <b class="fs-k" data-i18n="fsK">무료 시작 범위</b>
-      <span class="fs-i" data-i18n="fs1">로그인 없이 한 줄 메모 저장 — 무료</span>
-      <span class="fs-i" data-i18n="fs2">공개 익명 사례 열람 — 무료</span>
-      <span class="fs-i is-free" data-i18n="fs3">오픈테스트 기간 이용료 0원 · 수수료 0% · 결제 없음</span>
-    </p>
-
-    <!-- 5단계 연결 흐름 — 메모 → 책임자 검토 → PPR 승인 → PANC 참조 → TRACE 버전 기록 (2026-12-22) -->
-    <section class="flow5" id="flow5" aria-labelledby="flow5Title">
-      <div class="f5-head">
-        <p class="f5-k" data-i18n="f5K">5단계 연결 흐름 · Notion·Delphi·Sensay와 다른 점</p>
-        <h2 class="f5-title" id="flow5Title" data-i18n="f5Title">메모 한 줄이 남는 곳까지 — 5단계로 이어집니다</h2>
-      </div>
-      <ol class="f5-steps">
-        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">1</span><b class="f5-t" data-i18n="f5S1t">메모</b><span class="f5-d" data-i18n="f5S1d">누구나 로그인 없이 한 줄로 남깁니다. 이 기기에 즉시 저장하고, 로그인하면 내 계정에 동기화합니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
-        <li class="f5-step is-part"><span class="f5-n" aria-hidden="true">2</span><b class="f5-t" data-i18n="f5S2t">책임자 검토</b><span class="f5-d" data-i18n="f5S2d">남긴 메모를 본인이 [PPR로 확정] 버튼으로 확인합니다. 별도 책임자 검토 화면은 준비 중입니다.</span><span class="f5-s" data-i18n="f5Part">일부 동작</span></li>
-        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">3</span><b class="f5-t" data-i18n="f5S3t">PPR 승인</b><span class="f5-d" data-i18n="f5S3d">확정한 판단 기준을 PPR 규칙으로 저장합니다. 미로그인은 이 브라우저, 로그인은 내 계정에 저장됩니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
-        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">4</span><b class="f5-t" data-i18n="f5S4t">PANC 참조</b><span class="f5-d" data-i18n="f5S4d">확정 기준을 PANC·PRO 분신이 상담에서 참조합니다. 지금은 PRO 입점 초안 채우기까지 연결되어 있고, 자동 참조는 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
-        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">5</span><b class="f5-t" data-i18n="f5S5t">TRACE 버전 기록</b><span class="f5-d" data-i18n="f5S5d">확정한 기준의 변경 이력을 버전으로 남깁니다. 지금은 확정 시각만 저장되고, TRACE 버전 기록은 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
-      </ol>
-      <p class="f5-honest" data-i18n="f5Honest">단계별 표시는 지금 실제로 동작하는 범위 기준입니다. 승인 기준의 PANC 자동 참조와 TRACE 버전 자동 기록은 아직 연동 준비 중입니다.</p>
-      <p class="f5-links">
-        <a href="#cases" data-i18n="f5LinkCases">공개 익명 사례 9건 보기 →</a>
-        <a href="/cases/" data-i18n="f5LinkLight">JS 없이 읽는 경량 사례 페이지 (/cases/) →</a>
-      </p>
-    </section>
-
-    <!-- AIDODO 브랜드 철학 — 「당신이 잘하는 일에만 집중하세요. 나머지는 AI도도가 함께 걷겠습니다.」 (2026-12-23 · 5개국어 · 최종 승인은 사람) -->
-    <section class="brand-phil" id="brandPhilosophy" aria-labelledby="bpTitle">
-      <p class="bp-k" data-i18n="bpK">AIDODO 브랜드 철학</p>
-      <h2 class="bp-title" id="bpTitle" data-i18n="bpTitle">당신이 잘하는 일에만 집중하세요.<br>나머지는 AI도도가 함께 걷겠습니다.</h2>
-      <p class="bp-lead" data-i18n="bpLead">잠든 사이에도 내 경험과 전문성을 담은 AI 페르소나가 대신 응대하고, 내가 만든 제품을 해외 바이어와 연결해 주는 일. 오래전부터 품어 온 꿈을 직접 만들어 보고 한 가지를 깨달았습니다. 사람은 좋은 제품, 좋은 진료, 좋은 강의처럼 자기가 가장 잘하는 일에만 집중하면 되고, 손님 응대·해외 바이어 연결·다국어 영업 같은 벅찬 일은 AI가 옆에서 함께 뛰면 된다는 것을요.</p>
-      <ul class="bp-points">
-        <li class="bp-pt"><b data-i18n="bpP1t">24시간 AI 페르소나 명함</b><span data-i18n="bpP1d">잠든 사이에도 내 경험과 전문성을 담은 AI 명함이 손님에게 먼저 응대합니다.</span></li>
-        <li class="bp-pt"><b data-i18n="bpP2t">해외 바이어 연결 · 다국어 영업</b><span data-i18n="bpP2d">내 제품을 해외 바이어와 잇고, 원하시면 다국어 해외 영업사원 역할까지 옆에서 맡습니다.</span></li>
-        <li class="bp-pt"><b data-i18n="bpP3t">최종 결정은 언제나 사람</b><span data-i18n="bpP3d">모든 발송과 계약의 최종 결정은 언제나 사람이 직접 합니다.</span></li>
-      </ul>
-      <p class="bp-note" data-i18n="bpNote">AI도도는 단순한 도구가 아니라, 당신 옆에서 함께 걷는 무인 파트너가 되려 합니다.</p>
-    </section>
-
     <!-- 기록 탭 — 메모하기 · 월간 일기 · 오늘의 판단 리포트 (메뉴 하나로 묶음) -->
     <nav class="gtabs" aria-label="기록" data-i18n-aria="gtRecordAria">
       <button type="button" class="gtab" data-goto="memo" data-i18n="gtMemo">메모</button>
@@ -513,15 +433,20 @@
       <button type="button" class="gtab" data-goto="digest" data-i18n="gtReport">오늘의 내 판단 리포트</button>
     </nav>
 
-    <!-- 필수 3종(생년월일·지역·성별) 미입력 — 기업 매칭 전 선입력 안내 -->
+    <!-- ✨ 첫 화면 = 메모 입력 하나 (2026-12-23 사람 우선 정리)
+         중복이던 한 줄 판단 메모 입력칸을 이 하나로 단일화했다 — 기존 #oneLine 앵커·제목은 이 카드가 이어받는다. -->
+    <section class="ol-card hero-memo" id="oneLine" aria-labelledby="olTitle">
+      <div class="ol-head">
+        <p class="ol-k" data-i18n="olK">로그인 없이 바로</p>
+        <h2 class="ol-title" id="olTitle" data-i18n="olTitle">한 줄 판단 메모</h2>
+      </div>
+      <!-- 필수 3종(생년월일·지역·성별) 미입력 — 기업 매칭 전 선입력 안내 -->
     <section class="req-gate" id="memoGate" hidden>
       <span class="rg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5v5M12 17h.01"/><path d="M10.3 3.9L2.6 17.4A2 2 0 004.3 20.5h15.4a2 2 0 001.7-3.1L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span>
       <p class="rg-tx"><b data-i18n="gateText">기업 매칭을 받으려면 생년월일·지역·성별 3가지만 있으면 됩니다. 메모는 지금 바로 쓰셔도 됩니다.</b></p>
       <a class="rg-cta" href="#profile" data-i18n="gateCta">3가지 채우고 매칭 받기 →</a>
     </section>
 
-
-    <!-- KAMF → 오늘 일기 · kamf.aidodo.kr에서 매장 방문·리뷰를 남긴 뒤 넘어온 기록 (?from=kamf&store=&summary=) -->
     <section class="kamf-in" id="kamfIn" hidden>
       <div class="ki-top">
         <span class="ki-badge" aria-hidden="true">KAMF</span>
@@ -578,15 +503,6 @@
       <input type="file" id="photoInput" accept="image/*" hidden>
     </form>
 
-
-    <!-- 💎 나의 미래자산 — 첫 화면에서는 작은 칩 하나로만 (눌러서 바로 이동) -->
-    <a class="fut-chip" id="futureChip" href="#future" hidden>
-      <span class="fc-gem" aria-hidden="true">💎</span>
-      <span class="fc-tx" id="futureChipTx">나의 미래자산</span>
-      <svg class="fc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
-    <p class="fut-est" id="futureEst" hidden data-i18n="futEst">기업 파일럿 검증 전 추정 참고치이며 확정 보상이 아닙니다.</p>
-
     <p class="sync-line" id="syncLine">
       <span class="sync-chip" id="syncChip">미로그인</span>
       <i class="sync-dot" id="syncDot" aria-hidden="true"></i>
@@ -594,7 +510,6 @@
       <button type="button" class="sync-btn" id="syncNow" data-i18n="syncNow">지금 동기화</button>
     </p>
 
-    <!-- 로그인했는데 기초정보가 0건일 때 — 내 데이터의 가치를 높이는 한 줄 팁 -->
     <section class="value-tip" id="valueTip" hidden>
       <div class="vt-main">
         <b data-i18n="valueTipTitle">기초정보를 채워야 내 데이터의 가치가 높아집니다</b>
@@ -603,9 +518,39 @@
       <a class="vt-cta" href="#profile" data-i18n="valueTipCta">기초정보 채우기 →</a>
     </section>
 
-
-
     <div class="result" id="result" aria-live="polite" hidden></div>
+
+    <a class="fut-chip" id="futureChip" href="#future" hidden>
+      <span class="fc-gem" aria-hidden="true">💎</span>
+      <span class="fc-tx" id="futureChipTx">나의 미래자산</span>
+      <svg class="fc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <p class="fut-est" id="futureEst" hidden data-i18n="futEst">기업 파일럿 검증 전 추정 참고치이며 확정 보상이 아닙니다.</p>
+
+    </section>
+
+    <!-- 내 메모 목록 (검색 포함) -->
+    <section class="mine" aria-labelledby="mineTitle">
+      <div class="mine-head">
+        <b id="mineTitle" data-i18n="mineTitle">내 메모</b>
+        <span id="mineCount"></span>
+        <button type="button" class="mine-clear" id="mineClear" hidden data-i18n="mineClear">전부 지우기</button>
+      </div>
+      <div class="mine-search">
+        <svg class="ms-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" id="mineSearch" maxlength="80" enterkeyhint="search" aria-label="내 메모 검색" data-i18n-aria="mineSearchAria" placeholder="내 메모에서 찾기" data-i18n-ph="mineSearchPh" autocomplete="off">
+      </div>
+      <div class="mine-filters" id="mineFilters" role="group" aria-label="메모 고르기" data-i18n-aria="mineFilterAria" hidden>
+        <button type="button" class="mfilter is-on" data-filter="all" aria-pressed="true" data-i18n="filterAll">전체</button>
+        <button type="button" class="mfilter" data-filter="pin" aria-pressed="false">
+          <span class="mfilter-star" aria-hidden="true">★</span>
+          <span data-i18n="filterPin">중요 메모</span>
+          <em id="pinCount"></em>
+        </button>
+      </div>
+      <ul class="mlist" id="memoList"></ul>
+      <p class="mine-empty" id="mineEmpty" data-i18n="mineEmpty">아직 없습니다. 한 줄이면 충분합니다.</p>
+    </section>
 
     <!-- ═══ 도입 · 체험 신청 — 기본은 접힘(버튼 하나), 누르면 기존 신청 폼이 펼쳐진다 (2026-12-19) ═══ -->
     <section class="apply" id="apply" aria-labelledby="applyTitle">
@@ -659,23 +604,84 @@
       </div>
     </section>
 
-    <section class="mine" aria-labelledby="mineTitle">
-      <div class="mine-head">
-        <b id="mineTitle" data-i18n="mineTitle">내 메모</b>
-        <span id="mineCount"></span>
-        <button type="button" class="mine-clear" id="mineClear" hidden data-i18n="mineClear">전부 지우기</button>
+    <!-- ═══ AI·개발자용 안내 — 기본 접힘. GEO·AI 크롤러·MCP 를 위해 필요한 설명은 여기서 100% 읽힌다 (2026-12-23) ═══ -->
+    <details class="ai-dev" id="aiDevInfo">
+      <summary><span data-i18n="aiDevSummary">AI·개발자용 안내 보기</span></summary>
+      <div class="ai-dev-body">
+<div class="otb" id="openTestBanner" role="note">
+  <b data-i18n="otbB">🆓 오픈테스트 기간 무료</b>
+  <span data-i18n="otbT">이용료 0원 · 수수료 0% · 결제 없음 (당분간) — 표시된 요금·배분은 정식 오픈 시 적용 예정(참고)</span>
+</div>
+
+    <section class="path-strip" aria-labelledby="pathTitle">
+      <p class="ps-k" id="pathTitle" data-i18n="psK">이곳의 역할</p>
+      <p class="ps-t" data-i18n="psT">경험 메모 → PANC 명함 → PRO 상담</p>
+      <p class="ps-d" data-i18n="psD">오늘의 경험을 한 줄로 남기면 하루 일기가 되고, 그 판단이 내 PANC 명함으로 이어지고, 깊은 상담은 pro.aidodo.kr에서 이어집니다.</p>
+      <div class="ps-acts">
+        <a href="https://panc.krsys.net/" target="_blank" rel="noopener" data-i18n="psPanc">PANC 명함 보기 →</a>
+        <a class="is-go" href="https://pro.aidodo.kr/" target="_blank" rel="noopener" data-i18n="psPro">PRO 상담 보기 →</a>
+        <button type="button" class="is-ai" data-cs-open="1" data-i18n="psAi">💬 AI 상담</button>
       </div>
-      <div class="mine-filters" id="mineFilters" role="group" aria-label="메모 고르기" data-i18n-aria="mineFilterAria" hidden>
-        <button type="button" class="mfilter is-on" data-filter="all" aria-pressed="true" data-i18n="filterAll">전체</button>
-        <button type="button" class="mfilter" data-filter="pin" aria-pressed="false">
-          <span class="mfilter-star" aria-hidden="true">★</span>
-          <span data-i18n="filterPin">중요 메모</span>
-          <em id="pinCount"></em>
-        </button>
-      </div>
-      <ul class="mlist" id="memoList"></ul>
-      <p class="mine-empty" id="mineEmpty" data-i18n="mineEmpty">아직 없습니다. 한 줄이면 충분합니다.</p>
     </section>
+
+    <p class="free-scope" id="freeScope" role="note">
+      <b class="fs-k" data-i18n="fsK">무료 시작 범위</b>
+      <span class="fs-i" data-i18n="fs1">로그인 없이 한 줄 메모 저장 — 무료</span>
+      <span class="fs-i" data-i18n="fs2">공개 익명 사례 열람 — 무료</span>
+      <span class="fs-i is-free" data-i18n="fs3">오픈테스트 기간 이용료 0원 · 수수료 0% · 결제 없음</span>
+    </p>
+
+    <section class="flow5" id="flow5" aria-labelledby="flow5Title">
+      <div class="f5-head">
+        <p class="f5-k" data-i18n="f5K">5단계 연결 흐름 · Notion·Delphi·Sensay와 다른 점</p>
+        <h2 class="f5-title" id="flow5Title" data-i18n="f5Title">메모 한 줄이 남는 곳까지 — 5단계로 이어집니다</h2>
+      </div>
+      <ol class="f5-steps">
+        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">1</span><b class="f5-t" data-i18n="f5S1t">메모</b><span class="f5-d" data-i18n="f5S1d">누구나 로그인 없이 한 줄로 남깁니다. 이 기기에 즉시 저장하고, 로그인하면 내 계정에 동기화합니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
+        <li class="f5-step is-part"><span class="f5-n" aria-hidden="true">2</span><b class="f5-t" data-i18n="f5S2t">책임자 검토</b><span class="f5-d" data-i18n="f5S2d">남긴 메모를 본인이 [PPR로 확정] 버튼으로 확인합니다. 별도 책임자 검토 화면은 준비 중입니다.</span><span class="f5-s" data-i18n="f5Part">일부 동작</span></li>
+        <li class="f5-step is-live"><span class="f5-n" aria-hidden="true">3</span><b class="f5-t" data-i18n="f5S3t">PPR 승인</b><span class="f5-d" data-i18n="f5S3d">확정한 판단 기준을 PPR 규칙으로 저장합니다. 미로그인은 이 브라우저, 로그인은 내 계정에 저장됩니다.</span><span class="f5-s" data-i18n="f5Live">동작</span></li>
+        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">4</span><b class="f5-t" data-i18n="f5S4t">PANC 참조</b><span class="f5-d" data-i18n="f5S4d">확정 기준을 PANC·PRO 분신이 상담에서 참조합니다. 지금은 PRO 입점 초안 채우기까지 연결되어 있고, 자동 참조는 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
+        <li class="f5-step is-soon"><span class="f5-n" aria-hidden="true">5</span><b class="f5-t" data-i18n="f5S5t">TRACE 버전 기록</b><span class="f5-d" data-i18n="f5S5d">확정한 기준의 변경 이력을 버전으로 남깁니다. 지금은 확정 시각만 저장되고, TRACE 버전 기록은 연동 준비 중입니다.</span><span class="f5-s" data-i18n="f5Soon">연동 준비 중</span></li>
+      </ol>
+      <p class="f5-honest" data-i18n="f5Honest">단계별 표시는 지금 실제로 동작하는 범위 기준입니다. 승인 기준의 PANC 자동 참조와 TRACE 버전 자동 기록은 아직 연동 준비 중입니다.</p>
+      <p class="f5-links">
+        <a href="#cases" data-i18n="f5LinkCases">공개 익명 사례 9건 보기 →</a>
+        <a href="/cases/" data-i18n="f5LinkLight">JS 없이 읽는 경량 사례 페이지 (/cases/) →</a>
+      </p>
+    </section>
+
+    <section class="brand-phil" id="brandPhilosophy" aria-labelledby="bpTitle">
+      <p class="bp-k" data-i18n="bpK">AIDODO 브랜드 철학</p>
+      <h2 class="bp-title" id="bpTitle" data-i18n="bpTitle">당신이 잘하는 일에만 집중하세요.<br>나머지는 AI도도가 함께 걷겠습니다.</h2>
+      <p class="bp-lead" data-i18n="bpLead">잠든 사이에도 내 경험과 전문성을 담은 AI 페르소나가 대신 응대하고, 내가 만든 제품을 해외 바이어와 연결해 주는 일. 오래전부터 품어 온 꿈을 직접 만들어 보고 한 가지를 깨달았습니다. 사람은 좋은 제품, 좋은 진료, 좋은 강의처럼 자기가 가장 잘하는 일에만 집중하면 되고, 손님 응대·해외 바이어 연결·다국어 영업 같은 벅찬 일은 AI가 옆에서 함께 뛰면 된다는 것을요.</p>
+      <ul class="bp-points">
+        <li class="bp-pt"><b data-i18n="bpP1t">24시간 AI 페르소나 명함</b><span data-i18n="bpP1d">잠든 사이에도 내 경험과 전문성을 담은 AI 명함이 손님에게 먼저 응대합니다.</span></li>
+        <li class="bp-pt"><b data-i18n="bpP2t">해외 바이어 연결 · 다국어 영업</b><span data-i18n="bpP2d">내 제품을 해외 바이어와 잇고, 원하시면 다국어 해외 영업사원 역할까지 옆에서 맡습니다.</span></li>
+        <li class="bp-pt"><b data-i18n="bpP3t">최종 결정은 언제나 사람</b><span data-i18n="bpP3d">모든 발송과 계약의 최종 결정은 언제나 사람이 직접 합니다.</span></li>
+      </ul>
+      <p class="bp-note" data-i18n="bpNote">AI도도는 단순한 도구가 아니라, 당신 옆에서 함께 걷는 무인 파트너가 되려 합니다.</p>
+    </section>
+        <!-- MCP·AI 비서 안내(푸터에서 이동) -->
+    <p class="foot-biz foot-panc100" data-i18n="footPanc100">AIDODO 판크 AI 명함 100명 체제(의장 포함 · AI 직원 99명 · 전문 영업 39명) — <a href="https://panc.krsys.net" target="_blank" rel="noopener">panc.krsys.net 전체 디렉터리 ↗</a> · AI 비서는 <a href="https://api.aidodo.kr/mcp" target="_blank" rel="noopener">api.aidodo.kr/mcp</a>의 panc_card_lookup</p>
+        <!-- 구: 별도 한 줄 판단 메모 입력(2026-12-22). 중복 입력칸이라 화면에서는 내렸고 저장 경로(showcase.oneline.v1)는 그대로 둔다. -->
+        <div class="ol-legacy" id="oneLineLegacy" hidden>
+          <p class="ol-lead" data-i18n="olLead">가입·로그인 없이 지금 바로 남기는 한 줄입니다. 이 기기에 즉시 저장되고, 새로고침해도 남습니다.</p>
+        <form class="ol-form" id="olForm" autocomplete="off" novalidate>
+          <label class="sr" for="olText" data-i18n="olLabel">한 줄 판단 메모 입력</label>
+          <input id="olText" name="oneline" type="text" maxlength="200" enterkeyhint="done" placeholder="예: 단가 인하 요청이 오면 나는 먼저 원가 내역을 확인한다" data-i18n-ph="olPh">
+          <button type="submit" class="ol-go" id="olGo"><span data-i18n="olBtn">저장</span></button>
+        </form>
+        <p class="ol-note">
+          <span class="ol-note-tx" data-i18n="olNote">이 기기 임시 저장 · 로그인하면 계정·PANC 동기화</span>
+          <a class="ol-login" href="https://cloud.aidodo.kr/account/?next=https%3A%2F%2Fshowcase.aidodo.kr%2F" data-i18n="olLogin">로그인 후 연결 →</a>
+        </p>
+        <p class="ol-msg" id="olMsg" role="status" aria-live="polite"></p>
+        <div class="ol-list-head"><b data-i18n="olListTitle">방금 남긴 한 줄</b><span id="olCount" aria-live="polite"></span></div>
+        <ul class="ol-list" id="olList"></ul>
+        <p class="ol-empty" id="olEmpty" data-i18n="olEmpty">아직 한 줄 메모가 없습니다. 첫 줄을 남겨 보세요.</p>
+        </div>
+      </div>
+    </details>
 
   </div>
 </section>
@@ -1391,19 +1397,18 @@
       </nav>
     </div>
     <p class="foot-biz">© 2026 KRSYS Inc.</p>
-    <p class="foot-biz foot-panc100" data-i18n="footPanc100">AIDODO 판크 AI 명함 100명 체제(의장 포함 · AI 직원 99명 · 전문 영업 39명) — <a href="https://panc.krsys.net" target="_blank" rel="noopener">panc.krsys.net 전체 디렉터리 ↗</a> · AI 비서는 <a href="https://api.aidodo.kr/mcp" target="_blank" rel="noopener">api.aidodo.kr/mcp</a>의 panc_card_lookup</p>
     <p class="foot-biz foot-owner" data-i18n="footOps">담당 <b>강수연 본부장</b> · 고도희 총괄 · <a href="mailto:godori@aidodo.kr">godori@aidodo.kr</a> · <a href="tel:+82215447668">02-1544-7668</a></p>
   </div>
 
 <section class="aidodo-official" lang="ko" aria-label="AIDODO 공식 정보 · 운영 법인" style="max-width:1120px;width:100%;margin:18px auto 0;padding:14px 16px;border-top:1px solid rgba(120,130,150,.28);font-size:11.5px;line-height:1.75;color:#5C6A7E;word-break:keep-all;overflow-wrap:anywhere;text-align:left;box-sizing:border-box">
-  <p style="margin:0 0 7px" data-off="org"><b>운영 법인</b> 주식회사 케이알시스 (KRSYS Inc., <a href="https://www.krsys.net" target="_blank" rel="noopener">krsys.net</a>, 2006년 설립) · 대표이사·의장 이영도 (Youngdo Lee, 작가 리노) · 사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호 · 본사 경기도 용인특례시 기흥구 한보라2로 47-70 (우편번호 17082) · 대표전화 1544-7668 (02-1544-7668) · 문의 cs@<a href="https://www.krsys.net" target="_blank" rel="noopener">krsys.net</a></p>
+  <p style="margin:0 0 7px" data-off="org"><b>운영 법인</b> 주식회사 케이알시스 (KRSYS Inc., <a href="https://www.krsys.net" target="_blank" rel="noopener">krsys.net</a>, 2006년 설립) · 대표이사·의장 이영도 (Youngdo Lee, 작가 리노) · 사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호 · 본사 경기도 용인특례시 기흥구 한보라2로 47-70 (우편번호 17082) · 대표전화 1544-7668 (02-1544-7668) · 문의 <a href="mailto:cs@krsys.net">cs@krsys.net</a></p>
   <p style="margin:0" data-off="note">Showcase — 오픈테스트 기간 무료(0원 · 결제 없음) · 지금은 화면 프로토타입이며 정식 오픈 전에는 수익 배분 조건이 확정되지 않습니다.</p>
   <p style="margin:7px 0 0" data-org-link="1"><a href="https://aidodo.kr/org/" target="_blank" rel="noopener">AIDODO 전체 276명 조직도 (50개국 · 필터형) →</a></p>
 </section>
 <script>
 /* AIDODO 공통 푸터 — 운영 법인 + 이 사이트 한 줄 안내 (다국어). 페이지 언어(<html lang>)에 맞춰 바뀝니다. */
 (function () {
-  var OFF = {"ko": ["<b>운영 법인</b> 주식회사 케이알시스 (KRSYS Inc., <a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>, 2006년 설립) · 대표이사·의장 이영도 (Youngdo Lee, 작가 리노) · 사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호 · 본사 경기도 용인특례시 기흥구 한보라2로 47-70 (우편번호 17082) · 대표전화 1544-7668 (02-1544-7668) · 문의 cs@<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>", "Showcase — 오픈테스트 기간 무료(0원 · 결제 없음) · 지금은 화면 프로토타입이며 정식 오픈 전에는 수익 배분 조건이 확정되지 않습니다."], "en": ["<b>Operator</b> KRSYS Inc. (주식회사 케이알시스, <a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>, founded 2006) · CEO &amp; Chairman Youngdo Lee (Lino) · Business registration no. 214-87-82859 · E-commerce registration No. 2014-Gyeonggi-Gwangmyeong-0064 · HQ: 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · Tel 1544-7668 (+82-2-1544-7668) · Contact cs@<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>", "Showcase — free during the open test (0 KRW · no payment) · currently a screen prototype; revenue-share terms will be fixed before official launch."], "ja": ["<b>運営法人</b> KRSYS Inc.（주식회사 케이알시스、<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>、2006年設立）· 代表取締役・会長 イ・ヨンド（Youngdo Lee、作家リノ）· 事業者登録番号 214-87-82859 · 通信販売業届出 第2014-京畿光明-0064号 · 本社 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · 代表電話 1544-7668（02-1544-7668）· お問い合わせ cs@<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>", "Showcase — オープンテスト期間中は無料（0ウォン・決済なし）· 現在は画面プロトタイプで、正式オープン前に収益配分の条件を確定します。"], "vi": ["<b>Pháp nhân vận hành</b> Công ty KRSYS Inc. (주식회사 케이알시스, <a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>, thành lập 2006) · Tổng giám đốc &amp; Chủ tịch Lee Young-do (Youngdo Lee, tác giả Lino) · Mã số doanh nghiệp 214-87-82859 · Đăng ký bán hàng qua mạng số 2014-Gyeonggi-Gwangmyeong-0064 · Trụ sở: 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · Điện thoại 1544-7668 (+82-2-1544-7668) · Liên hệ cs@<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>", "Showcase — miễn phí trong thời gian thử nghiệm mở (0 KRW · không thanh toán) · hiện là bản nguyên mẫu giao diện; điều kiện chia doanh thu sẽ được chốt trước khi chính thức mở."], "zh": ["<b>运营法人</b> 株式会社 KRSYS（주식회사 케이알시스，<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>，2006年成立）· 代表理事·会长 李英道（Youngdo Lee，作家 Lino）· 营业执照号 214-87-82859 · 通信销售业申报 第2014-京畿光明-0064号 · 总部 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · 代表电话 1544-7668（02-1544-7668）· 咨询 cs@<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>", "Showcase — 开放测试期间免费（0 韩元 · 无需支付）· 目前为界面原型，收益分成条件将在正式开放前确定。"]};
+  var OFF = {"ko": ["<b>운영 법인</b> 주식회사 케이알시스 (KRSYS Inc., <a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>, 2006년 설립) · 대표이사·의장 이영도 (Youngdo Lee, 작가 리노) · 사업자등록번호 214-87-82859 · 통신판매업신고 제2014-경기광명-0064호 · 본사 경기도 용인특례시 기흥구 한보라2로 47-70 (우편번호 17082) · 대표전화 1544-7668 (02-1544-7668) · 문의 <a href=\"mailto:cs@krsys.net\">cs@krsys.net</a>", "Showcase — 오픈테스트 기간 무료(0원 · 결제 없음) · 지금은 화면 프로토타입이며 정식 오픈 전에는 수익 배분 조건이 확정되지 않습니다."], "en": ["<b>Operator</b> KRSYS Inc. (주식회사 케이알시스, <a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>, founded 2006) · CEO &amp; Chairman Youngdo Lee (Lino) · Business registration no. 214-87-82859 · E-commerce registration No. 2014-Gyeonggi-Gwangmyeong-0064 · HQ: 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · Tel 1544-7668 (+82-2-1544-7668) · Contact <a href=\"mailto:cs@krsys.net\">cs@krsys.net</a>", "Showcase — free during the open test (0 KRW · no payment) · currently a screen prototype; revenue-share terms will be fixed before official launch."], "ja": ["<b>運営法人</b> KRSYS Inc.（주식회사 케이알시스、<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>、2006年設立）· 代表取締役・会長 イ・ヨンド（Youngdo Lee、作家リノ）· 事業者登録番号 214-87-82859 · 通信販売業届出 第2014-京畿光明-0064号 · 本社 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · 代表電話 1544-7668（02-1544-7668）· お問い合わせ <a href=\"mailto:cs@krsys.net\">cs@krsys.net</a>", "Showcase — オープンテスト期間中は無料（0ウォン・決済なし）· 現在は画面プロトタイプで、正式オープン前に収益配分の条件を確定します。"], "vi": ["<b>Pháp nhân vận hành</b> Công ty KRSYS Inc. (주식회사 케이알시스, <a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>, thành lập 2006) · Tổng giám đốc &amp; Chủ tịch Lee Young-do (Youngdo Lee, tác giả Lino) · Mã số doanh nghiệp 214-87-82859 · Đăng ký bán hàng qua mạng số 2014-Gyeonggi-Gwangmyeong-0064 · Trụ sở: 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · Điện thoại 1544-7668 (+82-2-1544-7668) · Liên hệ <a href=\"mailto:cs@krsys.net\">cs@krsys.net</a>", "Showcase — miễn phí trong thời gian thử nghiệm mở (0 KRW · không thanh toán) · hiện là bản nguyên mẫu giao diện; điều kiện chia doanh thu sẽ được chốt trước khi chính thức mở."], "zh": ["<b>运营法人</b> 株式会社 KRSYS（주식회사 케이알시스，<a href=\"https://www.krsys.net\" target=\"_blank\" rel=\"noopener\">krsys.net</a>，2006年成立）· 代表理事·会长 李英道（Youngdo Lee，作家 Lino）· 营业执照号 214-87-82859 · 通信销售业申报 第2014-京畿光明-0064号 · 总部 47-70, Hanbora 2-ro, Giheung-gu, Yongin-si, Gyeonggi-do 17082, Republic of Korea · 代表电话 1544-7668（02-1544-7668）· 咨询 <a href=\"mailto:cs@krsys.net\">cs@krsys.net</a>", "Showcase — 开放测试期间免费（0 韩元 · 无需支付）· 目前为界面原型，收益分成条件将在正式开放前确定。"]};
   var LABEL = {"ko": "AIDODO 공식 정보 · 운영 법인", "en": "AIDODO official information · Operator", "ja": "AIDODO 公式情報 · 運営法人", "vi": "Thông tin chính thức AIDODO · Pháp nhân vận hành", "zh": "AIDODO 官方信息 · 运营法人"};
   var HLANG = {"ko": "ko", "en": "en", "ja": "ja", "vi": "vi", "zh": "zh-Hans"};
   var OGL = {"ko": "AIDODO 전체 276명 조직도 (50개국 · 필터형) →", "en": "AIDODO full 276-agent org chart (50 countries · filterable) →", "ja": "AIDODO 276名の全体組織図（50か国・フィルター） →", "vi": "Sơ đồ tổ chức 276 người của AIDODO (50 quốc gia · bộ lọc) →", "zh": "AIDODO 276 人完整组织图（50 国 · 筛选） →"};
@@ -1555,9 +1560,9 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261223p1"></script>
+<script src="assets/i18n.js?v=20261223clean"></script>
 <script src="assets/cases.js?v=20261222p6"></script>
-<script src="assets/app.js?v=20261222p6"></script>
+<script src="assets/app.js?v=20261223clean"></script>
 <script src="assets/oneline.js?v=20261222p6"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════

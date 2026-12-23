@@ -55,6 +55,8 @@
   var drawerOpen = false;
   /* 내 메모 목록 — 전체 / ⭐ 중요만, 그리고 펼쳐 둔 목록 항목 */
   var listFilter = 'all';
+  /* 내 메모 검색어 (2026-12-23) */
+  var listQuery = '';
   var openRows = {};
   /* 펼쳐 둔 판단 6단계 접이식 — 다시 그려져도 같은 기록이면 펼친 채로 둔다 */
   var foldRec = '';
@@ -2444,6 +2446,8 @@
       return b.ts - a.ts;
     });
     if (listFilter === 'pin') rows = rows.filter(function (m) { return Boolean(m.pinned); });
+    var lq = String(listQuery || '').trim().toLowerCase();
+    if (lq) rows = rows.filter(function (m) { return String(m.text || '').toLowerCase().indexOf(lq) > -1; });
 
     listEl.innerHTML = rows.length ? rows.map(function (m) {
       var c = classify(m.text || '', m.ts, lang());
@@ -2490,7 +2494,7 @@
             '</div>' +
           '</div>' +
         '</li>';
-    }).join('') : (listFilter === 'pin' ? '<li class="mlist-empty">' + esc(t('pinEmpty')) + '</li>' : '');
+    }).join('') : (lq ? '<li class="mlist-empty">' + esc(t('searchEmpty')) + '</li>' : (listFilter === 'pin' ? '<li class="mlist-empty">' + esc(t('pinEmpty')) + '</li>' : ''));
 
     $$('.mrow', listEl).forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -5397,6 +5401,15 @@
     renderFutureChip();
     refreshSyncBar();
     bindResultActions();
+
+    /* 내 메모 검색 (2026-12-23) */
+    var mineSearch = $('#mineSearch');
+    if (mineSearch) {
+      mineSearch.addEventListener('input', function () {
+        listQuery = String(mineSearch.value || '');
+        renderList();
+      });
+    }
 
     /* 내 메모 — 전체 / ⭐ 중요 메모 */
     var mineFilters = $('#mineFilters');

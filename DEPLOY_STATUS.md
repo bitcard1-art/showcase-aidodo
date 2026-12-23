@@ -1,5 +1,15 @@
 # 배포·검증 기록 — showcase.aidodo.kr
 
+## 2026-12-23 (clean) — 🧹 사람 우선 첫 화면 정리 — 메모 입력 하나 · 검색 · 설명은 맨 아래 접힘 「AI·개발자용 안내 보기」
+
+- **지시**: 이영도 의장 — "쇼케이스도 엉망. MCP나 GEO에 상관없게끔, 지금 뭐 2개가 있어. 메모하는 것도 2개가 있고." + 추가 원칙 — 상단은 사람 사용자 전용(메모 작성 1개·목록/보기·검색), 설명 텍스트는 삭제하지 말고 맨 아래 기본 접힘 `<details>`로 내려 GEO/MCP는 100% 읽히게.
+- **첫 화면(memo 뷰) 순서**: 기록 탭(`.gtabs`) → 메모 입력 하나(`#oneLine` 카드 안 `#memoForm`, 제목 「한 줄 판단 메모」) → 동기화 상태 → (결과 카드) → 내 메모 목록 + **검색**(`#mineSearch`) → 기업 파일럿 신청(접힘) → `details#aiDevInfo`.
+- **중복 메모 입력칸 단일화**: 2026-12-22 의 별도 한 줄 메모 입력(`#olForm`·`#olText`·`#olList`, `showcase.oneline.v1`)은 화면에서 내리고(`#oneLineLegacy[hidden]`, DOM·저장 경로 유지), 메모 입력은 `#memoForm` 하나로. `#oneLine` 앵커(=`pro.aidodo.kr` 링크 `#oneline`)는 이 카드가 이어받아 그대로 동작.
+- **맨 아래 기본 접힘 `details#aiDevInfo` 「AI·개발자용 안내 보기」** 로 이동(텍스트 삭제 0): 상단 오픈테스트 배너(`#openTestBanner`) · 역할 설명(`.path-strip`) · 무료 시작 범위(`#freeScope`) · 5단계 연결 흐름(`#flow5`) · AIDODO 브랜드 철학(`#brandPhilosophy`) · 푸터의 MCP 안내 한 줄(`.foot-panc100`).
+- **내 메모 검색**: `#mineSearch` — 입력하면 목록을 문장 필터, 0건이면 `찾는 메모가 없습니다.` (5개국어 키 `mineSearchPh`·`mineSearchAria`·`searchEmpty`·`aiDevSummary` 추가).
+- **GEO**: `geo_audit_site` Before 96/100 A → After **100/100 A**. 유일한 감점이던 `jsonld_consistency`(email `cs@krsys.net` 이 페이지에서 `cs@ krsys.net` 로 끊겨 안 잡힘) → 푸터 공식 정보의 이메일을 `mailto:` 링크 한 덩어리로 표기해 해결. 본문 14,644 → 14,676자, 추출 품질 81% → 82.8%. JSON-LD·meta·llms·robots·sitemap 미변경(단, llms.txt·llms-full.txt 에 2026-12-23 업데이트 절 추가).
+- **검증**: 로컬 Playwright 61/61(접힘 기본·열기, 메모 저장 2건·새로고침 유지, 검색 필터·빈 상태, 신청 토글, ☰ 서랍, 5개국어, 390/360/1440 넘침 0) · 캐시 `showcase-shell-v2026-12-23c1` · 자산 `?v=20261223clean`(pro6.css·app.js·i18n.js).
+
 ## 2026-12-19 (foot1) — 🦶 공용 푸터 정리(운영 법인 + 사이트 한 줄 · 5개국어) · 모바일 플로팅 AI 버튼 가림 해소
 
 - **공용 푸터(aidodo-official)**: 전 플랫폼 요금표 벽·공식 실증·도입 사례·브랜드 구분 긴 문단을 빼고 **운영 법인 + Showcase 한 줄 안내**로 정리. `<html lang>` 에 맞춰 ko/en/ja/vi/zh 로 바뀐다. 모바일 잘림 방지(max-width:100%·box-sizing·overflow-wrap:anywhere).
