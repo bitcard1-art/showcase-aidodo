@@ -5312,6 +5312,99 @@
     });
   });
 
+  /* ── 2026-12-25 · KAMF × AI 검색 공개 기준 개편 (Before → After) · 5개국어 ──
+     정적 HTML(data-i18n) 전용. 한국어는 HTML 원문을 그대로 쓴다. */
+  var KAF = {
+    en: {
+      kafK: 'KAMF MCP · AI search public criteria update · 2026-12-25',
+      kafTitle: 'KAMF × AI search public criteria update',
+      kafBa: 'Before → After',
+      kafBefore: 'Before', kafAfter: 'After',
+      kafLead: 'We unified how the AI assistant (MCP) finds and describes stores. Public information is shown by default even before an owner connects; booking and quote connections open after the owner confirms.',
+      kaf1t: 'Store name only (no area given)',
+      kaf1b: '“Cafe Pokpo” · “Bandesign” → 0 small businesses (missed)',
+      kaf1a: 'Found immediately without an area (0.6–1.1s)',
+      kaf2t: 'Notice on stores not yet connected',
+      kaf2b: '“Consent” wording repeated 14 times → read as “cannot show until consent”',
+      kaf2a: '“Consent” once · “Public information (before booking/quote connection)”',
+      kaf3t: 'Display of already-connected stores',
+      kaf3b: 'Connected stores still carried a repeated “consent (public notice)” line',
+      kaf3a: 'Line removed · only unconnected stores show one line: “Connect as owner · edit info”',
+      kaf4t: 'Public business information',
+      kaf4b: 'Web, hours and phone shown only for connected stores',
+      kaf4a: 'Public web URL, opening hours and public landline structure organized · personal mobile numbers stay blocked',
+      kafNote: 'Measured 2026-12-25 on api.aidodo.kr/mcp/public · results may vary by store and region; personal mobile phone numbers are still masked and never shown.',
+      kafLink: 'View KAMF →'
+    },
+    vi: {
+      kafK: 'KAMF MCP · Cập nhật tiêu chí công khai trên AI tìm kiếm · 2026-12-25',
+      kafTitle: 'KAMF × cập nhật tiêu chí công khai trên AI tìm kiếm',
+      kafBa: 'Before → After',
+      kafBefore: 'Before', kafAfter: 'After',
+      kafLead: 'Chúng tôi đã thống nhất cách trợ lý AI (MCP) tìm và giới thiệu cửa hàng thành một tiêu chí. Thông tin công khai được hiển thị mặc định ngay cả trước khi chủ cửa hàng kết nối; kết nối đặt chỗ·báo giá mở sau khi chủ cửa hàng xác nhận.',
+      kaf1t: 'Chỉ tìm theo tên cửa hàng (không có khu vực)',
+      kaf1b: '“Cafe Pokpo”·“Bandesign” → 0 hộ kinh doanh nhỏ (bị bỏ sót)',
+      kaf1a: 'Tra cứu ngay cả khi không có khu vực (0,6~1,1 giây)',
+      kaf2t: 'Thông báo cho cửa hàng chưa kết nối',
+      kaf2b: 'Câu chữ “đồng ý” lặp lại 14 lần → hiểu nhầm là “chưa đồng ý thì không xem được”',
+      kaf2a: '“đồng ý” 1 lần · “Thông tin công khai (trước khi kết nối đặt chỗ·báo giá)”',
+      kaf3t: 'Hiển thị cửa hàng đã kết nối',
+      kaf3b: 'Cửa hàng đã kết nối vẫn bị gắn dòng “đồng ý (thông báo công khai)” lặp lại',
+      kaf3a: 'Bỏ dòng thông báo · chỉ cửa hàng chưa kết nối mới có 1 dòng “Chủ cửa hàng kết nối·sửa thông tin”',
+      kaf4t: 'Thông tin cơ sở công khai',
+      kaf4b: 'Chỉ cửa hàng đã kết nối mới hiển thị web, giờ hoạt động, điện thoại',
+      kaf4a: 'Chỉnh cấu trúc URL web, giờ hoạt động, số điện thoại cố định công khai đang có · số điện thoại di động cá nhân tiếp tục bị chặn',
+      kafNote: 'Đo thực tế 2026-12-25 trên api.aidodo.kr/mcp/public · kết quả có thể khác theo cửa hàng·khu vực; số điện thoại di động cá nhân tiếp tục được che và không hiển thị.',
+      kafLink: 'Xem KAMF →'
+    },
+    ja: {
+      kafK: 'KAMF MCP · AI 検索 公開基準の改定 · 2026-12-25',
+      kafTitle: 'KAMF × AI 検索 公開基準の改定',
+      kafBa: 'Before → After',
+      kafBefore: 'Before', kafAfter: 'After',
+      kafLead: 'AI アシスタント（MCP）が店舗を探し案内する基準を一つにそろえました。公開情報はオーナー連携前でも基本表示し、予約・見積りの連携はオーナーの確認後に開きます。',
+      kaf1t: '店舗名だけで検索（地域未指定）',
+      kaf1b: '「Cafe Pokpo」・「Bandesign」→ 小規模事業者 0件（漏れ）',
+      kaf1a: '地域なしでも即時取得（0.6〜1.1秒）',
+      kaf2t: '未連携店舗への案内文',
+      kaf2b: '「同意」の文言が14回繰り返し →「同意前なので見せられない」と誤解',
+      kaf2a: '「同意」1回 · 「公開情報（予約・見積り連携前）」',
+      kaf3t: '連携済み店舗の表示',
+      kaf3b: '連携済みでも「同意（公開案内）」の行が繰り返し付く',
+      kaf3a: '案内行を削除 · 未連携店舗のみ「オーナー連携・情報修正」1行',
+      kaf4t: '公開事業所情報',
+      kaf4b: '連携済み店舗のみウェブ・営業時間・電話を表示',
+      kaf4a: '保有するウェブ URL・営業時間・公開固定電話の構造を整備 · 個人携帯番号は引き続き遮断',
+      kafNote: '2026-12-25 api.aidodo.kr/mcp/public 実測基準 · 検索結果は店舗・地域により異なる場合があります。個人の携帯電話番号は引き続きマスクし表示しません。',
+      kafLink: 'KAMF を見る →'
+    },
+    zh: {
+      kafK: 'KAMF MCP · AI 搜索公开标准改版 · 2026-12-25',
+      kafTitle: 'KAMF × AI 搜索公开标准改版',
+      kafBa: 'Before → After',
+      kafBefore: 'Before', kafAfter: 'After',
+      kafLead: '将 AI 助手（MCP）查找和介绍店铺的标准统一为一套。公开信息在店主连接前也默认展示，预约·报价连接在店主确认后开启。',
+      kaf1t: '仅按店名搜索（未指定地区）',
+      kaf1b: '“Cafe Pokpo”·“Bandesign” → 小微企业 0 家（遗漏）',
+      kaf1a: '无需地区即可立即查询（0.6~1.1秒）',
+      kaf2t: '未连接店铺的提示文案',
+      kaf2b: '“同意”字样重复 14 次 → 被误解为“未同意就不能展示”',
+      kaf2a: '“同意” 1 次 · “公开信息（预约·报价连接前）”',
+      kaf3t: '已连接店铺的显示',
+      kaf3b: '已连接店铺仍反复附带“同意（公开提示）”行',
+      kaf3a: '删除提示行 · 仅未连接店铺显示 1 行“店主连接·修改信息”',
+      kaf4t: '公开营业场所信息',
+      kaf4b: '仅已连接店铺显示网站、营业时间、电话',
+      kaf4a: '整理已有的网站 URL、营业时间、公开固话结构 · 个人手机号码继续遮蔽',
+      kafNote: '2026-12-25 api.aidodo.kr/mcp/public 实测基准 · 搜索结果可能因店铺·地区而异；个人手机号码继续遮蔽不显示。',
+      kafLink: '查看 KAMF →'
+    }
+  };
+  Object.keys(KAF).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(KAF[l]).forEach(function (k) { DICT[l][k] = KAF[l][k]; });
+  });
+
   function t(key, vars) {
     var pack = DYN[lang] || DYN.ko;
     var v = pack[key];

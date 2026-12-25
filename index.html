@@ -43,7 +43,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/styles.css?v=20261219foot1">
-<link rel="stylesheet" href="assets/pro6.css?v=20261223clean">
+<link rel="stylesheet" href="assets/pro6.css?v=20261225kaf1">
 
 <script type="application/ld+json">
 {
@@ -602,6 +602,37 @@
         </form>
       </div>
       </div>
+    </section>
+
+    <!-- ═══ KAMF × AI 검색 공개 기준 개편 (Before → After · 2026-12-25) — 공개 검증된 사실만, 내부 정보 없음 ═══ -->
+    <section class="kamf-af" id="kamfBeforeAfter" aria-labelledby="kafTitle">
+      <p class="kaf-k" data-i18n="kafK">KAMF MCP · AI 검색 공개 기준 개편 · 2026-12-25</p>
+      <h2 class="kaf-title" id="kafTitle"><span data-i18n="kafTitle">KAMF × AI 검색 공개 기준 개편</span> <span class="kaf-ba" data-i18n="kafBa">Before → After</span></h2>
+      <p class="kaf-lead" data-i18n="kafLead">AI 비서(MCP)가 매장을 찾고 안내하는 기준을 하나로 정리했습니다. 공개 정보는 사장님 연결 전에도 기본으로 보여 주고, 예약·견적 연결은 사장님이 확인합니다.</p>
+      <ol class="kaf-list">
+        <li class="kaf-item">
+          <p class="kaf-h"><span class="kaf-n" aria-hidden="true">1</span><b class="kaf-t" data-i18n="kaf1t">매장명만 검색 (지역 미지정)</b></p>
+          <p class="kaf-row kaf-before"><span class="kaf-tag" data-i18n="kafBefore">Before</span><span class="kaf-tx" data-i18n="kaf1b">&ldquo;카페 폭포&rdquo;·&ldquo;반디자인&rdquo; → 소상공인 0곳 (누락)</span></p>
+          <p class="kaf-row kaf-after"><span class="kaf-tag" data-i18n="kafAfter">After</span><span class="kaf-tx" data-i18n="kaf1a">지역 없이도 즉시 조회 (0.6~1.1초)</span></p>
+        </li>
+        <li class="kaf-item">
+          <p class="kaf-h"><span class="kaf-n" aria-hidden="true">2</span><b class="kaf-t" data-i18n="kaf2t">미연결 매장 응답 안내</b></p>
+          <p class="kaf-row kaf-before"><span class="kaf-tag" data-i18n="kafBefore">Before</span><span class="kaf-tx" data-i18n="kaf2b">&ldquo;동의&rdquo; 문구 14회 반복 → &ldquo;동의 전이라 볼 수 없다&rdquo;로 오해</span></p>
+          <p class="kaf-row kaf-after"><span class="kaf-tag" data-i18n="kafAfter">After</span><span class="kaf-tx" data-i18n="kaf2a">&ldquo;동의&rdquo; 1회 · &ldquo;공개 정보 (예약·견적 연결 전)&rdquo;</span></p>
+        </li>
+        <li class="kaf-item">
+          <p class="kaf-h"><span class="kaf-n" aria-hidden="true">3</span><b class="kaf-t" data-i18n="kaf3t">이미 연결된 매장 표시</b></p>
+          <p class="kaf-row kaf-before"><span class="kaf-tag" data-i18n="kafBefore">Before</span><span class="kaf-tx" data-i18n="kaf3b">연결된 매장에도 &ldquo;동의(공개 안내)&rdquo; 줄이 계속 붙음</span></p>
+          <p class="kaf-row kaf-after"><span class="kaf-tag" data-i18n="kafAfter">After</span><span class="kaf-tx" data-i18n="kaf3a">안내 줄 제거 · 미연결 매장만 &ldquo;매장주 연결·정보수정&rdquo; 1줄</span></p>
+        </li>
+        <li class="kaf-item">
+          <p class="kaf-h"><span class="kaf-n" aria-hidden="true">4</span><b class="kaf-t" data-i18n="kaf4t">공개 사업장 정보</b></p>
+          <p class="kaf-row kaf-before"><span class="kaf-tag" data-i18n="kafBefore">Before</span><span class="kaf-tx" data-i18n="kaf4b">연결된 매장만 웹·영업시간·전화 표시</span></p>
+          <p class="kaf-row kaf-after"><span class="kaf-tag" data-i18n="kafAfter">After</span><span class="kaf-tx" data-i18n="kaf4a">보유 중인 웹 URL·영업시간·공개 유선번호 구조 정비 · 개인 휴대폰 번호는 계속 차단</span></p>
+        </li>
+      </ol>
+      <p class="kaf-note" data-i18n="kafNote">2026-12-25 api.aidodo.kr/mcp/public 실측 기준 · 검색 결과는 매장·지역 정보에 따라 달라질 수 있으며, 개인 휴대폰 번호는 계속 마스킹해 노출하지 않습니다.</p>
+      <p class="kaf-links"><a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener" data-i18n="kafLink">KAMF에서 보기 →</a></p>
     </section>
 
     <!-- ═══ AI·개발자용 안내 — 기본 접힘. GEO·AI 크롤러·MCP 를 위해 필요한 설명은 여기서 100% 읽힌다 (2026-12-23) ═══ -->
@@ -1560,7 +1591,7 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261223clean"></script>
+<script src="assets/i18n.js?v=20261225kaf1"></script>
 <script src="assets/cases.js?v=20261222p6"></script>
 <script src="assets/app.js?v=20261223clean"></script>
 <script src="assets/oneline.js?v=20261222p6"></script>
