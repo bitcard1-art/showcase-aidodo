@@ -5405,6 +5405,107 @@
     Object.keys(KAF[l]).forEach(function (k) { DICT[l][k] = KAF[l][k]; });
   });
 
+  /* ── 2026-12-25 · AIDODO 인사이트 — AI는 언제 우리 가게를 부르나 (상호 검색 vs 일반 추천 질문) · 5개국어 ──
+     정적 HTML(data-i18n) 전용. 한국어는 HTML 원문을 그대로 쓴다. */
+  var MCI = {
+    en: {
+      mciK: 'AIDODO Insight · AI search field test · 2026-12-25',
+      mciTitle: 'When does AI call our store?',
+      mciBadge: 'Name search vs. general question',
+      mciLead: 'On the same AI (Claude), what you ask decides whether it calls our MCP or ends with its default web search. This is from a real conversation measured on 2026-12-25.',
+      mci1tag: 'MCP called',
+      mci1t: 'Store name → MCP called',
+      mci1q: '“Oneul Saenggogi” (a Korean BBQ restaurant)',
+      mci1d: 'KAMF listed the store first — an owner-connected store, with address, phone and its KAMF page.',
+      mci2tag: 'Web search',
+      mci2t: 'General recommendation question → default web search first',
+      mci2q: '“Where can I find a good interior designer in Iksan?”',
+      mci2d: 'The AI answered from its own web search (brand dealerships, local profiles, blogs) and never called KAMF.',
+      mciWhyT: 'Why an execution MCP matters',
+      mciWhy1t: 'It does not stop at finding',
+      mciWhy1d: 'Simple lookup (address, phone) is already handled by ordinary web search. An execution MCP goes further: after finding the store it files the booking or quote request with the store and carries the owner’s reply back.',
+      mciWhy2t: 'Owner-verified source data',
+      mciWhy2d: 'It uses prices, closing days and booking availability the owner confirmed — not information scraped from other people’s blogs.',
+      mciNextT: 'Next improvement',
+      mciNextD: 'As of 2026-12-25, our MCP tool descriptions have no general-question keywords such as “interior”, “quote” or “recommend”. Keeping tool names and input formats unchanged, we will add the words customers actually type to the descriptions.',
+      mciNote: 'Based on a real Claude conversation on 2026-12-25 · results may vary by question and store information.',
+      mciLink: 'View KAMF →'
+    },
+    vi: {
+      mciK: 'Góc nhìn AIDODO · Đo thực tế AI tìm kiếm · 2026-12-25',
+      mciTitle: 'Khi nào AI gọi đến cửa hàng của chúng ta?',
+      mciBadge: 'Tìm theo tên cửa hàng vs. hỏi gợi ý chung',
+      mciLead: 'Trên cùng một AI (Claude), cách bạn hỏi quyết định việc AI gọi MCP của chúng ta hay chỉ dừng ở tìm kiếm web mặc định. Đây là cuộc hội thoại được đo thực tế ngày 2026-12-25.',
+      mci1tag: 'Gọi MCP',
+      mci1t: 'Nêu tên cửa hàng → gọi MCP',
+      mci1q: '“Oneul Saenggogi” (quán thịt nướng Hàn Quốc)',
+      mci1d: 'KAMF hiển thị cửa hàng ở vị trí đầu tiên — cửa hàng đã kết nối với chủ, kèm địa chỉ, điện thoại và trang KAMF.',
+      mci2tag: 'Tìm kiếm web',
+      mci2t: 'Câu hỏi gợi ý chung → ưu tiên tìm kiếm web mặc định',
+      mci2q: '“Ở Iksan có đơn vị thiết kế nội thất nào tốt?”',
+      mci2d: 'AI trả lời bằng tìm kiếm web của chính nó (đại lý thương hiệu, hồ sơ địa phương, blog) và không gọi KAMF.',
+      mciWhyT: 'Vì sao cần MCP thực thi',
+      mciWhy1t: 'Không dừng ở việc tìm thấy',
+      mciWhy1d: 'Tra cứu đơn giản như địa chỉ, điện thoại thì tìm kiếm web thường cũng làm được. MCP thực thi đi xa hơn: sau khi tìm thấy, nó tiếp nhận yêu cầu đặt chỗ·báo giá cho cửa hàng và chuyển phản hồi của chủ cửa hàng trở lại.',
+      mciWhy2t: 'Dữ liệu gốc do chủ cửa hàng xác nhận',
+      mciWhy2d: 'Dùng giá, ngày nghỉ và khả năng đặt chỗ do chủ cửa hàng xác nhận — không phải thông tin thu thập từ blog của người khác.',
+      mciNextT: 'Hướng cải thiện tiếp theo',
+      mciNextD: 'Tính đến 2026-12-25, phần mô tả công cụ MCP của chúng ta chưa có từ khóa cho câu hỏi gợi ý chung như “nội thất”, “báo giá”, “gợi ý”. Giữ nguyên tên công cụ và định dạng đầu vào, chúng tôi sẽ bổ sung vào phần mô tả những từ khách hàng thực sự dùng.',
+      mciNote: 'Dựa trên cuộc hội thoại Claude thực tế ngày 2026-12-25 · kết quả có thể khác theo câu hỏi và thông tin cửa hàng.',
+      mciLink: 'Xem KAMF →'
+    },
+    ja: {
+      mciK: 'AIDODO インサイト · AI 検索 実測 · 2026-12-25',
+      mciTitle: 'AI はいつ私たちの店を呼ぶのか',
+      mciBadge: '店名検索 vs. 一般の質問',
+      mciLead: '同じ AI（Claude）でも、何と尋ねるかによって、私たちの MCP を呼ぶ場面と、通常のウェブ検索で終わる場面が分かれました。2026-12-25 の実測会話です。',
+      mci1tag: 'MCP 呼び出し',
+      mci1t: '店名を挙げると → MCP 呼び出し',
+      mci1q: '「Oneul Saenggogi」（韓国焼肉店）',
+      mci1d: 'KAMF の店舗が 1 位で案内されました — オーナー連携済みの店舗で、住所・電話・KAMF ページまで。',
+      mci2tag: 'ウェブ検索',
+      mci2t: '一般的な推薦の質問なら → まず通常のウェブ検索',
+      mci2q: '「益山でインテリアが上手なところ」',
+      mci2d: 'AI は自身のウェブ検索（ブランド代理店・地域プロフィール・ブログ）で回答を作り、KAMF は呼びませんでした。',
+      mciWhyT: 'なぜ実行型 MCP が必要なのか',
+      mciWhy1t: '見つけて終わりではない',
+      mciWhy1d: '住所・電話のような単純な照会は通常のウェブ検索でも見つかります。実行型 MCP は見つけたうえで、予約・見積り依頼を店舗に実際に受け付け、オーナーの返信までつなぎます。',
+      mciWhy2t: 'オーナーが直接登録した正本データ',
+      mciWhy2d: '他人のブログから拾った情報ではなく、オーナーが確認した価格・定休日・予約可否を使います。',
+      mciNextT: '次の改善方向',
+      mciNextD: '2026-12-25 時点で、MCP ツールの説明文には「インテリア・見積り・推薦」のような一般的な推薦質問のキーワードがありません。ツール名と入力形式はそのままに、説明文へお客様が実際に使う言葉を追加する予定です。',
+      mciNote: '2026-12-25 の Claude 実測会話基準 · 結果は質問や店舗情報により異なる場合があります。',
+      mciLink: 'KAMF を見る →'
+    },
+    zh: {
+      mciK: 'AIDODO 洞察 · AI 搜索实测 · 2026-12-25',
+      mciTitle: 'AI 什么时候会叫到我们的店',
+      mciBadge: '店名搜索 vs. 一般提问',
+      mciLead: '在同一个 AI（Claude）上，问法不同，结果也不同：有时它会调用我们的 MCP，有时只用默认网页搜索就结束了。这是 2026-12-25 的实测对话。',
+      mci1tag: '调用 MCP',
+      mci1t: '说出店名 → 调用 MCP',
+      mci1q: '“Oneul Saenggogi”（韩国烤肉店）',
+      mci1d: 'KAMF 门店排在第 1 位被介绍 — 已与店主连接的店铺，含地址、电话和 KAMF 页面。',
+      mci2tag: '网页搜索',
+      mci2t: '一般推荐提问 → 先用默认网页搜索',
+      mci2q: '“益山哪家装修做得好”',
+      mci2d: 'AI 用它自己的网页搜索（品牌代理店、本地资料、博客）作答，没有调用 KAMF。',
+      mciWhyT: '为什么需要执行型 MCP',
+      mciWhy1t: '不只是找到',
+      mciWhy1d: '地址、电话这类简单查询，普通网页搜索也能找到。执行型 MCP 在找到之后，会把预约·报价请求实际提交到店铺，并把店主的回复带回来。',
+      mciWhy2t: '店主亲自登记的权威数据',
+      mciWhy2d: '用的是店主确认过的价格、休息日、可否预约——不是从别人的博客里扒来的信息。',
+      mciNextT: '下一步改进方向',
+      mciNextD: '截至 2026-12-25，我们的 MCP 工具说明里没有“装修·报价·推荐”这类一般推荐提问的关键词。在保持工具名称和输入格式不变的前提下，我们会把顾客实际会说的话补充进说明。',
+      mciNote: '基于 2026-12-25 Claude 实测对话 · 结果可能因提问和门店信息而异。',
+      mciLink: '查看 KAMF →'
+    }
+  };
+  Object.keys(MCI).forEach(function (l) {
+    if (!DICT[l]) DICT[l] = {};
+    Object.keys(MCI[l]).forEach(function (k) { DICT[l][k] = MCI[l][k]; });
+  });
+
   function t(key, vars) {
     var pack = DYN[lang] || DYN.ko;
     var v = pack[key];

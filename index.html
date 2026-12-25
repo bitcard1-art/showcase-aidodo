@@ -43,7 +43,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/styles.css?v=20261219foot1">
-<link rel="stylesheet" href="assets/pro6.css?v=20261225kaf1">
+<link rel="stylesheet" href="assets/pro6.css?v=20261225mci1">
 
 <script type="application/ld+json">
 {
@@ -633,6 +633,37 @@
       </ol>
       <p class="kaf-note" data-i18n="kafNote">2026-12-25 api.aidodo.kr/mcp/public 실측 기준 · 검색 결과는 매장·지역 정보에 따라 달라질 수 있으며, 개인 휴대폰 번호는 계속 마스킹해 노출하지 않습니다.</p>
       <p class="kaf-links"><a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener" data-i18n="kafLink">KAMF에서 보기 →</a></p>
+    </section>
+
+    <!-- ═══ AIDODO 인사이트 · AI는 언제 우리 가게를 부르나 (상호 검색 vs 일반 추천 질문 · 2026-12-25 실측) — 공개 확인 사실만, 내부 정보 없음 ═══ -->
+    <section class="mci" id="mcpCallInsight" aria-labelledby="mciTitle">
+      <p class="mci-k" data-i18n="mciK">AIDODO 인사이트 · AI 검색 실측 · 2026-12-25</p>
+      <h2 class="mci-title" id="mciTitle"><span data-i18n="mciTitle">AI는 언제 우리 가게를 부르나</span> <span class="mci-badge" data-i18n="mciBadge">상호 검색 vs 일반 추천 질문</span></h2>
+      <p class="mci-lead" data-i18n="mciLead">같은 AI(Claude)에서도 무엇으로 묻느냐에 따라 우리 MCP를 부르는 순간과, 기본 웹 검색으로 끝나는 순간이 갈렸습니다. 2026-12-25 실측 대화입니다.</p>
+      <div class="mci-pair">
+        <article class="mci-card mci-yes">
+          <p class="mci-tag" data-i18n="mci1tag">MCP 호출</p>
+          <h3 class="mci-h" data-i18n="mci1t">가게 이름을 대면 → MCP 호출</h3>
+          <p class="mci-q" data-i18n="mci1q">&ldquo;오늘은생고기&rdquo;</p>
+          <p class="mci-d" data-i18n="mci1d">KAMF 매장이 1위로 안내됐습니다 — 사장님 연결 매장, 주소·전화·KAMF 페이지까지.</p>
+        </article>
+        <article class="mci-card mci-no">
+          <p class="mci-tag" data-i18n="mci2tag">웹 검색</p>
+          <h3 class="mci-h" data-i18n="mci2t">일반 추천 질문이면 → 기본 웹 검색 먼저</h3>
+          <p class="mci-q" data-i18n="mci2q">&ldquo;익산 인테리어 잘하는 곳&rdquo;</p>
+          <p class="mci-d" data-i18n="mci2d">AI가 자체 웹 검색(브랜드 대리점·당근·블로그)으로 답을 만들고 KAMF는 부르지 않았습니다.</p>
+        </article>
+      </div>
+      <div class="mci-why">
+        <p class="mci-why-k" data-i18n="mciWhyT">왜 실행형 MCP가 필요한가</p>
+        <ul class="mci-why-list">
+          <li><b data-i18n="mciWhy1t">찾는 것에서 끝나지 않습니다</b><span data-i18n="mciWhy1d">주소·전화 같은 단순 조회는 일반 웹 검색도 찾습니다. 실행형 MCP는 찾은 다음, 예약·견적 요청을 매장에 실제로 접수하고 사장님 회신까지 이어 줍니다.</span></li>
+          <li><b data-i18n="mciWhy2t">사장님이 직접 올린 정본</b><span data-i18n="mciWhy2d">남의 블로그에서 긁은 정보가 아니라 사장님이 인증한 가격·휴무·예약 가능 여부를 씁니다.</span></li>
+        </ul>
+      </div>
+      <p class="mci-next"><b data-i18n="mciNextT">다음 개선 방향</b><span data-i18n="mciNextD">지금 MCP 도구 설명문에는 &lsquo;인테리어·견적·추천&rsquo; 같은 일반 추천 질문 키워드가 없습니다(2026-12-25 실측). 도구 이름과 입력 형식은 그대로 두고, 설명문에 손님이 실제로 쓰는 말을 보강할 예정입니다.</span></p>
+      <p class="mci-note" data-i18n="mciNote">2026-12-25 Claude 실측 대화 기준 · 결과는 질문과 매장 정보에 따라 달라질 수 있습니다.</p>
+      <p class="mci-links"><a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener" data-i18n="mciLink">KAMF에서 보기 →</a></p>
     </section>
 
     <!-- ═══ AI·개발자용 안내 — 기본 접힘. GEO·AI 크롤러·MCP 를 위해 필요한 설명은 여기서 100% 읽힌다 (2026-12-23) ═══ -->
@@ -1591,7 +1622,7 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261225kaf1"></script>
+<script src="assets/i18n.js?v=20261225mci1"></script>
 <script src="assets/cases.js?v=20261222p6"></script>
 <script src="assets/app.js?v=20261223clean"></script>
 <script src="assets/oneline.js?v=20261222p6"></script>

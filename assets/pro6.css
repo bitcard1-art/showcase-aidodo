@@ -190,3 +190,46 @@ html[data-lang="zh"] .kaf-title, html[data-lang="zh"] .kaf-lead, html[data-lang=
   .kaf-title{font-size:16px;}
   .kaf-lead{font-size:12px;}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   2026-12-25 · AIDODO 인사이트 — AI는 언제 우리 가게를 부르나
+   상호 검색 vs 일반 추천 질문 · 메모 보기 안, KAMF Before→After 아래 ·
+   AI·개발자용 안내(접힘) 위에 보이는 카드. 공개 실측 사실만 표기.
+   ═══════════════════════════════════════════════════════════════ */
+.mci{margin:14px 0 0;padding:16px 16px 14px;border:1.5px solid #D9DCEF;border-radius:16px;background:linear-gradient(180deg,#F5F6FD 0%,#FFFFFF 72%);box-shadow:0 10px 24px -22px rgba(43,52,120,.5);scroll-margin-top:84px;}
+.mci-k{margin:0;font-size:10.3px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#3B4A9E;}
+.mci-title{margin:3px 0 0;font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:1.34;color:#171E4A;}
+.mci-badge{display:inline-block;margin-left:5px;padding:2px 8px;border-radius:999px;background:#3B4A9E;color:#fff;font-size:10.4px;font-weight:800;letter-spacing:0;line-height:1.55;vertical-align:middle;}
+.mci-lead{margin:7px 0 0;font-size:12.4px;line-height:1.68;color:#414761;word-break:keep-all;}
+.mci-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0;}
+.mci-card{min-width:0;padding:11px 11px 10px;border:1px solid #DDE1F3;border-radius:12px;background:#fff;}
+.mci-card.mci-yes{border-color:#BFE5D3;background:#F6FCF9;}
+.mci-card.mci-no{border-color:#DDE3EC;background:#FAFBFD;}
+.mci-tag{display:inline-block;margin:0 0 5px;padding:1px 6px;border-radius:5px;font-size:9.6px;font-weight:800;letter-spacing:.02em;line-height:1.6;}
+.mci-yes .mci-tag{background:#E6F6EF;color:#0B6B4F;border:1px solid #BFE5D3;}
+.mci-no .mci-tag{background:#F1F3F6;color:#5E6C82;border:1px solid #DDE3EC;}
+.mci-h{margin:0;font-size:12.8px;font-weight:780;letter-spacing:-.01em;line-height:1.38;color:#171E4A;word-break:keep-all;}
+.mci-q{margin:6px 0 0;font-size:13.4px;font-weight:800;line-height:1.4;color:#0F2E2A;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;}
+.mci-no .mci-q{color:#4A5468;}
+.mci-d{margin:4px 0 0;font-size:11.2px;line-height:1.58;color:#3E4760;word-break:keep-all;overflow-wrap:anywhere;}
+.mci-why{margin:10px 0 0;padding:10px 11px 9px;border:1px solid #DDE1F3;border-radius:12px;background:#fff;}
+.mci-why-k{margin:0 0 6px;font-size:12.4px;font-weight:800;color:#171E4A;}
+.mci-why-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;}
+.mci-why-list li{min-width:0;}
+.mci-why-list b{display:block;margin:0 0 2px;font-size:11.8px;font-weight:780;color:#0F2E2A;}
+.mci-why-list span{display:block;font-size:11.2px;line-height:1.58;color:#3E4760;word-break:keep-all;overflow-wrap:anywhere;}
+.mci-next{margin:10px 0 0;padding:9px 11px;border-left:3px solid #3B4A9E;border-radius:0 10px 10px 0;background:#F3F5FE;font-size:11.2px;line-height:1.6;color:#2D3558;word-break:keep-all;overflow-wrap:anywhere;}
+.mci-next b{display:block;margin:0 0 2px;font-size:11.6px;font-weight:800;color:#3B4A9E;}
+.mci-note{margin:10px 0 0;padding-top:9px;border-top:1px dashed #D9DCEF;font-size:10.8px;line-height:1.55;color:#62687D;word-break:keep-all;overflow-wrap:anywhere;}
+.mci-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 0;font-size:11.4px;font-weight:700;}
+.mci-links a{color:#3B4A9E;text-decoration:underline;text-underline-offset:2px;}
+html[data-lang="ja"] .mci-title, html[data-lang="ja"] .mci-lead, html[data-lang="ja"] .mci-h, html[data-lang="ja"] .mci-q, html[data-lang="ja"] .mci-d, html[data-lang="ja"] .mci-why-list span, html[data-lang="ja"] .mci-next, html[data-lang="ja"] .mci-note,
+html[data-lang="zh"] .mci-title, html[data-lang="zh"] .mci-lead, html[data-lang="zh"] .mci-h, html[data-lang="zh"] .mci-q, html[data-lang="zh"] .mci-d, html[data-lang="zh"] .mci-why-list span, html[data-lang="zh"] .mci-next, html[data-lang="zh"] .mci-note{word-break:normal;line-break:strict;}
+@media (max-width:680px){
+  .mci-pair,.mci-why-list{grid-template-columns:1fr;}
+}
+@media (max-width:430px){
+  .mci{padding:13px 12px 12px;}
+  .mci-title{font-size:16px;}
+  .mci-lead{font-size:12px;}
+}
