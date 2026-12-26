@@ -43,7 +43,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/styles.css?v=20261219foot1">
-<link rel="stylesheet" href="assets/pro6.css?v=20261225mci1">
+<link rel="stylesheet" href="assets/pro6.css?v=20261227cpo1">
 
 <script type="application/ld+json">
 {
@@ -664,6 +664,74 @@
       <p class="mci-next"><b data-i18n="mciNextT">다음 개선 방향</b><span data-i18n="mciNextD">지금 MCP 도구 설명문에는 &lsquo;인테리어·견적·추천&rsquo; 같은 일반 추천 질문 키워드가 없습니다(2026-12-25 실측). 도구 이름과 입력 형식은 그대로 두고, 설명문에 손님이 실제로 쓰는 말을 보강할 예정입니다.</span></p>
       <p class="mci-note" data-i18n="mciNote">2026-12-25 Claude 실측 대화 기준 · 결과는 질문과 매장 정보에 따라 달라질 수 있습니다.</p>
       <p class="mci-links"><a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener" data-i18n="mciLink">KAMF에서 보기 →</a></p>
+    </section>
+
+    <!-- ═══ KAMF 업그레이드 옵션 기획안 · 캄프 내부·외부 매니저 + 카메라 + 판크 PPR (2026-12-27 · 기획·시범 준비 중 · 사전 의견 수렴) — 아직 구현·출시 전인 옵션 제안임을 명시 ═══ -->
+    <section class="cpo" id="kamfCameraOption" aria-labelledby="cpoTitle">
+      <p class="cpo-k" data-i18n="cpoK">KAMF 업그레이드 옵션 · 기획안 · 2026-12-27</p>
+      <h2 class="cpo-title" id="cpoTitle"><span data-i18n="cpoTitle">캄프 내부·외부 매니저 + 카메라 + 판크 PPR</span> <span class="cpo-badge" data-i18n="cpoBadge">옵션 기획·시범 준비 중</span></h2>
+      <p class="cpo-status"><b class="cpo-pill" data-i18n="cpoPill">사전 의견 수렴</b><span data-i18n="cpoStatusD">아직 출시되지 않은 옵션 제안입니다. 판크·캄프를 쓰는 사장님께 필수가 아닌 업그레이드 옵션으로 준비 중이며, 가격·시범 매장·일정은 정해지지 않았습니다.</span></p>
+      <p class="cpo-lead" data-i18n="cpoLead">책 &lsquo;고객은 더 이상 앱을 열지 않는다&rsquo; 5장의 내부 AI·외부 AI 구조를 캄프에 붙이는 기획입니다. 규격에 맞는 카메라(RTSP/ONVIF)를 연결하면 매장 안·밖을 보고, 손님 안내를 바꾸고, 사장님 본인의 판크 명함이 PPR 기준으로 처리·승인·기록합니다.</p>
+      <div class="cpo-trio">
+        <article class="cpo-step">
+          <p class="cpo-tag" data-i18n="cpo1tag">1 · 내부 매니저 (눈과 손)</p>
+          <h3 class="cpo-h" data-i18n="cpo1t">매장 안 1대 · 밖 1대</h3>
+          <p class="cpo-d" data-i18n="cpo1d">매장 안 카메라 1대(냉장고·진열대·홀 빈자리, 가능하면 기존 CCTV)와 매장 밖 카메라 1대(입구 대기줄·날씨·영업 상태). 상시 스트리밍 없이 1분 1장 스냅샷으로 상황 신호만 뽑습니다.</p>
+        </article>
+        <article class="cpo-step">
+          <p class="cpo-tag" data-i18n="cpo2tag">2 · 외부 매니저 (입)</p>
+          <h3 class="cpo-h" data-i18n="cpo2t">손님 안내를 바로 바꿈</h3>
+          <p class="cpo-d" data-i18n="cpo2d">바뀐 매장 상황에 맞춰 손님·손님 AI 안내를 바꿉니다. 예: 음료 재고가 떨어지면 그 메뉴 안내를 멈추고 대체 메뉴 제안, 대기가 길어지면 예상 대기시간 안내.</p>
+        </article>
+        <article class="cpo-step">
+          <p class="cpo-tag" data-i18n="cpo3tag">3 · 사장님 판크 명함 (결재선)</p>
+          <h3 class="cpo-h" data-i18n="cpo3t">사장님 본인의 AI 명함</h3>
+          <p class="cpo-d" data-i18n="cpo3d">AIDODO 본부장 명함이 아니라 그 매장 사장님의 판크 명함입니다. PPR 3구간으로 판정하고 전 과정을 기록(TRACE)으로 남깁니다.</p>
+        </article>
+      </div>
+      <div class="cpo-ppr">
+        <p class="cpo-sec-k" data-i18n="cpoPprT">PPR 세 구간 (예시 — 매장별 기준은 사장님이 정합니다)</p>
+        <ul class="cpo-ppr-list">
+          <li><b data-i18n="cpoPpr1t">바로 처리</b><span data-i18n="cpoPpr1d">영업시간 안내 · 재고 확인 · 빈 테이블 안내</span></li>
+          <li><b data-i18n="cpoPpr2t">조율해서 처리</b><span data-i18n="cpoPpr2d">대체 메뉴 제안 · 대기 시간 안내 · 예약 시간 조정</span></li>
+          <li><b data-i18n="cpoPpr3t">사장님 승인</b><span data-i18n="cpoPpr3d">큰 할인 · 환불 · 단체 예약 확정</span></li>
+        </ul>
+      </div>
+      <div class="cpo-grid">
+        <div class="cpo-box">
+          <p class="cpo-sec-k" data-i18n="cpoCamT">카메라 호환 — 아무거나 다 되는 건 아닙니다</p>
+          <ul class="cpo-list">
+            <li data-i18n="cpoCam1">지원: RTSP/ONVIF 표준 IP 카메라 · RTSP를 내보내는 기존 DVR/NVR 한 채널</li>
+            <li data-i18n="cpoCam2">비지원(약속 금지): 전용 앱으로만 보는 저가 카메라 · 구형 아날로그 녹화기</li>
+            <li data-i18n="cpoCam3">연결: 매장 안 소형 게이트웨이(시범 단계는 공기계·태블릿) 경유 · 1분 1장 · 카메라를 인터넷에 직접 열지 않음</li>
+            <li data-i18n="cpoCam4">설치: 냉장고 내부 금지(결로·전원) · 유리문 냉장고는 밖에서 안이 보이게, 아니면 진열대 앞</li>
+          </ul>
+        </div>
+        <div class="cpo-box">
+          <p class="cpo-sec-k" data-i18n="cpoGrdT">가드레일 (개인정보·권한)</p>
+          <ul class="cpo-list">
+            <li data-i18n="cpoGrd1">눈에 보이는 것만 셉니다. 얼굴·차량 번호판은 식별·저장하지 않습니다.</li>
+            <li data-i18n="cpoGrd2">외부 카메라 1대: 한국 개인정보보호법 공개된 장소 안내판 부착 의무 · 대기 팀수·빈자리 같은 운영 신호만 뽑고 스냅샷은 즉시 파기</li>
+            <li data-i18n="cpoGrd3">직원 감시 목적 사용 금지 · 사장님 동의 필수 · 접근 권한과 보관 기간은 매장별로 기록</li>
+            <li data-i18n="cpoGrd4">판크 기준을 넘는 할인·환불·주문·결제는 자동 실행 금지 → 사장님 승인</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cpo-next">
+        <p class="cpo-sec-k" data-i18n="cpoProofT">첫 증명 (제안)</p>
+        <p class="cpo-d" data-i18n="cpoProofD">매장 1곳 · 카메라 1대(또는 내·외부 1대씩, 기존 CCTV 연결이 가능하면 그것부터). 냉장고 음료 재고 부족 감지 → 사장님 알림 → 외부 매니저가 대체 메뉴 안내로 변경 → 판크 PPR → 전 과정 기록(TRACE). 증거: 사장님이 매장에 가보지 않고 해결한 사례 1건 · 감지부터 안내 변경까지 걸린 시간 · 오탐 여부.</p>
+      </div>
+      <div class="cpo-env">
+        <p class="cpo-sec-k" data-i18n="cpoEnvT">바뀌는 환경</p>
+        <ul class="cpo-env-list">
+          <li><b data-i18n="cpoEnv1t">사장님</b><span data-i18n="cpoEnv1d">가게를 계속 지켜보지 않아도 알림 + 예외 승인만</span></li>
+          <li><b data-i18n="cpoEnv2t">손님</b><span data-i18n="cpoEnv2d">헛걸음 감소 · 실제 상태 그대로 안내</span></li>
+          <li><b data-i18n="cpoEnv3t">직원</b><span data-i18n="cpoEnv3d">반복 질문·안내판 수정 감소 · 안내 기록이 남아 분쟁 감소</span></li>
+        </ul>
+      </div>
+      <p class="cpo-pending"><b data-i18n="cpoPendT">결정 전</b><span data-i18n="cpoPendD">이 옵션은 아직 구현 전입니다. 시범 매장 선정, 가격(기본 캄프 요금에 포함할지 별도 옵션으로 할지), 구축 순서와 일정은 정해지지 않았습니다. 의견은 KAMF 고객센터로 보내 주세요.</span></p>
+      <p class="cpo-note" data-i18n="cpoNote">2026-12-27 기획안 공개용 요약 · 옵션 기획·시범 준비 중(출시 전) · 실제 제공 범위와 가격은 확정 후 안내합니다.</p>
+      <p class="cpo-links"><a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener" data-i18n="cpoLink">KAMF에서 보기 →</a></p>
     </section>
 
     <!-- ═══ AI·개발자용 안내 — 기본 접힘. GEO·AI 크롤러·MCP 를 위해 필요한 설명은 여기서 100% 읽힌다 (2026-12-23) ═══ -->
@@ -1622,7 +1690,7 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261225mci1"></script>
+<script src="assets/i18n.js?v=20261227cpo1"></script>
 <script src="assets/cases.js?v=20261222p6"></script>
 <script src="assets/app.js?v=20261223clean"></script>
 <script src="assets/oneline.js?v=20261222p6"></script>
