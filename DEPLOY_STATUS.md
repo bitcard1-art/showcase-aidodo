@@ -10,6 +10,7 @@
 - **디자인**: `.cpo` 카드 — 기존 `.mci`·`.kamf-af`와 같은 둥근 16px 카드 톤(점선·앰버로 준비 중 구분), 3열 → ≤860px 1열, 2열 → ≤680px 1열. 서랍(`☰`)·탭·다른 뷰 무변경.
 - **문서**: `llms.txt`·`llms-full.txt` 2026-12-27 업데이트 절 추가(출시 전·기획 단계 명시), `sitemap.xml` 루트 `lastmod 2026-12-27`.
 - **캐시**: `sw.js` `showcase-shell-v2026-12-27cpo1`.
+- **검증(로컬 → 라이브)**: Playwright 360·390·1440 KO + 390 EN/VI/JA/ZH — 카드 표시·배지(`옵션 기획·시범 준비 중`)·상태 줄(`사전 의견 수렴`)·위치(`#mcpCallInsight` 아래 · `#aiDevInfo` 위)·가로 넘침 0px(`scrollWidth==innerWidth`)·콘솔 오류 0·서랍(`☰`) 열림 정상·비한국어 카드 안 한글 0. 커밋 `f02af3f` → main push → GitHub Pages 라이브 확인(2026-12-27 07:17 KST). 스크린샷 `downloads/showcase-camera-option-live-{ko,en}-{390,1440}.png`.
 
 ## 2026-12-25 (mci1) — 💡 AIDODO 인사이트: AI는 언제 우리 가게를 부르나 (상호 검색 vs 일반 추천 질문)
 
