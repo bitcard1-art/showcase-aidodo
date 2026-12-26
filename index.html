@@ -43,7 +43,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/styles.css?v=20261219foot1">
-<link rel="stylesheet" href="assets/pro6.css?v=20261227cpo1">
+<link rel="stylesheet" href="assets/pro6.css?v=20261227cpo2">
 
 <script type="application/ld+json">
 {
@@ -666,17 +666,17 @@
       <p class="mci-links"><a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener" data-i18n="mciLink">KAMF에서 보기 →</a></p>
     </section>
 
-    <!-- ═══ KAMF 업그레이드 옵션 기획안 · 캄프 내부·외부 매니저 + 카메라 + 판크 PPR (2026-12-27 · 기획·시범 준비 중 · 사전 의견 수렴) — 아직 구현·출시 전인 옵션 제안임을 명시 ═══ -->
+    <!-- ═══ KAMF 업그레이드 옵션 기획안 v2 · 캄프 내부·외부 매니저 + 카메라(USB 웹캠 1단계) + 판크 PPR + 실시간 GEO (2026-12-27 · 기획·시범 준비 중 · 사전 의견 수렴) — 아직 구현·출시 전인 옵션 제안임을 명시 ═══ -->
     <section class="cpo" id="kamfCameraOption" aria-labelledby="cpoTitle">
-      <p class="cpo-k" data-i18n="cpoK">KAMF 업그레이드 옵션 · 기획안 · 2026-12-27</p>
+      <p class="cpo-k" data-i18n="cpoK">KAMF 업그레이드 옵션 · 기획안 v2 · 2026-12-27</p>
       <h2 class="cpo-title" id="cpoTitle"><span data-i18n="cpoTitle">캄프 내부·외부 매니저 + 카메라 + 판크 PPR</span> <span class="cpo-badge" data-i18n="cpoBadge">옵션 기획·시범 준비 중</span></h2>
       <p class="cpo-status"><b class="cpo-pill" data-i18n="cpoPill">사전 의견 수렴</b><span data-i18n="cpoStatusD">아직 출시되지 않은 옵션 제안입니다. 판크·캄프를 쓰는 사장님께 필수가 아닌 업그레이드 옵션으로 준비 중이며, 가격·시범 매장·일정은 정해지지 않았습니다.</span></p>
-      <p class="cpo-lead" data-i18n="cpoLead">책 &lsquo;고객은 더 이상 앱을 열지 않는다&rsquo; 5장의 내부 AI·외부 AI 구조를 캄프에 붙이는 기획입니다. 규격에 맞는 카메라(RTSP/ONVIF)를 연결하면 매장 안·밖을 보고, 손님 안내를 바꾸고, 사장님 본인의 판크 명함이 PPR 기준으로 처리·승인·기록합니다.</p>
+      <p class="cpo-lead" data-i18n="cpoLead">책 &lsquo;고객은 더 이상 앱을 열지 않는다&rsquo; 5장의 내부 AI·외부 AI 구조를 캄프에 붙이는 기획 v2입니다. 카메라 장사가 아니라 저렴한 것부터 다 연결합니다 — USB 웹캠(1~2만 원대, 1단계 시범 우선) · 표준 IP 카메라·기존 CCTV(RTSP/ONVIF) · 노는 스마트폰·태블릿(0원). 녹화 CCTV가 아니라 잠깐 보고 바로 잊는(저장 0) 시선 센서로, 사장님 본인의 판크 명함이 PPR 기준으로 처리·승인·기록합니다.</p>
       <div class="cpo-trio">
         <article class="cpo-step">
           <p class="cpo-tag" data-i18n="cpo1tag">1 · 내부 매니저 (눈과 손)</p>
           <h3 class="cpo-h" data-i18n="cpo1t">매장 안 1대 · 밖 1대</h3>
-          <p class="cpo-d" data-i18n="cpo1d">매장 안 카메라 1대(냉장고·진열대·홀 빈자리, 가능하면 기존 CCTV)와 매장 밖 카메라 1대(입구 대기줄·날씨·영업 상태). 상시 스트리밍 없이 1분 1장 스냅샷으로 상황 신호만 뽑습니다.</p>
+          <p class="cpo-d" data-i18n="cpo1d">매장 안 카메라 1대(냉장고·진열대·홀 빈자리)와 밖 1대(입구 대기줄·날씨·영업 상태). 1분 1회 잠깐 보고 바로 잊으며(저장 0) 상황 신호만 뽑습니다.</p>
         </article>
         <article class="cpo-step">
           <p class="cpo-tag" data-i18n="cpo2tag">2 · 외부 매니저 (입)</p>
@@ -690,47 +690,116 @@
         </article>
       </div>
       <div class="cpo-ppr">
-        <p class="cpo-sec-k" data-i18n="cpoPprT">PPR 세 구간 (예시 — 매장별 기준은 사장님이 정합니다)</p>
-        <ul class="cpo-ppr-list">
-          <li><b data-i18n="cpoPpr1t">바로 처리</b><span data-i18n="cpoPpr1d">영업시간 안내 · 재고 확인 · 빈 테이블 안내</span></li>
-          <li><b data-i18n="cpoPpr2t">조율해서 처리</b><span data-i18n="cpoPpr2d">대체 메뉴 제안 · 대기 시간 안내 · 예약 시간 조정</span></li>
-          <li><b data-i18n="cpoPpr3t">사장님 승인</b><span data-i18n="cpoPpr3d">큰 할인 · 환불 · 단체 예약 확정</span></li>
+        <p class="cpo-sec-k" data-i18n="cpoTracksT">1단계는 USB 웹캠부터 — 3갈래 저비용 호환 (카메라 장사 아님)</p>
+        <div class="cpo-trio">
+          <article class="cpo-step">
+            <p class="cpo-tag" data-i18n="cpoTr1tag">① USB 웹캠 · 1~2만 원대 · 1단계 시범 우선</p>
+            <h3 class="cpo-h" data-i18n="cpoTr1h">매장 PC에 USB 직결</h3>
+            <p class="cpo-d" data-i18n="cpoTr1d">인터넷·와이파이 미연결 — IP 카메라 해킹·중국산 클라우드 경로를 원천 차단합니다.</p>
+          </article>
+          <article class="cpo-step">
+            <p class="cpo-tag" data-i18n="cpoTr2tag">② 표준 IP 카메라 · 기존 CCTV</p>
+            <h3 class="cpo-h" data-i18n="cpoTr2h">RTSP/ONVIF 그대로</h3>
+            <p class="cpo-d" data-i18n="cpoTr2d">저가 4만 원대부터 국산 인증 모델까지 · RTSP를 출력하는 기존 DVR/NVR 한 채널도 그대로 씁니다.</p>
+          </article>
+          <article class="cpo-step">
+            <p class="cpo-tag" data-i18n="cpoTr3tag">③ 노는 스마트폰·태블릿 · 0원</p>
+            <h3 class="cpo-h" data-i18n="cpoTr3h">캄프 시선 센서 앱</h3>
+            <p class="cpo-d" data-i18n="cpoTr3d">카메라를 사지 않아도 됩니다. 쓰지 않는 공기계에 시선 센서 앱을 설치해 바로 씁니다.</p>
+          </article>
+        </div>
+        <p class="cpo-warn" data-i18n="cpoTrEx">정직 예외: 제조사 전용 앱에만 잠긴 초저가 폐쇄형 카메라만 직접 연결이 안 됩니다 — 공기계(0원)나 USB 웹캠(1~2만 원대)을 대안으로 안내합니다.</p>
+        <ul class="cpo-list cpo-tight">
+          <li data-i18n="cpoCam3">연결: 1단계 USB 웹캠 직결 · IP 카메라는 매장 안 게이트웨이(공기계·미니PC) 경유 · 1분 1회 · 카메라를 인터넷에 직접 열지 않음</li>
+          <li data-i18n="cpoCam4">설치: 냉장고 내부 금지(결로·전원) · 유리문 냉장고는 밖에서 안이 보이게, 아니면 진열대 앞</li>
         </ul>
       </div>
       <div class="cpo-grid">
         <div class="cpo-box">
-          <p class="cpo-sec-k" data-i18n="cpoCamT">카메라 호환 — 아무거나 다 되는 건 아닙니다</p>
+          <p class="cpo-sec-k" data-i18n="cpoZeroT">녹화 CCTV가 아니라, 잠깐 보고 바로 잊는 시선 센서 (Zero-Retention · RAM-only)</p>
           <ul class="cpo-list">
-            <li data-i18n="cpoCam1">지원: RTSP/ONVIF 표준 IP 카메라 · RTSP를 내보내는 기존 DVR/NVR 한 채널</li>
-            <li data-i18n="cpoCam2">비지원(약속 금지): 전용 앱으로만 보는 저가 카메라 · 구형 아날로그 녹화기</li>
-            <li data-i18n="cpoCam3">연결: 매장 안 소형 게이트웨이(시범 단계는 공기계·태블릿) 경유 · 1분 1장 · 카메라를 인터넷에 직접 열지 않음</li>
-            <li data-i18n="cpoCam4">설치: 냉장고 내부 금지(결로·전원) · 유리문 냉장고는 밖에서 안이 보이게, 아니면 진열대 앞</li>
+            <li data-i18n="cpoZero1">디스크·SD카드·클라우드 저장 0 — 게이트웨이 메모리(RAM)에서 1분 1회 보고 즉시 폐기</li>
+            <li data-i18n="cpoZero2">서버로는 상태 신호 JSON만 — 영상·사진 바이트는 게이트웨이 밖으로 나가지 않습니다</li>
+            <li data-i18n="cpoZero3">7겹 방어: 카메라 인터넷 포트 0 · VLAN 격리 · 제조사 클라우드 OFF · 단방향 TLS 1.3 · 1탭 킬스위치 · 공개 장소 안내판 · 정직한 한계</li>
+            <li data-i18n="cpoZero4">정직한 한계: 실시간 탈취·전송 구간 도청 가능성은 0%가 아닙니다 — 격리·암호화·정기 점검을 계속 유지합니다</li>
           </ul>
         </div>
         <div class="cpo-box">
           <p class="cpo-sec-k" data-i18n="cpoGrdT">가드레일 (개인정보·권한)</p>
           <ul class="cpo-list">
             <li data-i18n="cpoGrd1">눈에 보이는 것만 셉니다. 얼굴·차량 번호판은 식별·저장하지 않습니다.</li>
-            <li data-i18n="cpoGrd2">외부 카메라 1대: 한국 개인정보보호법 공개된 장소 안내판 부착 의무 · 대기 팀수·빈자리 같은 운영 신호만 뽑고 스냅샷은 즉시 파기</li>
+            <li data-i18n="cpoGrd2">외부 카메라 1대: 한국 개인정보보호법 공개된 장소 안내판 부착 의무 · 대기 팀수·빈자리 같은 운영 신호만 뽑고 프레임은 게이트웨이 RAM에서 즉시 폐기</li>
             <li data-i18n="cpoGrd3">직원 감시 목적 사용 금지 · 사장님 동의 필수 · 접근 권한과 보관 기간은 매장별로 기록</li>
             <li data-i18n="cpoGrd4">판크 기준을 넘는 할인·환불·주문·결제는 자동 실행 금지 → 사장님 승인</li>
           </ul>
+          <p class="cpo-warn" data-i18n="cpoZeroEx">예외(분리): 인테리어 시공 현장 타임랩스만 고객(집주인) 별도 동의 + 작업자 얼굴·개인정보 배제 하에 선택적 기록 모드</p>
+        </div>
+      </div>
+      <div class="cpo-ppr">
+        <p class="cpo-sec-k" data-i18n="cpoPprT">PPR 세 구간 (예시 — 매장별 기준은 사장님이 정합니다)</p>
+        <ul class="cpo-ppr-list">
+          <li><b data-i18n="cpoPpr1t">바로 처리</b><span data-i18n="cpoPpr1d">영업시간 안내 · 재고 확인 · 빈 테이블 안내</span></li>
+          <li><b data-i18n="cpoPpr2t">조율해서 처리</b><span data-i18n="cpoPpr2d">대체 메뉴 제안 · 대기 시간 안내 · 예약 시간 조정</span></li>
+          <li><b data-i18n="cpoPpr3t">사장님 승인</b><span data-i18n="cpoPpr3d">큰 할인 · 환불 · 단체 예약 확정 · 일정 변경·추가 비용</span></li>
+        </ul>
+      </div>
+      <div class="cpo-ppr">
+        <p class="cpo-sec-k" data-i18n="cpoSectT">업종별 확장 — 식당·카페 vs 인테리어(디자인웍스)</p>
+        <div class="cpo-grid">
+          <article class="cpo-step">
+            <p class="cpo-tag" data-i18n="cpoSec1tag">식당·카페</p>
+            <h3 class="cpo-h" data-i18n="cpoSec1h">냉장고 재고 · 대기줄 · 빈자리</h3>
+            <p class="cpo-d" data-i18n="cpoSec1d">재고 부족·대기·빈자리 → 대체 메뉴·예상 대기시간 안내 → 판크 PPR.</p>
+          </article>
+          <article class="cpo-step">
+            <p class="cpo-tag" data-i18n="cpoSec2tag">인테리어 · 디자인웍스 (현장형)</p>
+            <h3 class="cpo-h" data-i18n="cpoSec2h">현장이 여러 곳</h3>
+            <p class="cpo-d" data-i18n="cpoSec2d">공정 진행·자재 도착/부족·지연 → 외부 매니저(&ldquo;오늘 어디까지 됐어요?&rdquo;) + 마범석 대표 판크 PPR(일정 변경·추가 비용 승인) → 동의 현장 전후 타임랩스 유튜브 업로드(살아 있는 GEO 신호).</p>
+          </article>
         </div>
       </div>
       <div class="cpo-next">
+        <p class="cpo-sec-k" data-i18n="cpoMusicT">사장님 구독 음악 리모컨 (음원 판매 X)</p>
+        <p class="cpo-d" data-i18n="cpoMusicD">사장님이 이미 구독·로그인해 둔 유튜브 뮤직·지니·스포티파이에 상황 신호(조용함 · 피크타임 · 비 · 생일)로 재생목록 전환·볼륨 조절을 보조합니다.</p>
+        <p class="cpo-terms" data-i18n="cpoMusicTerms">&ldquo;음원 제공이 아니라 사장님 본인 계정의 전환을 보조하며, 매장 상업용 이용권(공연권)은 각 서비스 약관을 따릅니다.&rdquo; (유튜브 업로드 시공 영상은 저작권 프리 BGM)</p>
+      </div>
+      <div class="cpo-ppr">
+        <p class="cpo-sec-k" data-i18n="cpoGeoT">진짜 종착지 — 실시간 살아 있는 GEO (2갈래 · 10분 만료)</p>
+        <div class="cpo-grid">
+          <div class="cpo-box">
+            <p class="cpo-tag" data-i18n="cpoGeo1t">정적 웹 (일반 GEO)</p>
+            <p class="cpo-d" data-i18n="cpoGeo1d">평소 시간대별 혼잡 패턴 · 잘 떨어지는 메뉴 시간대 · 최근 확인 빈도 — 어제 긁어 가도 안 틀리는 정보</p>
+          </div>
+          <div class="cpo-box">
+            <p class="cpo-tag" data-i18n="cpoGeo2t">MCP 직통 (/mcp/kamf)</p>
+            <p class="cpo-d" data-i18n="cpoGeo2d">방금 확인된 현재 대기·재고 — 호출 시 실시간 반환, 10분 지나면 &lsquo;미확인&rsquo; 자동 만료</p>
+          </div>
+        </div>
+        <ul class="cpo-list cpo-tight">
+          <li data-i18n="cpoGeo3">진짜 해자: 사진은 버리고 &ldquo;12:10 / 대기 5분 / 비 / 콜드브루 품절&rdquo; 같은 가벼운 텍스트 이력이 3~6개월 쌓여 실제 관측 패턴이 됩니다</li>
+          <li data-i18n="cpoGeo4">외부 공개는 사장님 승인 3단계 신호만: 여유 / 보통 / 대기 약 10분 · 가능 / 임박 / 품절 · ○분 전 확인 (원본 영상·정확한 손님 수·매출 추정은 비공개)</li>
+          <li data-i18n="cpoGeo5">핵심 타깃: Claude·ChatGPT·피클·뮤즈 같은 실행형 개인 AI 비서가 &ldquo;익산 지금 바로 갈 수 있는 곳&rdquo;을 물을 때 1순위로 체크·선택 — 지역×업종 정본 색인 + 실시간 상태(MCP) 두 바퀴</li>
+        </ul>
+        <p class="cpo-warn" data-i18n="cpoGeoNote">정직 표기: /mcp/kamf 실시간 상태 필드와 10분 만료는 아직 설계·시험 단계(출시 전)입니다.</p>
+      </div>
+      <div class="cpo-next">
+        <p class="cpo-sec-k" data-i18n="cpoIotT">향후 IoT 확장</p>
+        <p class="cpo-d" data-i18n="cpoIotD">AI 안경·냉장고·TV·스피커 등 사장님이 붙일 수 있는 하드웨어를 같은 구조로 확장합니다.</p>
+      </div>
+      <div class="cpo-next">
         <p class="cpo-sec-k" data-i18n="cpoProofT">첫 증명 (제안)</p>
-        <p class="cpo-d" data-i18n="cpoProofD">매장 1곳 · 카메라 1대(또는 내·외부 1대씩, 기존 CCTV 연결이 가능하면 그것부터). 냉장고 음료 재고 부족 감지 → 사장님 알림 → 외부 매니저가 대체 메뉴 안내로 변경 → 판크 PPR → 전 과정 기록(TRACE). 증거: 사장님이 매장에 가보지 않고 해결한 사례 1건 · 감지부터 안내 변경까지 걸린 시간 · 오탐 여부.</p>
+        <p class="cpo-d" data-i18n="cpoProofD">매장 1곳 · 1단계는 USB 웹캠(저장 0) 우선. 냉장고 음료 재고 부족 감지 → 사장님 알림 → 외부 매니저가 대체 메뉴 안내로 변경 → 판크 PPR → 전 과정 기록(TRACE). 증거: 사장님이 매장에 가보지 않고 해결한 사례 1건 · 감지부터 안내 변경까지 걸린 시간 · 오탐 여부 · 실시간 상태 10분 만료 1건.</p>
       </div>
       <div class="cpo-env">
         <p class="cpo-sec-k" data-i18n="cpoEnvT">바뀌는 환경</p>
         <ul class="cpo-env-list">
           <li><b data-i18n="cpoEnv1t">사장님</b><span data-i18n="cpoEnv1d">가게를 계속 지켜보지 않아도 알림 + 예외 승인만</span></li>
-          <li><b data-i18n="cpoEnv2t">손님</b><span data-i18n="cpoEnv2d">헛걸음 감소 · 실제 상태 그대로 안내</span></li>
+          <li><b data-i18n="cpoEnv2t">손님</b><span data-i18n="cpoEnv2d">헛걸음 감소 · &ldquo;○분 전 확인&rdquo; 실제 상태 안내</span></li>
           <li><b data-i18n="cpoEnv3t">직원</b><span data-i18n="cpoEnv3d">반복 질문·안내판 수정 감소 · 안내 기록이 남아 분쟁 감소</span></li>
         </ul>
       </div>
-      <p class="cpo-pending"><b data-i18n="cpoPendT">결정 전</b><span data-i18n="cpoPendD">이 옵션은 아직 구현 전입니다. 시범 매장 선정, 가격(기본 캄프 요금에 포함할지 별도 옵션으로 할지), 구축 순서와 일정은 정해지지 않았습니다. 의견은 KAMF 고객센터로 보내 주세요.</span></p>
-      <p class="cpo-note" data-i18n="cpoNote">2026-12-27 기획안 공개용 요약 · 옵션 기획·시범 준비 중(출시 전) · 실제 제공 범위와 가격은 확정 후 안내합니다.</p>
+      <p class="cpo-pending"><b data-i18n="cpoPendT">결정 전</b><span data-i18n="cpoPendD">이 옵션은 아직 구현 전입니다. 시범 매장 선정(USB 웹캠 우선), 가격, 구축 순서와 일정, 실시간 GEO 공개 범위는 정해지지 않았습니다. 의견은 KAMF 고객센터로 보내 주세요.</span></p>
+      <p class="cpo-note" data-i18n="cpoNote">2026-12-27 기획안 v2 공개용 요약 · 옵션 기획·시범 준비 중(출시 전) · 실제 제공 범위와 가격은 확정 후 안내합니다.</p>
       <p class="cpo-links"><a href="https://kamf.aidodo.kr/" target="_blank" rel="noopener" data-i18n="cpoLink">KAMF에서 보기 →</a></p>
     </section>
 
@@ -1690,7 +1759,7 @@
 </div>
 
 <script src="https://cloud.aidodo.kr/assets/account-widget.js?v=20261212w2" defer></script>
-<script src="assets/i18n.js?v=20261227cpo1"></script>
+<script src="assets/i18n.js?v=20261227cpo2"></script>
 <script src="assets/cases.js?v=20261222p6"></script>
 <script src="assets/app.js?v=20261223clean"></script>
 <script src="assets/oneline.js?v=20261222p6"></script>
