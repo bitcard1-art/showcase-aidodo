@@ -10,6 +10,7 @@
 - **문서**: `llms.txt`·`llms-full.txt` 2026-12-27 업데이트 절 v2로 갱신(v2 · 출시 전 명시), `sitemap.xml` 루트 `lastmod 2026-12-27` 유지.
 - **캐시**: `sw.js` `showcase-shell-v2026-12-27cpo2`.
 - **검증(로컬)**: Playwright 360·390·1440 KO + 390 EN — 카드 표시·배지(`옵션 기획·시범 준비 중`)·상태 줄(`사전 의견 수렴`)·가로 넘침 0px(`scrollWidth==innerWidth`)·카드 내부 초과 요소 0·EN 카드 안 한글 0. 스크린샷 `.scratch/cpo_v2_local_*.png`.
+- **검증(라이브)**: 커밋 `3afc22d` → main push → GitHub Pages 라이브 확인(2026-12-27 08:14 KST). Playwright 라이브 360·390·1440 KO + 390 EN/VI/JA/ZH — 가로 넘침 0px(`scrollWidth==innerWidth`)·카드 내부 초과 요소 0·콘솔 오류 0·EN/VI/JA/ZH 카드 안 한글 0·배지/상태 줄·위치(`#mcpCallInsight` 아래 · `#aiDevInfo` 위)·`i18n.js?v=20261227cpo2`·`sw.js cpo2` 확인. 스크린샷 `downloads/showcase-camera-option-v2-live-ko-390.png`. 라이브 페이지 `bitcard1@gmail` 0건.
 
 ## 2026-12-27 (cpo1) — 🧭 KAMF 업그레이드 옵션 기획안 카드 — 캄프 내부·외부 매니저 + 카메라 + 판크 PPR (**출시 전 · 옵션 기획·시범 준비 중 · 사전 의견 수렴**)
 
