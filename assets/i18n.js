@@ -5514,7 +5514,7 @@
       cpoTitle: "KAMF in-store & outside managers + camera + owner PANC PPR",
       cpoBadge: "Option plan · Pilot preparation",
       cpoPill: "Gathering early feedback",
-      cpoStatusD: "This is a proposed option that has not launched yet. It is being prepared as an optional upgrade (not a requirement) for owners using PANC and KAMF; pricing, pilot store and schedule are not decided.",
+      cpoStatusD: "This is a proposed option that has not launched yet. It is being prepared as an optional upgrade (not a requirement) for owners using PANC and KAMF. The camera/gaze sensor (decided on-device, text only sent) and the music remote basic connection are free. Only cost-bearing add-ons such as detailed GEO analysis, external AI calls, market/competitor reports and message/Alimtalk sending show a per-feature price before switching on, with no auto-charge. Pilot stores and schedule are not decided.",
       cpoLead: "Concept v2 attaches the in-store AI and outside AI structure from chapter 5 of the book “Customers No Longer Open Apps” to KAMF. We are not selling cameras — we connect whatever is cheapest first: USB webcam (around KRW 10,000–20,000, pilot step 1 priority) · standard IP camera or existing CCTV (RTSP/ONVIF) · a spare phone or tablet (free). It is not a recording CCTV but a glance-and-forget eye sensor (zero retention), and the owner’s own PANC card judges, approves and records by PPR.",
       cpo1tag: "1 · In-store manager (eyes and hands)",
       cpo1t: "One inside · one outside",
@@ -5587,8 +5587,8 @@
       cpoEnv3t: "Staff",
       cpoEnv3d: "Fewer repeated questions and sign edits · a record remains, so fewer disputes",
       cpoPendT: "Not yet decided",
-      cpoPendD: "This option is not built yet. Pilot store (USB webcam first), pricing, build order/schedule and real-time GEO disclosure scope are undecided. Send your thoughts to the KAMF customer centre.",
-      cpoNote: "Public summary of the 2026-12-27 concept plan v2 · option planning and pilot preparation (pre-launch) · actual scope and pricing will be announced once decided.",
+      cpoPendD: "This option is not built yet (pilot in preparation). Pilot store (USB webcam first), build order/schedule and real-time GEO disclosure scope are undecided. The camera/gaze sensor and music remote basic connection are free; only cost-bearing add-ons show a per-feature price when switched on. Send your thoughts to the KAMF customer centre.",
+      cpoNote: "Public summary of the 2026-12-27 concept plan v2 · option planning and pilot preparation (pre-launch) · camera/gaze sensor and music remote basic connection free · only cost-bearing add-ons show a price when used · no auto-charge.",
       cpoLink: "View KAMF →"
     },
     vi: {
@@ -5596,7 +5596,7 @@
       cpoTitle: "Quản lý trong & ngoài cửa hàng KAMF + camera + PANC PPR của chủ cửa hàng",
       cpoBadge: "Đang lập đề án · Chuẩn bị thí điểm",
       cpoPill: "Thu thập ý kiến trước",
-      cpoStatusD: "Đây là phương án tùy chọn chưa ra mắt. Đang chuẩn bị như một tùy chọn nâng cấp (không bắt buộc) cho chủ cửa hàng dùng PANC và KAMF; giá, cửa hàng thí điểm và lịch chưa được quyết định.",
+      cpoStatusD: "Đây là phương án tùy chọn chưa ra mắt. Đang chuẩn bị như một tùy chọn nâng cấp (không bắt buộc) cho chủ cửa hàng dùng PANC và KAMF. Camera/cảm biến ánh nhìn (xử lý trên thiết bị, chỉ gửi văn bản) và kết nối cơ bản điều khiển nhạc miễn phí. Chỉ tính năng thêm có chi phí như phân tích GEO chi tiết, gọi AI bên ngoài, báo cáo khu vực/đối thủ, gửi tin nhắn/Alimtalk mới hiện giá từng tính năng trước khi bật, không tự động trừ tiền. Cửa hàng thí điểm và lịch chưa được quyết định.",
       cpoLead: "Đề án v2 gắn cấu trúc AI bên trong · AI bên ngoài ở chương 5 cuốn “Khách hàng không còn mở ứng dụng” vào KAMF. Chúng tôi không bán camera — kết nối mọi thứ rẻ nhất trước: webcam USB (khoảng 10.000–20.000 KRW, ưu tiên thí điểm bước 1) · camera IP chuẩn hoặc CCTV cũ (RTSP/ONVIF) · điện thoại/máy tính bảng cũ (0 đồng). Không phải CCTV ghi hình mà là cảm biến thị giác “nhìn một chút rồi quên” (không lưu trữ), còn danh thiếp PANC của chính chủ cửa hàng phán quyết, phê duyệt và ghi lại theo PPR.",
       cpo1tag: "1 · Quản lý bên trong (mắt và tay)",
       cpo1t: "Một camera trong · một camera ngoài",
@@ -5669,8 +5669,8 @@
       cpoEnv3t: "Nhân viên",
       cpoEnv3d: "Giảm câu hỏi lặp lại và sửa bảng · có ghi lại nên giảm tranh chấp",
       cpoPendT: "Chưa quyết định",
-      cpoPendD: "Tùy chọn này chưa được xây dựng. Cửa hàng thí điểm (ưu tiên webcam USB), giá, thứ tự · lịch triển khai và phạm vi công khai GEO thời gian thực chưa được quyết định. Gửi ý kiến về trung tâm khách hàng KAMF.",
-      cpoNote: "Bản tóm tắt công khai đề án v2 ngày 2026-12-27 · đang lập đề án · chuẩn bị thí điểm (chưa ra mắt) · phạm vi và giá thực tế sẽ thông báo sau khi chốt.",
+      cpoPendD: "Tùy chọn này chưa được xây dựng (đang chuẩn bị thí điểm). Cửa hàng thí điểm (ưu tiên webcam USB), thứ tự · lịch triển khai và phạm vi công khai GEO thời gian thực chưa được quyết định. Camera/cảm biến ánh nhìn và kết nối cơ bản điều khiển nhạc miễn phí; chỉ tính năng thêm có chi phí mới hiện giá từng tính năng khi bật. Gửi ý kiến về trung tâm khách hàng KAMF.",
+      cpoNote: "Bản tóm tắt công khai đề án v2 ngày 2026-12-27 · đang lập đề án · chuẩn bị thí điểm (chưa ra mắt) · camera/cảm biến ánh nhìn và kết nối cơ bản điều khiển nhạc miễn phí · chỉ tính năng thêm có chi phí mới hiện giá khi dùng · không tự động trừ tiền.",
       cpoLink: "Xem KAMF →"
     },
     ja: {
@@ -5678,7 +5678,7 @@
       cpoTitle: "KAMF 店内・店外マネージャー + カメラ + オーナーの PANC PPR",
       cpoBadge: "オプション企画 · パイロット準備中",
       cpoPill: "事前意見収集中",
-      cpoStatusD: "まだリリースされていないオプション提案です。PANC・KAMF を使うオーナー向けの必須ではないアップグレードとして準備中で、価格・パイロット店舗・日程は未定です。",
+      cpoStatusD: "まだリリースされていないオプション提案です。PANC・KAMF を使うオーナー向けの必須ではないアップグレードとして準備中で、カメラ・視線センサー（オンデバイスで判断しテキストのみ送信）と音楽リモコンの基本接続は無料です。GEO精密分析・外部AI呼び出し・商圏／競合レポート・メッセージ／Alimtalk送信など原価のかかる追加機能のみ実際に有効にするとき機能別の価格を先に表示し、自動請求はありません。パイロット店舗と日程は未定です。",
       cpoLead: "書籍『顧客はもうアプリを開かない』第5章の社内AI・社外AIの構造を KAMF に取り付ける企画 v2 です。カメラを売るのではなく、安いものから全部つなぎます — USB ウェブカメラ（1〜2万円台・パイロット1段階で優先）· 標準 IP カメラ・既存 CCTV（RTSP/ONVIF）· 使っていないスマホ・タブレット（0円）。録画 CCTV ではなく、ひと目見てすぐ忘れる視線センサー（保存ゼロ）で、オーナー本人の PANC 名刺が PPR 基準で処理・承認・記録します。",
       cpo1tag: "1 · 店内マネージャー（目と手）",
       cpo1t: "店内1台 · 店外1台",
@@ -5751,8 +5751,8 @@
       cpoEnv3t: "従業員",
       cpoEnv3d: "繰り返しの質問・案内板の修正が減る · 案内の記録が残り紛争が減る",
       cpoPendT: "決定前",
-      cpoPendD: "このオプションはまだ実装前です。パイロット店舗（USB ウェブカメラ優先）、価格、構築順序・日程、リアルタイム GEO の公開範囲は未定です。意見は KAMF カスタマーセンターへお送りください。",
-      cpoNote: "2026-12-27 企画案 v2 公開用要約 · オプション企画・パイロット準備中（リリース前）· 実際の提供範囲と価格は確定後にお知らせします。",
+      cpoPendD: "このオプションはまだ実装前です（パイロット準備中）。パイロット店舗（USB ウェブカメラ優先）、構築順序・日程、リアルタイム GEO の公開範囲は未定です。カメラ・視線センサーと音楽リモコンの基本接続は無料で、原価のかかる追加機能のみ実際に有効にするとき機能別の価格を先に表示します。意見は KAMF カスタマーセンターへお送りください。",
+      cpoNote: "2026-12-27 企画案 v2 公開用要約 · オプション企画・パイロット準備中（リリース前）· カメラ・視線センサー・音楽リモコンの基本接続は無料 · 原価のかかる追加機能のみ使うとき価格表示 · 自動請求なし。",
       cpoLink: "KAMF で見る →"
     },
     zh: {
@@ -5760,7 +5760,7 @@
       cpoTitle: "KAMF 店内·店外经理 + 摄像头 + 店主的 PANC PPR",
       cpoBadge: "选项企划 · 试点准备中",
       cpoPill: "收集事前意见",
-      cpoStatusD: "这是尚未上线的选项提案。正在作为面向使用 PANC·KAMF 的店主的非必需升级选项准备中，价格、试点门店和日程尚未确定。",
+      cpoStatusD: "这是尚未上线的选项提案。正在作为面向使用 PANC·KAMF 的店主的非必需升级选项准备中，相机・视线感测器（在装置端判断、只传送文字）与音乐遥控基本连接免费。只有真正耗费的加值功能——GEO 精密分析、呼叫外部 AI、商圈／竞争报告、讯息／Alimtalk 发送等——会在开启前先显示各功能价格，不会自动扣款。试点门店和日程尚未确定。",
       cpoLead: "企划 v2 把书籍《顾客不再打开应用》第5章的店内 AI·店外 AI 结构装到 KAMF 上。我们不是卖摄像头——最便宜的先连上：USB 摄像头（约 1~2 万韩元，试点第一阶段优先）· 标准 IP 摄像头·现有 CCTV（RTSP/ONVIF）· 闲置手机/平板（0 元）。不是录像 CCTV，而是看一眼就忘的视线传感器（零保存），由店主本人的 PANC 名片按 PPR 基准处理、批准、记录。",
       cpo1tag: "1 · 店内经理（眼与手）",
       cpo1t: "店内 1 台 · 店外 1 台",
@@ -5833,8 +5833,8 @@
       cpoEnv3t: "员工",
       cpoEnv3d: "重复提问·改告知牌减少 · 留下记录减少纠纷",
       cpoPendT: "未定",
-      cpoPendD: "此选项尚未实现。试点门店（USB 摄像头优先）、价格、构建顺序·日程、实时 GEO 公开范围均未定。意见请发至 KAMF 客服中心。",
-      cpoNote: "2026-12-27 企划案 v2 公开摘要 · 选项企划·试点准备中（未上线）· 实际范围和价格确定后另行告知。",
+      cpoPendD: "此选项尚未实现（试点准备中）。试点门店（USB 摄像头优先）、构建顺序·日程、实时 GEO 公开范围均未定。相机・视线感测器与音乐遥控基本连接免费，只有耗费的加值功能会在开启时先显示各功能价格。意见请发至 KAMF 客服中心。",
+      cpoNote: "2026-12-27 企划案 v2 公开摘要 · 选项企划·试点准备中（未上线）· 相机・视线感测器・音乐遥控基本连接免费 · 只有耗费的加值功能在使用时显示价格 · 不会自动扣款。",
       cpoLink: "查看 KAMF →"
     }
   };
